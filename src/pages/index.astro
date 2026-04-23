@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const latest = allPosts
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
+---
+
+<Base title="Home">
+  <h1>Christ the King, Eastbourne</h1>
+  <p>
+    A Roman Catholic parish in the Diocese of Arundel &amp; Brighton.
+    You are most welcome here.
+  </p>
+
+  <h2>Latest news</h2>
+  {latest.length === 0 ? (
+    <p>No posts yet — check back soon.</p>
+  ) : (
+    latest.map((post) => <PostCard post={post} />)
+  )}
+
+  <p><a href="/news/">See all news →</a></p>
+</Base>

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const allPosts = await getCollection('posts', ({ data }) =>
+  !data.draft && data.tags.includes('newsletter')
+);
+const newsletters = allPosts.sort((a, b) =>
+  b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<Base title="Parish Newsletter">
+  <h1>Parish Newsletter</h1>
+  <p>Our weekly newsletter. Click any entry to read online, or download the PDF.</p>
+
+  {newsletters.length === 0 ? (
+    <p>No newsletters published yet.</p>
+  ) : (
+    <ul class="newsletter-list">
+      {newsletters.map((post) => (
+        <li>
+          <a href={`/news/${post.slug}`}>
+            {post.data.title} — {post.data.date.toLocaleDateString('en-GB')}
+          </a>
+          {post.data.pdfUrl && (
+            <a href={post.data.pdfUrl} class="pdf-link">Download PDF</a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

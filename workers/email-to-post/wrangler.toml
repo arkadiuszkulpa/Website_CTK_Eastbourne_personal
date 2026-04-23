@@ -1,0 +1,10 @@
+name = "parish-email-to-post"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Non-secret vars can live here. GITHUB_TOKEN must be set as a secret:
+#   wrangler secret put GITHUB_TOKEN
+[vars]
+GITHUB_REPO = "arkadiuszkulpa/website_ctk_eastbourne"
+GITHUB_BRANCH = "main"
+ALLOWED_SENDERS = ""
