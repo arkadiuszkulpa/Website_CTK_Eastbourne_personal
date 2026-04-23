@@ -1,0 +1,89 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const siteTitle = 'Christ the King Eastbourne';
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description ?? 'Parish website for Christ the King, Eastbourne.'} />
+    <title>{title} — {siteTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/" class="brand">{siteTitle}</a>
+      <nav class="site-nav">
+        <a href="/">Home</a>
+        <a href="/news/">News</a>
+        <a href="/newsletter/">Newsletter</a>
+      </nav>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; {new Date().getFullYear()} {siteTitle}. Roman Catholic Diocese of Arundel &amp; Brighton.</p>
+    </footer>
+
+    <style is:global>
+      :root {
+        --fg: #1a1a1a;
+        --muted: #555;
+        --accent: #7a1a1a;
+        --bg: #fafaf7;
+        --border: #e3e3dd;
+        --max: 72ch;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: Georgia, 'Times New Roman', serif;
+        color: var(--fg);
+        background: var(--bg);
+        line-height: 1.6;
+      }
+      a { color: var(--accent); }
+      .site-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+      }
+      .brand { font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+      .site-nav a { margin-left: 1rem; text-decoration: none; }
+      .site-nav a:hover { text-decoration: underline; }
+      .site-main {
+        max-width: var(--max);
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+      }
+      .site-footer {
+        max-width: var(--max);
+        margin: 3rem auto 2rem;
+        padding: 1rem 1.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+        border-top: 1px solid var(--border);
+      }
+      h1, h2, h3 { line-height: 1.25; }
+      .newsletter-list { list-style: none; padding: 0; }
+      .newsletter-list li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .pdf-link { margin-left: 0.75rem; font-size: 0.9rem; }
+    </style>
+  </body>
+</html>

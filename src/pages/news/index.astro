@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base title="News">
+  <h1>Parish News</h1>
+  <p>All recent parish news, newest first.</p>
+
+  {posts.length === 0 ? (
+    <p>No posts yet.</p>
+  ) : (
+    posts.map((post) => <PostCard post={post} />)
+  )}
+</Base>
