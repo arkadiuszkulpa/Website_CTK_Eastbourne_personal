@@ -29,7 +29,10 @@ export default defineConfig({
             title: 'New Parish Post',
             date: new Date().toISOString(),
             tags: [],
-            draft: false,
+            status: 'published',
+          }),
+          itemProps: (item: { title?: string; status?: string }) => ({
+            label: item.status && item.status !== 'published' ? `${item.title} (${item.status.charAt(0).toUpperCase() + item.status.slice(1)})` : item.title,
           }),
           filename: {
             slugify: (values: { tags?: string[]; title?: string }) => {
@@ -59,9 +62,19 @@ export default defineConfig({
           {
             type: 'string',
             name: 'tags',
-            label: 'Tags',
+            label: 'Tag (select one only)',
             list: true,
             options: ['news', 'event', 'announcement'],
+            ui: {
+              validate: (value: string[]) => {
+                if (!value || value.length === 0) {
+                  return 'Please select one tag.';
+                }
+                if (value.length > 1) {
+                  return 'Please select only one tag — news, event, or announcement.';
+                }
+              },
+            },
           },
           {
             type: 'string',
@@ -70,9 +83,14 @@ export default defineConfig({
             ui: { component: 'textarea' },
           },
           {
-            type: 'boolean',
-            name: 'draft',
-            label: 'Draft (hide from site)',
+            type: 'string',
+            name: 'status',
+            label: 'Status',
+            options: [
+              { value: 'published', label: 'Published' },
+              { value: 'draft', label: 'Draft' },
+              { value: 'archived', label: 'Archived' },
+            ],
           },
           {
             type: 'rich-text',
