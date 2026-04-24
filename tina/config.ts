@@ -61,7 +61,7 @@ export default defineConfig({
             name: 'tags',
             label: 'Tags',
             list: true,
-            options: ['news', 'events', 'announcements'],
+            options: ['news', 'event', 'announcement'],
           },
           {
             type: 'string',
