@@ -1,7 +1,7 @@
 import { defineConfig } from 'tinacms';
 
 export default defineConfig({
-  branch: 'main',
+  branch: process.env.TINA_BRANCH ?? 'main',
   clientId: process.env.TINA_CLIENT_ID,
   token: process.env.TINA_TOKEN,
 
@@ -31,6 +31,16 @@ export default defineConfig({
             tags: [],
             draft: false,
           }),
+          filename: {
+            slugify: (values: { tags?: string[]; title?: string }) => {
+              const tag = values.tags?.[0] ?? 'post';
+              const title = (values.title ?? 'new')
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^a-z0-9-]/g, '');
+              return `${tag}-${title}`;
+            },
+          },
         },
         fields: [
           {
@@ -63,6 +73,13 @@ export default defineConfig({
             type: 'image',
             name: 'pdfUrl',
             label: 'Newsletter PDF (optional)',
+            ui: {
+              validate: (value: string, allValues: { tags?: string[] }) => {
+                if (allValues.tags?.includes('newsletter') && !value) {
+                  return 'A PDF is required when the Newsletter tag is selected.';
+                }
+              },
+            },
           },
           {
             type: 'boolean',

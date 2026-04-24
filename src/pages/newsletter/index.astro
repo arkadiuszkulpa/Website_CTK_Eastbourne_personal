@@ -3,11 +3,11 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
 const allPosts = await getCollection('posts', ({ data }) =>
-  !data.draft && data.tags.includes('newsletter')
+  !data.draft && data.tags.includes('newsletter') && !!data.pdfUrl
 );
-const newsletters = allPosts.sort((a, b) =>
-  b.data.date.valueOf() - a.data.date.valueOf()
-);
+const newsletters = allPosts
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 6);
 ---
 
 <Base title="Parish Newsletter">

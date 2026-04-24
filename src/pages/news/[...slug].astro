@@ -25,7 +25,7 @@ const { Content } = await post.render();
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
-      {post.data.tags.length > 0 && <span> · {post.data.tags.join(', ')}</span>}
+      {post.data.tags.filter(t => t !== 'newsletter').length > 0 && <span> · {post.data.tags.filter(t => t !== 'newsletter').join(', ')}</span>}
     </p>
 
     {post.data.pdfUrl && (
