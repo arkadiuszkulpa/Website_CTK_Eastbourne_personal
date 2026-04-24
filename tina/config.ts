@@ -21,7 +21,7 @@ export default defineConfig({
     collections: [
       {
         name: 'post',
-        label: 'Posts & Newsletters',
+        label: 'Posts',
         path: 'src/content/posts',
         format: 'md',
         ui: {
@@ -61,25 +61,13 @@ export default defineConfig({
             name: 'tags',
             label: 'Tags',
             list: true,
-            options: ['newsletter', 'news', 'events', 'announcements'],
+            options: ['news', 'events', 'announcements'],
           },
           {
             type: 'string',
             name: 'summary',
             label: 'Short summary (optional)',
             ui: { component: 'textarea' },
-          },
-          {
-            type: 'image',
-            name: 'pdfUrl',
-            label: 'Newsletter PDF (optional)',
-            ui: {
-              validate: (value: string, allValues: { tags?: string[] }) => {
-                if (allValues.tags?.includes('newsletter') && !value) {
-                  return 'A PDF is required when the Newsletter tag is selected.';
-                }
-              },
-            },
           },
           {
             type: 'boolean',
@@ -91,6 +79,66 @@ export default defineConfig({
             name: 'body',
             label: 'Content',
             isBody: true,
+          },
+        ],
+      },
+      {
+        name: 'newsletter',
+        label: 'Newsletters',
+        path: 'src/content/newsletters',
+        format: 'md',
+        ui: {
+          defaultItem: () => ({
+            title: 'Parish Newsletter',
+            date: new Date().toISOString(),
+            draft: false,
+          }),
+          filename: {
+            slugify: (values: { title?: string }) => {
+              const title = (values.title ?? 'newsletter')
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^a-z0-9-]/g, '');
+              return `newsletter-${title}`;
+            },
+          },
+        },
+        fields: [
+          {
+            type: 'string',
+            name: 'title',
+            label: 'Title',
+            isTitle: true,
+            required: true,
+          },
+          {
+            type: 'datetime',
+            name: 'date',
+            label: 'Date',
+            required: true,
+          },
+          {
+            type: 'image',
+            name: 'pdfUrl',
+            label: 'Newsletter PDF',
+            ui: {
+              validate: (value: string) => {
+                if (!value) {
+                  return 'A PDF file is required for newsletters.';
+                }
+              },
+            },
+          },
+          {
+            type: 'string',
+            name: 'summary',
+            label: 'Short summary (optional)',
+            ui: { component: 'textarea' },
+          },
+          {
+            type: 'boolean',
+            name: 'draft',
+            label: 'Draft (hide from site)',
           },
         ],
       },

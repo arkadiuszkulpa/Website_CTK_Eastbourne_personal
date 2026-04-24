@@ -7,9 +7,19 @@ const posts = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     summary: z.string().optional(),
-    pdfUrl: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { posts };
+const newsletters = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    pdfUrl: z.string(),
+    summary: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, newsletters };
