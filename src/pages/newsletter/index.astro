@@ -104,6 +104,12 @@ const newsletters = allNewsletters
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeAllPanels();
   });
+
+  document.addEventListener('click', e => {
+    if (!(e.target as HTMLElement).closest('.newsletter-card')) {
+      closeAllPanels();
+    }
+  });
 </script>
 
 <style>
