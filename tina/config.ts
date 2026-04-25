@@ -112,12 +112,12 @@ export default defineConfig({
             draft: false,
           }),
           filename: {
-            slugify: (values: { title?: string }) => {
-              const title = (values.title ?? 'newsletter')
-                .toLowerCase()
-                .replace(/\s+/g, '-')
-                .replace(/[^a-z0-9-]/g, '');
-              return `newsletter-${title}`;
+            slugify: (values: { date?: string }) => {
+              const d = values.date ? new Date(values.date) : new Date();
+              const dd = String(d.getDate()).padStart(2, '0');
+              const mm = String(d.getMonth() + 1).padStart(2, '0');
+              const yyyy = d.getFullYear();
+              return `newsletter-${dd}.${mm}.${yyyy}`;
             },
           },
         },
