@@ -1,7 +1,7 @@
 ---
 title: Parish Newsletter
 date: 2026-04-20T00:00:00.000Z
-pdfUrl: /uploads/SzymonRojek-CV.pdf
+pdfUrl: /uploads/Notices-20260426-Easter-4.pdf
 draft: false
 ---
 

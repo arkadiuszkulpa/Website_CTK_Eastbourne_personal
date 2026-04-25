@@ -36,14 +36,21 @@ const newsletters = allNewsletters
                 rel="noopener noreferrer"
                 class="newsletter-card__download"
                 download
+                aria-label="Download PDF"
               >
-                Download ↓
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" width="12" height="12">
+                  <path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                PDF
               </a>
             </div>
           </button>
           <div class="pdf-panel">
             <div class="pdf-panel__backdrop"></div>
-            <iframe class="pdf-panel__frame" src="" title={`${post.data.title} PDF`}></iframe>
+            <div class="pdf-panel__inner">
+              <iframe class="pdf-panel__frame" src="" title={`${post.data.title} PDF`}></iframe>
+            </div>
           </div>
         </li>
       ))}
@@ -184,14 +191,27 @@ const newsletters = allNewsletters
   }
 
   .newsletter-card__download {
-    font-size: 0.8rem;
-    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-decoration: none;
-    padding: 0.25rem 0.5rem;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
   }
 
   .newsletter-card__download:hover {
-    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
   }
 
   @media (max-width: 480px) {
@@ -212,15 +232,18 @@ const newsletters = allNewsletters
   }
 
   .pdf-panel.open {
-    padding: 1rem 1.25rem;
-    max-height: 150vw; /* enough for A4 ratio at any width */
+    max-height: 150vw;
   }
 
-  /* clickable area outside the iframe (grey sides on wide screens) */
   .pdf-panel__backdrop {
     position: absolute;
     inset: 0;
     cursor: pointer;
+  }
+
+  /* inner wrapper handles vertical spacing — not the panel itself */
+  .pdf-panel__inner {
+    padding: 1rem 0;
   }
 
   .pdf-panel__frame {
