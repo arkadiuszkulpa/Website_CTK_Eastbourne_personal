@@ -98,7 +98,9 @@ const slides: Slide[] = [
     const total = slides.length;
     let current = 0;
     let autoplayInterval: ReturnType<typeof setInterval> | null = null;
-    let autoplayStopped = false;
+    let resumeTimeout: ReturnType<typeof setTimeout> | null = null;
+    let userPaused = false;
+    let isHovered = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function goTo(i: number) {
@@ -107,29 +109,44 @@ const slides: Slide[] = [
     }
 
     function startAutoplay() {
-      if (reducedMotion || autoplayStopped) return;
+      if (reducedMotion) return;
+      if (autoplayInterval) clearInterval(autoplayInterval);
       autoplayInterval = setInterval(() => goTo(current + 1), 5000);
     }
 
     function stopAutoplay() {
       if (autoplayInterval) { clearInterval(autoplayInterval); autoplayInterval = null; }
-      autoplayStopped = true;
+    }
+
+    function scheduleResume() {
+      if (reducedMotion) return;
+      if (resumeTimeout) clearTimeout(resumeTimeout);
+      resumeTimeout = setTimeout(() => {
+        userPaused = false;
+        if (!isHovered) startAutoplay();
+      }, 15000);
     }
 
     if (dots.length) {
       dots.forEach((dot, i) => {
         dot.addEventListener('click', () => {
+          userPaused = true;
           stopAutoplay();
           goTo(i);
+          scheduleResume();
         });
       });
     }
 
     track.addEventListener('mouseenter', () => {
-      if (autoplayInterval) { clearInterval(autoplayInterval); autoplayInterval = null; }
+      isHovered = true;
+      stopAutoplay();
+      if (resumeTimeout) { clearTimeout(resumeTimeout); resumeTimeout = null; }
     });
     track.addEventListener('mouseleave', () => {
-      if (!autoplayStopped) startAutoplay();
+      isHovered = false;
+      if (!userPaused) startAutoplay();
+      else scheduleResume();
     });
 
     const observer = new IntersectionObserver(
