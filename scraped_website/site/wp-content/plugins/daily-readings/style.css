@@ -1,0 +1,131 @@
+/** widget **/
+.widget_daily_readings p.daily-readings-date {
+	text-transform: capitalize;
+	text-align: center;
+	font-style:italic;
+	font-size: smaller;
+	margin-top: 5px;
+}
+
+.widget_daily_readings h4.daily-readings-reading-heading {
+    margin-top: 15px;
+    border-bottom: #e8e8e8 solid 1px;
+}
+
+.widget_daily_readings sup {
+	vertical-align: super;
+	font-size: smaller;
+}
+
+.widget_daily_readings .daily-readings-read-more {
+	display: none;
+}
+
+.widget_daily_readings a {
+	cursor: pointer;
+}
+
+.widget_daily_readings p.daily-readings-read-more-button {
+	text-align: center;
+	margin-top: -0.5em;
+}
+
+p#see-all-readings {
+	text-align: right;
+	border-top: #e8e8e8 solid 1px;
+    margin-top: 10px;
+}
+
+div.daily-readings-preview-image-wrapper {
+	text-align: center;
+}
+
+div.daily-readings-preview-image-wrapper img.daily-readings-preview-image {
+	margin-top: 5px;
+	max-height: 150px;
+}
+
+
+/** page **/
+.daily-readings-wrapper h3.daily-readings-date {
+	text-transform: capitalize;
+	font-weight: bold;
+}
+
+.daily-readings-wrapper h4.daily-readings-reading-heading {
+    margin-top: 30px;
+}
+
+.daily-readings-datepicker img.ui-datepicker-trigger {
+    max-width: 50px;
+    cursor: pointer;
+}
+
+.daily-readings-datepicker {
+	display: table;
+	float: right; 
+}
+
+.daily-readings-datepicker span {
+	display: table-cell;
+	vertical-align: middle;
+	padding-right: 10px;
+}
+
+svg.fill-calendar-icon {
+	fill:#ace63c;
+}
+
+.fill-calendar-icon {
+	fill:#ace63c;
+}
+
+
+
+/** settings **/
+.daily-readings-wrap #daily-readings-snackbar {
+    visibility: hidden;
+    min-width: 200px;
+    margin-left: -125px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+    padding: 16px;
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: 30px;
+    font-size: 17px;
+}
+
+.daily-readings-wrap #daily-readings-snackbar.show {
+    visibility: visible;
+    -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+.daily-readings-wrap #daily-readings-shortcode{
+	font-weight: bolder;
+	cursor: copy;
+}
+
+
+
+/** settings and widget **/
+div.daily-readings-readings-to-hide {
+	display: inline-block;
+	margin-right: 25px;
+}
+
+.widget_daily_readings h4.daily-readings-reading-heading span, .daily-readings-wrapper h4.daily-readings-reading-heading span {
+	font-size: 0.7em;
+	font-style:italic;
+}
+
+.daily-readings-wrap p i {
+	font-size: smaller;
+}
+
+
+

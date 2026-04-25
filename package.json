@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "tinacms dev -c \"astro dev\"",
-    "build": "tinacms build && astro build",
+    "build": "tinacms build && astro build && node scripts/stage-legacy.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

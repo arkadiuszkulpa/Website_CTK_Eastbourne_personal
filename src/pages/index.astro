@@ -3,6 +3,13 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 
+// Feature flag: SITE_MODE=legacy → redirect "/" to the recovered archive at /legacy/.
+// Anything else (default) renders the new-vision home below. Flip on Cloudflare by
+// setting SITE_MODE=legacy in the build env, then redeploy.
+if (import.meta.env.SITE_MODE === 'legacy') {
+  return Astro.redirect('/legacy/');
+}
+
 const allPosts = await getCollection('posts', ({ data }) => !data.draft);
 const latest = allPosts
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
