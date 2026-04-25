@@ -6,26 +6,19 @@ const allPosts = await getCollection('posts', ({ data }) => data.status === 'pub
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
   arr.slice().sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const latestNews         = sortByDate(allPosts.filter(p => p.data.tags.includes('news')))[0];
-const latestEvent        = sortByDate(allPosts.filter(p => p.data.tags.includes('event')))[0];
-const latestAnnouncement = sortByDate(allPosts.filter(p => p.data.tags.includes('announcement')))[0];
+const latestPosts = sortByDate(allPosts).slice(0, 3);
 
 const allNewsletters = await getCollection('newsletters', ({ data }) => !data.draft);
 const latestNewsletter = sortByDate(allNewsletters)[0];
 
 type NewsletterEntry = typeof latestNewsletter;
-type PostEntry = typeof latestNews;
+type PostEntry = (typeof latestPosts)[0];
 type Slide = { type: 'newsletter'; item: NewsletterEntry } | { type: 'post'; item: PostEntry };
 
-const slides: Slide[] = (
-  [
-    latestNewsletter ? { type: 'newsletter' as const, item: latestNewsletter } : null,
-    latestNews       ? { type: 'post'       as const, item: latestNews }       : null,
-    latestEvent      ? { type: 'post'       as const, item: latestEvent }      : null,
-    latestAnnouncement ? { type: 'post'     as const, item: latestAnnouncement } : null,
-  ] as (Slide | null)[]
-).filter((s): s is Slide => s !== null)
- .sort((a, b) => b.item.data.date.valueOf() - a.item.data.date.valueOf());
+const slides: Slide[] = [
+  latestNewsletter ? { type: 'newsletter' as const, item: latestNewsletter } : null,
+  ...latestPosts.map(p => ({ type: 'post' as const, item: p })),
+].filter((s): s is Slide => s !== null);
 ---
 
 <Base title="Home">
@@ -53,7 +46,7 @@ const slides: Slide[] = (
       ) : slides.map((slide, i) => (
         slide.type === 'newsletter' ? (
           <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
-            <a href={`/newsletter/${slide.item.slug}`} class="card-link">
+            <a href="/newsletter/" class="card-link">
               <span class="card-tag newsletter-tag">Newsletter</span>
               <h3>This week's newsletter is out</h3>
               <time datetime={slide.item.data.date.toISOString()}>
@@ -101,11 +94,42 @@ const slides: Slide[] = (
   const slides = track?.querySelectorAll('.snap-slide');
   const dots = document.querySelectorAll<HTMLElement>('#snap-dots .snap-dot');
 
-  if (track && slides?.length && dots.length) {
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => {
-        track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  if (track && slides?.length) {
+    const total = slides.length;
+    let current = 0;
+    let autoplayInterval: ReturnType<typeof setInterval> | null = null;
+    let autoplayStopped = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function goTo(i: number) {
+      current = (i + total) % total;
+      track.scrollTo({ left: current * track.clientWidth, behavior: 'smooth' });
+    }
+
+    function startAutoplay() {
+      if (reducedMotion || autoplayStopped) return;
+      autoplayInterval = setInterval(() => goTo(current + 1), 5000);
+    }
+
+    function stopAutoplay() {
+      if (autoplayInterval) { clearInterval(autoplayInterval); autoplayInterval = null; }
+      autoplayStopped = true;
+    }
+
+    if (dots.length) {
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          stopAutoplay();
+          goTo(i);
+        });
       });
+    }
+
+    track.addEventListener('mouseenter', () => {
+      if (autoplayInterval) { clearInterval(autoplayInterval); autoplayInterval = null; }
+    });
+    track.addEventListener('mouseleave', () => {
+      if (!autoplayStopped) startAutoplay();
     });
 
     const observer = new IntersectionObserver(
@@ -113,6 +137,7 @@ const slides: Slide[] = (
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             const i = [...slides].indexOf(entry.target as HTMLElement);
+            current = i;
             dots.forEach((d, j) => {
               d.classList.toggle('active', i === j);
               d.setAttribute('aria-selected', String(i === j));
@@ -124,6 +149,7 @@ const slides: Slide[] = (
     );
 
     slides.forEach(s => observer.observe(s));
+    startAutoplay();
   }
 </script>
 

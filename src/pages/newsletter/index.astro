@@ -10,20 +10,128 @@ const newsletters = allNewsletters
 
 <Base title="Parish Newsletter">
   <h1>Parish Newsletter</h1>
-  <p>Our weekly newsletter. Click any entry to read online, or download the PDF.</p>
+  <p>Our weekly newsletter.</p>
 
   {newsletters.length === 0 ? (
     <p>No newsletters published yet.</p>
   ) : (
     <ul class="newsletter-list">
-      {newsletters.map((post) => (
-        <li>
-          <a href={`/newsletter/${post.slug}`}>
-            {post.data.title} — {post.data.date.toLocaleDateString('en-GB')}
-          </a>
-          <a href={post.data.pdfUrl} class="pdf-link">Download PDF</a>
+      {newsletters.map((post, i) => (
+        <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>
+          <div class="newsletter-card__body">
+            <span class="newsletter-card__title">{post.data.title}</span>
+            <time class="newsletter-card__date" datetime={post.data.date.toISOString()}>
+              {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </time>
+          </div>
+          <div class="newsletter-card__actions">
+            <a
+              href={post.data.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="newsletter-card__read"
+            >
+              Read PDF →
+            </a>
+            <a
+              href={post.data.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="newsletter-card__download"
+              download
+            >
+              Download ↓
+            </a>
+          </div>
         </li>
       ))}
     </ul>
   )}
 </Base>
+
+<style>
+  .newsletter-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .newsletter-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+
+  .newsletter-card--new {
+    border-left: 4px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 3%, var(--bg));
+  }
+
+  .newsletter-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .newsletter-card__title {
+    font-weight: 600;
+    color: var(--fg);
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .newsletter-card__date {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .newsletter-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+
+  .newsletter-card__read {
+    font-size: 0.9rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .newsletter-card__read:hover {
+    text-decoration: underline;
+  }
+
+  .newsletter-card__download {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .newsletter-card__download:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 480px) {
+    .newsletter-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
