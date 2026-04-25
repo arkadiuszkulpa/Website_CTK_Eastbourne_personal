@@ -19,6 +19,39 @@ const PREFIX = '/legacy';
 
 const REWRITE_EXTS = new Set(['.html', '.htm', '.css', '.svg']);
 
+// Injected into the <head> of every recovered HTML page. Hides images
+// whose source isn't in the Wayback archive (so we don't show broken-image
+// icons or oversized empty boxes), without touching the source HTML.
+const HEAD_OVERRIDES = `
+<style id="legacy-overrides">
+  /* Hide broken-image figures completely (collapses surrounding spacing). */
+  img.legacy-broken { display: none !important; }
+  figure.legacy-broken { display: none !important; }
+</style>
+<script>
+  // Detect images that fail to load and tag them + their wrapping figure.
+  // Runs ASAP and uses event capture to catch errors before paint.
+  (function () {
+    function hide(el) {
+      if (!el) return;
+      el.classList.add('legacy-broken');
+      var fig = el.closest && el.closest('figure');
+      if (fig) fig.classList.add('legacy-broken');
+    }
+    document.addEventListener('error', function (e) {
+      if (e.target && e.target.tagName === 'IMG') hide(e.target);
+    }, true);
+    // Also re-check images that are already in the DOM at script-execution
+    // time and may already have errored before the listener was attached.
+    document.addEventListener('DOMContentLoaded', function () {
+      Array.prototype.forEach.call(document.images, function (img) {
+        if (img.complete && img.naturalWidth === 0) hide(img);
+      });
+    });
+  })();
+</script>
+`.trim();
+
 // Replace root-relative URLs that don't already start with /legacy.
 // Skips:
 //   - protocol URLs (http://, https://, //, data:, mailto:, tel:, javascript:)
@@ -84,17 +117,29 @@ function rewriteText(text) {
   return out;
 }
 
+function injectHeadOverrides(html) {
+  // Idempotent: skip if already injected.
+  if (html.includes('id="legacy-overrides"')) return html;
+  // Insert just before </head>; if no </head>, leave as-is.
+  return html.replace(/<\/head\s*>/i, `${HEAD_OVERRIDES}\n</head>`);
+}
+
 async function rewriteTree(dir) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
     const p = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       await rewriteTree(p);
-    } else if (entry.isFile() && REWRITE_EXTS.has(path.extname(entry.name).toLowerCase())) {
+    } else if (entry.isFile()) {
+      const ext = path.extname(entry.name).toLowerCase();
+      if (!REWRITE_EXTS.has(ext)) continue;
       const original = await fs.readFile(p, 'utf-8');
-      const rewritten = rewriteText(original);
-      if (rewritten !== original) {
-        await fs.writeFile(p, rewritten, 'utf-8');
+      let next = rewriteText(original);
+      if (ext === '.html' || ext === '.htm') {
+        next = injectHeadOverrides(next);
+      }
+      if (next !== original) {
+        await fs.writeFile(p, next, 'utf-8');
       }
     }
   }
