@@ -2,14 +2,30 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 
-const allPosts = await getCollection('posts', ({ data }) => !data.draft);
-const latest = allPosts
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 5);
+const allPosts = await getCollection('posts', ({ data }) => data.status === 'published');
+const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
+  arr.slice().sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const latestNews         = sortByDate(allPosts.filter(p => p.data.tags.includes('news')))[0];
+const latestEvent        = sortByDate(allPosts.filter(p => p.data.tags.includes('event')))[0];
+const latestAnnouncement = sortByDate(allPosts.filter(p => p.data.tags.includes('announcement')))[0];
 
 const allNewsletters = await getCollection('newsletters', ({ data }) => !data.draft);
-const latestNewsletter = allNewsletters
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
+const latestNewsletter = sortByDate(allNewsletters)[0];
+
+type NewsletterEntry = typeof latestNewsletter;
+type PostEntry = typeof latestNews;
+type Slide = { type: 'newsletter'; item: NewsletterEntry } | { type: 'post'; item: PostEntry };
+
+const slides: Slide[] = (
+  [
+    latestNewsletter ? { type: 'newsletter' as const, item: latestNewsletter } : null,
+    latestNews       ? { type: 'post'       as const, item: latestNews }       : null,
+    latestEvent      ? { type: 'post'       as const, item: latestEvent }      : null,
+    latestAnnouncement ? { type: 'post'     as const, item: latestAnnouncement } : null,
+  ] as (Slide | null)[]
+).filter((s): s is Slide => s !== null)
+ .sort((a, b) => b.item.data.date.valueOf() - a.item.data.date.valueOf());
 ---
 
 <Base title="Home">
@@ -21,168 +37,154 @@ const latestNewsletter = allNewsletters
 
   <h2>Latest news</h2>
 
-  {latest.length === 0 ? (
-    <p>No posts yet — check back soon.</p>
-  ) : (
-    <div class="carousel-outer">
-      <button class="carousel-btn carousel-btn--prev" id="carousel-prev" aria-label="Previous">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
-
-      <div class="carousel-wrapper">
-        <div class="keen-slider" id="news-carousel">
-          {latestNewsletter && (
-            <div class="keen-slider__slide news-card newsletter-card">
-              <a href={`/newsletter/${latestNewsletter.slug}`} class="card-link">
-                <span class="card-tag newsletter-tag">Newsletter</span>
-                <h3>This week's newsletter is out</h3>
-                <time datetime={latestNewsletter.data.date.toISOString()}>
-                  {latestNewsletter.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                </time>
-                <span class="read-more">Read Newsletter →</span>
-              </a>
-            </div>
-          )}
-          {latest.map((post) => (
-            <div class="keen-slider__slide news-card">
-              <a href={`/news/${post.slug}`} class="card-link">
-                {post.data.tags.length > 0 && (
-                  <span class="card-tag">{post.data.tags[0]}</span>
-                )}
-                <h3>{post.data.title}</h3>
-                <time datetime={post.data.date.toISOString()}>
-                  {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                </time>
-                <span class="read-more">Read more →</span>
-              </a>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <button class="carousel-btn carousel-btn--next" id="carousel-next" aria-label="Next">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </button>
+  <section class="snap-section" aria-label="Latest parish news">
+    <div class="snap-track" id="snap-track" role="list">
+      {slides.length === 0 ? (
+        <article class="snap-slide news-card" role="listitem">
+          <div class="card-link">
+            <span class="card-tag">Coming soon</span>
+            <h3>New content on its way</h3>
+            <p class="card-body">
+              Fresh news and newsletters will be appearing here shortly.
+              Visit the <a href="/news/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
+            </p>
+          </div>
+        </article>
+      ) : slides.map((slide, i) => (
+        slide.type === 'newsletter' ? (
+          <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
+            <a href={`/newsletter/${slide.item.slug}`} class="card-link">
+              <span class="card-tag newsletter-tag">Newsletter</span>
+              <h3>This week's newsletter is out</h3>
+              <time datetime={slide.item.data.date.toISOString()}>
+                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </time>
+              <span class="read-more">Read Newsletter →</span>
+            </a>
+          </article>
+        ) : (
+          <article class="snap-slide news-card" id={`snap-slide-${i}`} role="listitem">
+            <a href={`/news/${slide.item.slug}`} class="card-link">
+              {slide.item.data.tags.length > 0 && (
+                <span class="card-tag">{slide.item.data.tags[0]}</span>
+              )}
+              <h3>{slide.item.data.title}</h3>
+              <time datetime={slide.item.data.date.toISOString()}>
+                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </time>
+              <span class="read-more">Read more →</span>
+            </a>
+          </article>
+        )
+      ))}
     </div>
-  )}
+
+    {slides.length > 1 && (
+      <div class="snap-dots" id="snap-dots" role="tablist" aria-label="Slide navigation">
+        {slides.map((_, i) => (
+          <button
+            class={`snap-dot${i === 0 ? ' active' : ''}`}
+            role="tab"
+            aria-label={`Go to slide ${i + 1}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+          ></button>
+        ))}
+      </div>
+    )}
+  </section>
 
   <p><a href="/news/">See all news →</a></p>
 </Base>
 
 <script>
-  import KeenSlider from 'keen-slider';
-  import 'keen-slider/keen-slider.min.css';
+  const track = document.getElementById('snap-track') as HTMLElement | null;
+  const slides = track?.querySelectorAll('.snap-slide');
+  const dots = document.querySelectorAll<HTMLElement>('#snap-dots .snap-dot');
 
-  const el = document.getElementById('news-carousel');
-  const prevBtn = document.getElementById('carousel-prev');
-  const nextBtn = document.getElementById('carousel-next');
-
-  if (el) {
-    const slider = new KeenSlider(el, {
-      loop: false,
-      slides: { perView: 1.2, spacing: 16 },
-      breakpoints: {
-        '(min-width: 600px)': {
-          slides: { perView: 2.2, spacing: 16 },
-        },
-        '(min-width: 900px)': {
-          slides: { perView: 3.2, spacing: 16 },
-        },
-      },
-      slideChanged(s) {
-        const track = s.track.details;
-        if (prevBtn) prevBtn.toggleAttribute('disabled', track.rel === 0);
-        if (nextBtn) nextBtn.toggleAttribute('disabled', track.rel === track.slides.length - 1);
-      },
+  if (track && slides?.length && dots.length) {
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+      });
     });
 
-    prevBtn?.addEventListener('click', () => slider.prev());
-    nextBtn?.addEventListener('click', () => slider.next());
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const i = [...slides].indexOf(entry.target as HTMLElement);
+            dots.forEach((d, j) => {
+              d.classList.toggle('active', i === j);
+              d.setAttribute('aria-selected', String(i === j));
+            });
+          }
+        });
+      },
+      { root: track, threshold: 0.6 }
+    );
 
-    // Set initial state
-    if (prevBtn) prevBtn.setAttribute('disabled', '');
+    slides.forEach(s => observer.observe(s));
   }
 </script>
 
 <style>
-  .carousel-outer {
+  .snap-section {
+    margin: 1.5rem auto 2rem;
+    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem 1.5rem;
+    border: 1px solid var(--border);
+    width: 100%;
+  }
+
+  @media (min-width: 600px) { .snap-section { max-width: 448px; } }
+  @media (min-width: 900px) { .snap-section { max-width: 384px; } }
+
+  .snap-track {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 1.5rem 0;
+    overflow-x: scroll;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+    scrollbar-width: none;
   }
 
-  .carousel-wrapper {
-    flex: 1;
-    overflow: hidden;
-    min-width: 0;
-  }
+  .snap-track::-webkit-scrollbar { display: none; }
 
-  .carousel-btn {
-    flex-shrink: 0;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--border);
-    background: #fff;
-    color: var(--fg);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-  }
-
-  .carousel-btn svg {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-
-  .carousel-btn:hover:not([disabled]) {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-    transform: scale(1.08);
-  }
-
-  .carousel-btn[disabled] {
-    opacity: 0.3;
-    cursor: default;
-    pointer-events: none;
+  .snap-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
   }
 
   .news-card {
     background: #fff;
-    border-left: 3px solid var(--border);
-    border-radius: 0 6px 6px 0;
-    min-height: 200px;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    min-height: 220px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    transition: box-shadow 0.2s ease, background 0.2s ease;
   }
 
   .news-card:hover {
-    border-left-color: var(--accent);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
-    transform: translateY(-3px);
+    background: color-mix(in srgb, var(--accent) 3%, #fff);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
   }
 
   .card-link {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    padding: 1.5rem 1.5rem 1.5rem 1.75rem;
     text-decoration: none;
     color: var(--fg);
-    transition: padding-left 0.2s ease;
+    outline: none;
   }
 
-  .news-card:hover .card-link {
-    padding-left: 1.85rem;
+  .card-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0 6px 6px 0;
   }
 
   .card-tag {
@@ -201,13 +203,9 @@ const latestNewsletter = allNewsletters
 
   .news-card h3 {
     margin: 0 0 0.4rem;
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     line-height: 1.3;
     color: var(--fg);
-  }
-
-  .news-card:hover h3 {
-    color: var(--accent);
   }
 
   .news-card time {
@@ -218,6 +216,15 @@ const latestNewsletter = allNewsletters
     margin-bottom: 0.85rem;
   }
 
+  .card-body {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0.25rem 0 0;
+  }
+
+  .card-body a { color: var(--accent); }
+
   .read-more {
     display: block;
     margin-top: auto;
@@ -227,17 +234,46 @@ const latestNewsletter = allNewsletters
     letter-spacing: 0.02em;
   }
 
-  .newsletter-card {
-    background: color-mix(in srgb, var(--accent) 4%, #fff);
-    border-left-color: var(--accent);
-  }
-
-  .newsletter-card:hover {
-    background: color-mix(in srgb, var(--accent) 8%, #fff);
-  }
-
   .newsletter-tag {
     background: color-mix(in srgb, var(--accent) 15%, transparent);
   }
 
+  .snap-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .snap-dot {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+
+  .snap-dot.active {
+    background: var(--accent);
+    transform: scale(1.3);
+  }
+
+  .snap-dot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snap-track { scroll-behavior: auto; }
+    .snap-dot { transition: none; }
+  }
 </style>
