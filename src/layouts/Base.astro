@@ -27,7 +27,7 @@ const path = Astro.url.pathname;
     <header class="site-header">
       <a href="/" class="brand">
         <!-- Cross -->
-        <svg width="36" height="52" viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="29" height="42" viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="15" y="0" width="6" height="52" fill="#8B2A2A"/>
           <polygon points="15,0 21,0 22,3 20,3 18,1.5 16,3 14,3" fill="#C8973A"/>
           <polygon points="15,52 21,52 22,49 20,49 18,50.5 16,49 14,49" fill="#C8973A"/>
@@ -369,7 +369,7 @@ const path = Astro.url.pathname;
         .site-nav {
           display: flex;
           flex-direction: column;
-          align-items: stretch;
+          align-items: center;
           position: absolute;
           top: 100%;
           left: 0;
@@ -390,14 +390,16 @@ const path = Astro.url.pathname;
           transform: translateY(0);
         }
         .nav-link {
-          padding: 0.85rem 1.5rem;
+          padding: 0.85rem 2rem;
           font-size: 1rem;
           border-radius: 0;
+          text-align: center;
+          width: 100%;
         }
         .nav-link::after { display: none; }
         .nav-link.active {
-          border-left: 3px solid #C8973A;
-          padding-left: calc(1.5rem - 3px);
+          border-left: none;
+          padding-left: 2rem;
         }
         .nav-mobile-contact {
           color: #C8973A;

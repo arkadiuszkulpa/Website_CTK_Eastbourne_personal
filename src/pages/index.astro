@@ -411,7 +411,9 @@ const slides: Slide[] = [
       /* fluid padding: scales within the 768–1023px range */
       padding: clamp(24px, 3.5vw, 40px) clamp(20px, 3.5vw, 36px) clamp(32px, 4.5vw, 52px);
       align-items: center;
+      justify-content: center;
     }
+    /* image on top → always center all text */
     .hero__left-inner { align-items: center; text-align: center; max-width: 100%; }
     .hero__divider { margin: 0 auto 24px; }
     /* fluid titles for stacked layout — full viewport width */
@@ -419,7 +421,7 @@ const slides: Slide[] = [
     .hero__diocese { font-size: clamp(10px, 1.2vw, 12px); }
     .hero__location { font-size: clamp(11px, 1.4vw, 14px); }
     .hero__desc { font-size: clamp(14px, 1.8vw, 17px); }
-    .hero__buttons { flex-direction: column; gap: 10px; }
+    .hero__buttons { flex-direction: column; align-items: center; gap: 10px; }
   }
 
   /* ── sm mobile <768px ── */
@@ -431,6 +433,8 @@ const slides: Slide[] = [
     .hero__diocese { font-size: clamp(9px, 2.2vw, 11px); }
     .hero__location { font-size: clamp(10px, 2.5vw, 13px); }
     .hero__desc { font-size: clamp(13px, 3.5vw, 16px); }
+    /* image on top → keep buttons centered, not stretched */
+    .hero__buttons { align-items: center; }
   }
 
   /* ── Section heading ── */
