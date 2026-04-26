@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { FACEBOOK_URL } from '../../lib/constants';
+
+const googleMapsUrl = `https://maps.google.com/?q=Catholic+Church+Christ+King+3+Princes+Road+Eastbourne+BN23+6HT`;
 ---
 
 <Base title="Contact Us">
@@ -8,30 +9,22 @@ import { FACEBOOK_URL } from '../../lib/constants';
 
   <div class="contact-grid">
     <section class="contact-section">
-      <h2>Parish Office</h2>
+      <h2>Address <svg class="address-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></h2>
       <p>
-        Christ the King Catholic Church<br />
-        Grange Road<br />
-        Eastbourne<br />
-        BN21 4HB
+        Catholic Church of Christ the King<br />
+        3 Princes Rd<br />
+        Eastbourne BN23 6HT
       </p>
+      <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn--dark">
+        Open in Google Maps
+      </a>
     </section>
 
     <section class="contact-section">
-      <h2>Mass Times</h2>
-      <p>Please visit us or check the newsletter for the current Mass schedule.</p>
-    </section>
-
-    <section class="contact-section">
-      <h2>Follow Us</h2>
+      <h2>Get in Touch</h2>
       <p>
-        <a
-          href={FACEBOOK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Facebook — Christ the King with St. Joachim
-        </a>
+        Phone: <a href="tel:01323760048">01323 760048</a><br />
+        Email: <a href="mailto:priest.ctk@icloud.com">priest.ctk@icloud.com</a>
       </p>
     </section>
   </div>
@@ -45,11 +38,41 @@ import { FACEBOOK_URL } from '../../lib/constants';
     margin-top: 1.5rem;
   }
   .contact-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     font-size: 1rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--muted);
     margin-bottom: 0.5rem;
   }
-  .contact-section p { margin: 0; line-height: 1.7; }
+  .address-icon {
+    width: 1rem;
+    height: 1rem;
+    color: #C8973A;
+    flex-shrink: 0;
+  }
+  .contact-section p { margin: 0 0 1rem; line-height: 1.7; }
+
+  .btn {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 13px 28px;
+    min-height: 44px;
+    min-width: 160px;
+    max-width: 280px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    display: inline-block;
+    box-sizing: border-box;
+    border: none;
+    letter-spacing: 0.02em;
+  }
+  .btn--dark { background: #2C3B2A; color: #FAF6EF; }
+  .btn--dark:hover { background: #3D4E3B; }
 </style>
