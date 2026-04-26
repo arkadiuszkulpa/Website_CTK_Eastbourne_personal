@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import { FACEBOOK_URL } from '../../lib/constants';
+---
+
+<Base title="Contact Us">
+  <h1>Contact Us</h1>
+
+  <div class="contact-grid">
+    <section class="contact-section">
+      <h2>Parish Office</h2>
+      <p>
+        Christ the King Catholic Church<br />
+        Grange Road<br />
+        Eastbourne<br />
+        BN21 4HB
+      </p>
+    </section>
+
+    <section class="contact-section">
+      <h2>Mass Times</h2>
+      <p>Please visit us or check the newsletter for the current Mass schedule.</p>
+    </section>
+
+    <section class="contact-section">
+      <h2>Follow Us</h2>
+      <p>
+        <a
+          href={FACEBOOK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Facebook — Christ the King with St. Joachim
+        </a>
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    margin-top: 1.5rem;
+  }
+  .contact-section h2 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .contact-section p { margin: 0; line-height: 1.7; }
+</style>
