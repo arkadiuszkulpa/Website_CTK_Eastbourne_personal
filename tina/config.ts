@@ -20,6 +20,23 @@ export default defineConfig({
   schema: {
     collections: [
       {
+        name: 'homepage',
+        label: 'Homepage Settings',
+        path: 'src/content/homepage',
+        format: 'json',
+        ui: {
+          allowedActions: { create: false, delete: false },
+          global: true,
+        },
+        fields: [
+          {
+            type: 'image',
+            name: 'heroImage',
+            label: 'Hero Background Image',
+          },
+        ],
+      },
+      {
         name: 'post',
         label: 'Posts',
         path: 'src/content/posts',

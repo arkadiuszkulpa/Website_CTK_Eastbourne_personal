@@ -1,5 +1,12 @@
 import { defineCollection, z } from 'astro:content';
 
+const homepage = defineCollection({
+  type: 'data',
+  schema: z.object({
+    heroImage: z.string().optional(),
+  }),
+});
+
 const posts = defineCollection({
   type: 'content',
   schema: z.object({
@@ -22,4 +29,4 @@ const newsletters = defineCollection({
   }),
 });
 
-export const collections = { posts, newsletters };
+export const collections = { posts, newsletters, homepage };
