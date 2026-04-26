@@ -94,6 +94,7 @@ const path = Astro.url.pathname;
 
       <nav class="footer-nav" aria-label="Footer navigation">
         <a href="/privacy/">Privacy</a>
+        <a href="/cookie-policy/">Cookie Policy</a>
         <a href="/terms-conditions/">Terms &amp; Conditions</a>
         <a href="/child-protection/">Child Protection</a>
         <a href="/parish-safeguarding-policy/">Safeguarding Policy</a>
@@ -109,6 +110,7 @@ const path = Astro.url.pathname;
     <div class="cookie-bar" id="cookie-bar" role="alert" aria-live="polite">
       <p class="cookie-bar__text">
         This site uses only essential cookies to keep it working properly. No tracking or advertising cookies are used.
+        <a href="/cookie-policy/" class="cookie-bar__link">Read more</a>
       </p>
       <button class="cookie-bar__btn" id="cookie-accept" aria-label="Accept and close cookie notice">Got it</button>
     </div>
@@ -497,6 +499,13 @@ const path = Astro.url.pathname;
         white-space: nowrap;
       }
       .cookie-bar__btn:hover { background: #B8872A; }
+      .cookie-bar__link {
+        color: #C8973A;
+        text-decoration: underline;
+        margin-left: 0.3rem;
+        white-space: nowrap;
+      }
+      .cookie-bar__link:hover { color: #E0B060; }
       @media (max-width: 600px) {
         .cookie-bar {
           flex-direction: column;
