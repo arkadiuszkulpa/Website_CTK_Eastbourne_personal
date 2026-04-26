@@ -94,7 +94,6 @@ const path = Astro.url.pathname;
 
       <nav class="footer-nav" aria-label="Footer navigation">
         <a href="/privacy/">Privacy</a>
-        <a href="/cookie-policy/">Cookie Policy</a>
         <a href="/terms-conditions/">Terms &amp; Conditions</a>
         <a href="/child-protection/">Child Protection</a>
         <a href="/parish-safeguarding-policy/">Safeguarding Policy</a>
@@ -340,6 +339,15 @@ const path = Astro.url.pathname;
         justify-content: center;
         gap: 0.3rem 0;
         padding: 1rem 1.5rem 1.5rem;
+      }
+      /* tablet 768px+: 2 links per row with generous spacing */
+      @media (min-width: 768px) and (max-width: 1023px) {
+        .footer-nav { gap: 0.75rem 0; }
+        .footer-nav a { flex: 0 0 50%; text-align: center; padding: 0.4rem 0.75rem; }
+      }
+      /* desktop 1024px+: all in one row */
+      @media (min-width: 1024px) {
+        .footer-nav a { flex: 0 0 auto; text-align: left; }
       }
       .footer-nav a {
         color: var(--text-footer-link);

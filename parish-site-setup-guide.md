@@ -641,6 +641,59 @@ Because everything is standard TypeScript/Astro/Zod, Claude Code handles it with
 
 ---
 
+## Design system
+
+### Colour palette
+
+All colours are defined as hard-coded hex values throughout the codebase. Do not use CSS variables for these — use the hex values directly so everything stays explicit and searchable.
+
+| Role | Hex | Usage |
+|---|---|---|
+| Dark green (primary) | `#2C3B2A` | Nav background, headings, buttons, active dots |
+| Mid green (hover) | `#3D4E3B` | Dark button hover state |
+| Deep green (border) | `#4A6741` | Nav dividers, section borders |
+| Gold (accent) | `#C8973A` | Links, tags, active indicators, CTA button |
+| Gold hover | `#B8872A` | Gold button hover |
+| Dark gold / brown | `#8C6B3E` | Subheadings, card tags, muted accent text |
+| Cream (page bg) | `#FAF6EF` | Body background, card backgrounds |
+| Cream hover | `#F0E9D8` | Card hover background, section tints |
+| Warm beige | `#EDE3D4` | Tag backgrounds, slider section background |
+| Border / divider | `#D9CDB8` | Borders, dividers, inactive nav text |
+| Body text | `#3D2B1A` | Primary text colour |
+| Muted text | `#6B5744` | Secondary text, descriptions |
+| Nav / footer text | `#D9CDB8` | Nav links (inactive), footer text |
+| Footer link | `#C4A06A` | Footer navigation links |
+| Footer copyright | `#9B8B7A` | Copyright bar text |
+| Dark nav bg | `#243321` | Mobile nav dropdown background |
+
+**Brand colours (cross logo):**
+- Cross body: `#8B2A2A` / `#A03030`
+- Cross highlight: `#C8973A`
+
+---
+
+### Breakpoints
+
+| Name | Value | Usage |
+|---|---|---|
+| Mobile | `< 768px` | Single column, stacked hero (image on top), 1 slider card, footer links single column |
+| Tablet (md) | `768px – 1023px` | Stacked hero, 3 slider cards, footer links in pairs, `--max: 90ch` |
+| Nav collapse | `≤ 900px` | Hamburger replaces desktop nav (computed: prevents logo/link overlap) |
+| Desktop (lg) | `≥ 1024px` | Split hero (image right), 4 slider cards as grid, dots hidden, full nav |
+
+**Fluid typography (hero section):**  
+Font sizes use `clamp(min, fluid-vw, max)` — they scale continuously with viewport width, no hard jumps between breakpoints.
+
+| Element | Mobile | Tablet | Desktop |
+|---|---|---|---|
+| Hero title | `clamp(22px, 7vw, 34px)` | `clamp(28px, 4.5vw, 42px)` | `clamp(38px, 3.5vw, 56px)` |
+| Hero description | `clamp(13px, 3.5vw, 16px)` | `clamp(14px, 1.8vw, 17px)` | `clamp(15px, 1.2vw, 18px)` |
+| Hero padding | `clamp(18–28px, 5vw)` | `clamp(24–40px, 3.5vw)` | `clamp(40–72px, 4.5vw)` |
+
+**Rule:** when the hero image is on top (tablet + mobile), all hero text must always be centred (`text-align: center`, `align-items: center`, `justify-content: center`).
+
+---
+
 ## Summary of accounts to create
 
 | Service | URL | Purpose | Cost |
