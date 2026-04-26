@@ -102,7 +102,8 @@ const path = Astro.url.pathname;
       </nav>
 
       <div class="footer-bar">
-        <p>&copy; {new Date().getFullYear()} {siteTitle} &mdash; Roman Catholic Diocese of Arundel &amp; Brighton. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} {siteTitle} &mdash; Roman Catholic Diocese of Arundel &amp; Brighton.</p>
+        <p>All rights reserved.</p>
       </div>
     </footer>
 
@@ -364,7 +365,8 @@ const path = Astro.url.pathname;
         color: var(--text-copyright);
         font-size: 0.75rem;
       }
-      .footer-bar p { margin: 0; }
+      .footer-bar p { margin: 0 0 0.25rem; }
+      .footer-bar p:last-child { margin: 0; }
 
       /* ── Tablet md: 768px+ ── */
       @media (min-width: 768px) {
