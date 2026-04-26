@@ -22,11 +22,20 @@ const slides: Slide[] = [
 ---
 
 <Base title="Home">
-  <h1>Christ the King, Eastbourne</h1>
-  <p>
-    A Roman Catholic parish in the Diocese of Arundel &amp; Brighton.
-    You are most welcome here.
-  </p>
+  <section class="hero">
+    <div class="hero__inner">
+      <div class="hero__line" aria-hidden="true"></div>
+      <div class="hero__content">
+        <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
+        <h1 class="hero__title">Christ the King</h1>
+        <p class="hero__location">Eastbourne</p>
+        <p class="hero__desc">A Roman Catholic parish in the Diocese of Arundel &amp; Brighton. You are most welcome here.</p>
+        <div class="hero__buttons">
+          <a href="#calendar" class="btn btn--primary">Calendar</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <h2>Latest news</h2>
 
@@ -171,6 +180,135 @@ const slides: Slide[] = [
 </script>
 
 <style>
+  /* ── Hero ── */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - 64px);
+    padding: 64px 0;
+    border-bottom: 0.5px solid #D9CDB8;
+    position: relative;
+    margin-bottom: 2.5rem;
+    box-sizing: border-box;
+  }
+  .hero__inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .hero__line {
+    width: 3px;
+    height: 110px;
+    background: #C8973A;
+    border-radius: 1.5px;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero__diocese {
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #8C6B3E;
+    margin: 0 0 14px;
+  }
+  .hero__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: #2C3B2A;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+  .hero__location {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #C8973A;
+    margin: 0 0 24px;
+  }
+  .hero__desc {
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: #6B5744;
+    line-height: 1.8;
+    max-width: 440px;
+    margin: 0 0 36px;
+  }
+  .hero__buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 13px 28px;
+    min-height: 44px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    display: inline-block;
+    box-sizing: border-box;
+  }
+  .btn--primary {
+    background: #2C3B2A;
+    color: #FAF6EF;
+    border: none;
+  }
+  .btn--primary:hover { background: #3D4E3B; color: #FAF6EF; }
+  .btn--secondary {
+    background: transparent;
+    color: #2C3B2A;
+    border: 1.5px solid #D9CDB8;
+  }
+  .btn--secondary:hover { background: #F0E9D8; }
+
+  /* ── Tablet ── */
+  @media (max-width: 1023px) {
+    .hero__title { font-size: 38px; }
+    .hero__desc { font-size: 16px; max-width: 100%; }
+    .hero__line { height: 90px; }
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 767px) {
+    .hero {
+      min-height: calc(100vh - 60px);
+      padding: 48px 0 56px;
+      align-items: center;
+    }
+    .hero__inner {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0;
+      width: 100%;
+    }
+    .hero__line { display: none; }
+    .hero__diocese { font-size: 10px; letter-spacing: 0.16em; }
+    .hero__title { font-size: 32px; }
+    .hero__desc { font-size: 15px; max-width: 100%; }
+    .hero__buttons {
+      flex-direction: column;
+      width: 100%;
+    }
+    .btn { width: 100%; text-align: center; }
+  }
+
+  /* ── News carousel ── */
   .snap-section {
     margin: 1.5rem auto 2rem;
     background: color-mix(in srgb, var(--accent) 4%, var(--bg));
