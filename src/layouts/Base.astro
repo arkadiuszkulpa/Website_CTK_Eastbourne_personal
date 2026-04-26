@@ -349,17 +349,17 @@ const path = Astro.url.pathname;
       }
       .footer-bar p { margin: 0; }
 
-      /* ── Tablet (iPad) ── */
-      @media (min-width: 768px) and (max-width: 1024px) {
+      /* ── Tablet md: 768px+ ── */
+      @media (min-width: 768px) {
         :root { --max: 90ch; }
-        .site-header { padding: 0.75rem 2.5rem; }
+        .site-header { padding: 0 2.5rem; }
         .site-main { padding: 0 2.5rem; margin: 3rem auto; }
         .footer-social { padding: 2.25rem 2.5rem 1.75rem; }
         .footer-nav { padding: 1.25rem 2.5rem 1.75rem; }
         .footer-bar { padding: 1rem 2.5rem; }
       }
 
-      /* ── Nav collapse (≤900px) ── */
+      /* ── Nav collapse ≤900px (computed: prevents logo/nav overlap) ── */
       @media (max-width: 900px) {
         .nav-toggle { display: flex; }
         .nav-right .nav-cta { display: none; }
@@ -409,9 +409,9 @@ const path = Astro.url.pathname;
         .nav-mobile-contact.active { color: #C8973A; }
       }
 
-      /* ── Mobile (≤767px) ── */
+      /* ── Mobile <768px ── */
       @media (max-width: 767px) {
-        /* Header size */
+        /* Header */
         .site-header { padding: 0 16px; height: 60px; }
         .brand { gap: 10px; }
         .brand svg { width: 22px; height: 32px; }
@@ -424,10 +424,7 @@ const path = Astro.url.pathname;
 
         /* Footer */
         .site-footer { margin-top: 2.5rem; }
-        .footer-social {
-          gap: 1.5rem;
-          padding: 1.75rem 1.25rem 1.25rem;
-        }
+        .footer-social { gap: 1.5rem; padding: 1.75rem 1.25rem 1.25rem; }
         .footer-social__link { font-size: 0.9rem; }
         .footer-nav {
           flex-direction: column;
@@ -435,11 +432,7 @@ const path = Astro.url.pathname;
           gap: 0.85rem;
           padding: 1.25rem 1.25rem 1.5rem;
         }
-        .footer-nav a {
-          border-right: none;
-          padding: 0;
-          font-size: 0.85rem;
-        }
+        .footer-nav a { border-right: none; padding: 0; font-size: 0.85rem; }
         .footer-bar { padding: 0.9rem 1.25rem; font-size: 0.78rem; }
       }
       h1, h2, h3 { line-height: 1.25; }
