@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Viewer</title>
+  <link rel="stylesheet" href="./pdf_viewer.css">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body { background: #525659; overflow: hidden; }
+    #viewerContainer {
+      position: absolute;
+      inset: 0;
+      overflow: auto;
+    }
+    .pdfViewer .page {
+      margin: 8px auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .pdfjs-error {
+      color: #fff;
+      padding: 1rem;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewerContainer">
+    <div id="viewer" class="pdfViewer"></div>
+  </div>
+  <script type="module">
+    import * as pdfjsLib from './pdf.mjs';
+    import { EventBus, PDFLinkService, PDFViewer } from './pdf_viewer.mjs';
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.mjs';
+
+    const params = new URLSearchParams(window.location.search);
+    const fileUrl = params.get('file');
+
+    function showError(message) {
+      document.body.innerHTML = `<div class="pdfjs-error">${message}</div>`;
+    }
+
+    if (!fileUrl) {
+      showError('No PDF file specified.');
+    } else {
+      const container = document.getElementById('viewerContainer');
+      const eventBus = new EventBus();
+      const linkService = new PDFLinkService({ eventBus });
+      const pdfViewer = new PDFViewer({ container, eventBus, linkService });
+      linkService.setViewer(pdfViewer);
+
+      eventBus.on('pagesinit', () => {
+        pdfViewer.currentScaleValue = 'page-width';
+      });
+
+      try {
+        const pdfDocument = await pdfjsLib.getDocument(fileUrl).promise;
+        pdfViewer.setDocument(pdfDocument);
+        linkService.setDocument(pdfDocument);
+      } catch (err) {
+        showError(`Failed to load PDF: ${err.message ?? err}`);
+      }
+    }
+  </script>
+</body>
+</html>

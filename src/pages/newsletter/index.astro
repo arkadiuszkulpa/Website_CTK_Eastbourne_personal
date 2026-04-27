@@ -16,108 +16,41 @@ const newsletters = allNewsletters
     <p>No newsletters published yet.</p>
   ) : (
     <ul class="newsletter-list">
-      {newsletters.map((post, i) => (
-        <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>
-          <button
-            class="newsletter-card__header"
-            data-pdf={post.data.pdfUrl}
-            aria-expanded="false"
-          >
-            <div class="newsletter-card__body">
+      {newsletters.map((post, i) => {
+        const viewerUrl = `/pdfjs/viewer.html?file=${encodeURIComponent(post.data.pdfUrl)}`;
+        return (
+          <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>
+            <a
+              href={viewerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="newsletter-card__link"
+            >
               <span class="newsletter-card__title">{post.data.title}</span>
               <time class="newsletter-card__date" datetime={post.data.date.toISOString()}>
                 {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </time>
-            </div>
-            <div class="newsletter-card__actions">
-              <a
-                href={post.data.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="newsletter-card__download"
-                download
-                aria-label="Download PDF"
-              >
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" width="12" height="12">
-                  <path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-                PDF
-              </a>
-            </div>
-          </button>
-          <div class="pdf-panel">
-            <div class="pdf-panel__backdrop"></div>
-            <div class="pdf-panel__inner">
-              <iframe class="pdf-panel__frame" src="" title={`${post.data.title} PDF`}></iframe>
-            </div>
-          </div>
-        </li>
-      ))}
+            </a>
+            <a
+              href={post.data.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="newsletter-card__download"
+              download
+              aria-label={`Download ${post.data.title} PDF`}
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" width="12" height="12">
+                <path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              PDF
+            </a>
+          </li>
+        );
+      })}
     </ul>
   )}
 </Base>
-
-<script>
-  function closePanel(panel: HTMLElement, btn: HTMLButtonElement) {
-    panel.classList.remove('open');
-    btn.setAttribute('aria-expanded', 'false');
-    setTimeout(() => {
-      (panel.querySelector('iframe') as HTMLIFrameElement).src = '';
-    }, 400);
-  }
-
-  function closeAllPanels() {
-    document.querySelectorAll<HTMLButtonElement>('.newsletter-card__header').forEach(b => {
-      if (b.getAttribute('aria-expanded') === 'true') {
-        closePanel(b.nextElementSibling as HTMLElement, b);
-      }
-    });
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('.newsletter-card__header').forEach(btn => {
-    btn.querySelector('.newsletter-card__download')?.addEventListener('click', e => {
-      e.stopPropagation();
-    });
-
-    btn.addEventListener('click', () => {
-      const panel = btn.nextElementSibling as HTMLElement;
-      const frame = panel.querySelector('iframe') as HTMLIFrameElement;
-      const isOpen = btn.getAttribute('aria-expanded') === 'true';
-
-      // Close all others first
-      document.querySelectorAll<HTMLButtonElement>('.newsletter-card__header').forEach(b => {
-        if (b !== btn) closePanel(b.nextElementSibling as HTMLElement, b);
-      });
-
-      if (isOpen) {
-        closePanel(panel, btn);
-      } else {
-        const pdfPath = btn.dataset.pdf!;
-        frame.src = `https://docs.google.com/viewer?url=${encodeURIComponent(window.location.origin + pdfPath)}&embedded=true`;
-        panel.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-
-    // Click on backdrop (outside iframe) closes panel
-    const backdrop = btn.nextElementSibling?.querySelector('.pdf-panel__backdrop');
-    backdrop?.addEventListener('click', () => {
-      closePanel(btn.nextElementSibling as HTMLElement, btn);
-    });
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeAllPanels();
-  });
-
-  document.addEventListener('click', e => {
-    if (!(e.target as HTMLElement).closest('.newsletter-card')) {
-      closeAllPanels();
-    }
-  });
-</script>
 
 <style>
   .newsletter-list {
@@ -130,42 +63,40 @@ const newsletters = allNewsletters
   }
 
   .newsletter-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
     border: 1px solid var(--border);
     border-left: 4px solid var(--border);
     border-radius: 8px;
     background: var(--bg);
-    overflow: hidden;
     transition: background 0.2s ease;
+  }
+
+  .newsletter-card:hover {
+    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
   }
 
   .newsletter-card--new {
     border-left: 4px solid var(--accent);
   }
 
-  .newsletter-card__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-    width: 100%;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-align: left;
-    transition: background 0.15s ease;
-  }
-
-  .newsletter-card:not(:has(.pdf-panel.open)):hover {
-    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
-  }
-
-  .newsletter-card__body {
+  .newsletter-card__link {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    flex: 1;
-    min-width: 0;
+    text-decoration: none;
+    color: var(--fg);
+  }
+
+  .newsletter-card__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
   }
 
   .newsletter-card__title {
@@ -182,12 +113,6 @@ const newsletters = allNewsletters
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.03em;
-  }
-
-  .newsletter-card__actions {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
   }
 
   .newsletter-card__download {
@@ -217,50 +142,9 @@ const newsletters = allNewsletters
   }
 
   @media (max-width: 480px) {
-    .newsletter-card__header {
+    .newsletter-card {
       flex-direction: column;
       align-items: flex-start;
     }
-  }
-
-  /* ── PDF panel ── */
-  .pdf-panel {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.4s ease, background 0.2s ease;
-    position: relative;
-    background: var(--bg);
-    padding: 0 1.25rem;
-  }
-
-  .pdf-panel.open {
-    max-height: 150vw;
-  }
-
-  .pdf-panel__backdrop {
-    position: absolute;
-    inset: 0;
-    cursor: pointer;
-  }
-
-  /* inner wrapper handles vertical spacing — not the panel itself */
-  .pdf-panel__inner {
-    padding: 1rem 0;
-  }
-
-  .pdf-panel__frame {
-    /* A4 proportions: width / height = 1 / 1.4142 */
-    display: block;
-    width: min(100%, 800px);
-    aspect-ratio: 1 / 1.4142;
-    height: auto;
-    border: none;
-    margin: 0 auto;
-    position: relative;
-    z-index: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pdf-panel { transition: none; }
   }
 </style>
