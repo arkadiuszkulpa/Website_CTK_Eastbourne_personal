@@ -4,3 +4,11 @@ compatibility_date = "2025-01-01"
 [assets]
 directory = "./dist"
 not_found_handling = "404-page"
+
+# Production — builds and deploys to live site
+[env.production]
+branch = "main"
+
+# Preview — builds dev branch to a preview URL only
+[env.preview]
+branch = "dev"
