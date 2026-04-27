@@ -120,6 +120,22 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       <a href="/news/" class="btn btn--dark">See all posts</a>
     </div>
   </section>
+
+  <section class="calendar-section" id="calendar" aria-label="Parish calendar">
+    <h2 class="calendar-heading">Parish Calendar</h2>
+    <div class="calendar-wrapper">
+      <iframe
+        src="https://calendar.google.com/calendar/embed?src=bca411d32a18610a66b1c02d234e474da3442a4c010effca2d56f0e785c8b76c%40group.calendar.google.com&ctz=Europe%2FLondon&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0"
+        style="border: 0"
+        width="100%"
+        height="500"
+        frameborder="0"
+        scrolling="no"
+        title="Parish Calendar"
+        loading="lazy"
+      ></iframe>
+    </div>
+  </section>
 </Base>
 
 <script>
@@ -673,5 +689,43 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     display: flex;
     justify-content: center;
     margin-top: 2.5rem;
+  }
+
+  /* ── Parish Calendar ── */
+  .calendar-section {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding: 2.5rem 1.5rem;
+    background: #2C3B2A;
+    margin-top: 0;
+  }
+
+  .calendar-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #FAF6EF;
+    text-align: center;
+    margin: 0 0 2rem;
+  }
+
+  .calendar-wrapper {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #4A6741;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+
+  .calendar-wrapper iframe {
+    display: block;
+  }
+
+  @media (min-width: 1024px) {
+    .calendar-section { padding: 3rem; }
+    .calendar-wrapper iframe { height: 600px; }
+  }
+
+  @media (max-width: 767px) {
+    .calendar-wrapper iframe { height: 420px; }
   }
 </style>
