@@ -23,9 +23,10 @@ const slides: Slide[] = [
   ...latestPosts.map(p => ({ type: 'post' as const, item: p })),
 ].filter((s): s is Slide => s !== null);
 // Feature flag: SITE_MODE=legacy → redirect "/" to the recovered archive at /legacy/.
-// Anything else (default) renders the new-vision home below. Flip on Cloudflare by
-// setting SITE_MODE=legacy in the build env, then redeploy.
-if (import.meta.env.SITE_MODE === 'legacy') {
+// Only honoured on the main production branch; dev/preview builds always render the
+// new home regardless of SITE_MODE (the env var is set globally on Cloudflare).
+const buildBranch = import.meta.env.WORKERS_CI_BRANCH ?? import.meta.env.CF_PAGES_BRANCH;
+if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   return Astro.redirect('/legacy/');
 }
 ---
