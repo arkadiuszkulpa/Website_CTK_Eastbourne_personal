@@ -1,7 +1,11 @@
 import { defineConfig } from 'tinacms';
 
 export default defineConfig({
-  branch: process.env.TINA_BRANCH ?? 'main',
+  branch:
+    process.env.WORKERS_CI_BRANCH ??
+    process.env.CF_PAGES_BRANCH ??
+    process.env.TINA_BRANCH ??
+    'main',
   clientId: process.env.TINA_CLIENT_ID,
   token: process.env.TINA_TOKEN,
 
