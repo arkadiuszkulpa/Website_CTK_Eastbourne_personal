@@ -179,7 +179,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     function scheduleResume() {
       if (reducedMotion || isFullDesktop()) return;
       if (resumeTimeout) clearTimeout(resumeTimeout);
-      resumeTimeout = setTimeout(() => { interacting = false; startAutoplay(); }, 8000);
+      resumeTimeout = setTimeout(() => { interacting = false; startAutoplay(); }, 15000);
     }
 
     // Activate a slide + its dot explicitly
@@ -498,13 +498,17 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   /* ── News carousel ── */
-  /* Remove top gap between hero and slider */
+  /* Remove top gap between hero and slider, and bottom gap before footer */
   :global(.site-main) {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  :global(.site-footer) {
     margin-top: 0 !important;
   }
 
   .snap-section {
-    margin: 0 0 2rem;
+    margin: 0;
     /* full viewport width — same technique as hero */
     width: 100vw;
     margin-left: calc(50% - 50vw);
