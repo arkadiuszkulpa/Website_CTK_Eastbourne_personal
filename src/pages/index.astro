@@ -1,34 +1,677 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import PostCard from '../components/PostCard.astro';
 
+const allPosts = await getCollection('posts', ({ data }) => data.status === 'published');
+const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
+  arr.slice().sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const latestPosts = sortByDate(allPosts).slice(0, 3);
+
+const homepageEntry = await getEntry('homepage', 'index');
+const heroImage = homepageEntry?.data.heroImage ?? '';
+
+const allNewsletters = await getCollection('newsletters', ({ data }) => !data.draft);
+const latestNewsletter = sortByDate(allNewsletters)[0];
+
+type NewsletterEntry = typeof latestNewsletter;
+type PostEntry = (typeof latestPosts)[0];
+type Slide = { type: 'newsletter'; item: NewsletterEntry } | { type: 'post'; item: PostEntry };
+
+const slides: Slide[] = [
+  latestNewsletter ? { type: 'newsletter' as const, item: latestNewsletter } : null,
+  ...latestPosts.map(p => ({ type: 'post' as const, item: p })),
+].filter((s): s is Slide => s !== null);
 // Feature flag: SITE_MODE=legacy → redirect "/" to the recovered archive at /legacy/.
-// Anything else (default) renders the new-vision home below. Flip on Cloudflare by
-// setting SITE_MODE=legacy in the build env, then redeploy.
-if (import.meta.env.SITE_MODE === 'legacy') {
+// Only honoured on the main production branch; dev/preview builds always render the
+// new home regardless of SITE_MODE (the env var is set globally on Cloudflare).
+const buildBranch = import.meta.env.WORKERS_CI_BRANCH ?? import.meta.env.CF_PAGES_BRANCH;
+if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   return Astro.redirect('/legacy/');
 }
-
-const allPosts = await getCollection('posts', ({ data }) => !data.draft);
-const latest = allPosts
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 5);
 ---
 
-<Base title="Home">
-  <h1>Christ the King, Eastbourne</h1>
-  <p>
-    A Roman Catholic parish in the Diocese of Arundel &amp; Brighton.
-    You are most welcome here.
-  </p>
+<Base title="Home" heroImage={heroImage}>
+  <section slot="hero" class="hero">
+    <div class="hero__split">
+      <div class="hero__left">
+        <div class="hero__left-inner">
+          <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
+          <h1 class="hero__title">Christ the King</h1>
+          <p class="hero__location">Eastbourne</p>
+          <div class="hero__divider"></div>
+          <p class="hero__desc">A Roman Catholic parish in the Diocese of Arundel &amp; Brighton. You are most welcome here.</p>
+          <div class="hero__buttons">
+            <a href="#calendar" class="btn btn--dark">Calendar</a>
+          </div>
+        </div>
+      </div>
+      {heroImage && (
+        <div class="hero__right">
+          <img
+            src={heroImage}
+            alt="Christ the King Catholic Church Eastbourne"
+            class="hero__photo"
+            fetchpriority="high"
+          />
+          <div class="hero__photo-gradient"></div>
+        </div>
+      )}
+    </div>
+  </section>
 
-  <h2>Latest news</h2>
-  {latest.length === 0 ? (
-    <p>No posts yet — check back soon.</p>
-  ) : (
-    latest.map((post) => <PostCard post={post} />)
-  )}
+  <section class="snap-section" aria-label="Latest parish posts">
+    <h2 class="section-heading">Latest posts</h2>
+    <div class="snap-track" id="snap-track" role="list">
+      {slides.length === 0 ? (
+        <article class="snap-slide news-card" role="listitem">
+          <div class="card-link">
+            <span class="card-tag">Coming soon</span>
+            <h3>New content on its way</h3>
+            <p class="card-body">
+              Fresh news and newsletters will be appearing here shortly.
+              Visit the <a href="/news/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
+            </p>
+          </div>
+        </article>
+      ) : slides.map((slide, i) => (
+        slide.type === 'newsletter' ? (
+          <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
+            <a href="/newsletter/" class="card-link">
+              <span class="card-tag newsletter-tag">Newsletter</span>
+              <h3>This week's newsletter is out</h3>
+              <time datetime={slide.item.data.date.toISOString()}>
+                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </time>
+              <span class="read-more">Read Newsletter →</span>
+            </a>
+          </article>
+        ) : (
+          <article class="snap-slide news-card" id={`snap-slide-${i}`} role="listitem">
+            <a href={`/news/${slide.item.slug}`} class="card-link">
+              {slide.item.data.tags.length > 0 && (
+                <span class="card-tag">{slide.item.data.tags[0]}</span>
+              )}
+              <h3>{slide.item.data.title}</h3>
+              <time datetime={slide.item.data.date.toISOString()}>
+                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </time>
+              <span class="read-more">Read more →</span>
+            </a>
+          </article>
+        )
+      ))}
+    </div>
 
-  <p><a href="/news/">See all news →</a></p>
+    {slides.length > 1 && (
+      <div class="snap-dots" id="snap-dots" role="tablist" aria-label="Slide navigation">
+        {slides.map((_, i) => (
+          <button
+            class={`snap-dot${i === 0 ? ' active' : ''}`}
+            role="tab"
+            aria-label={`Go to slide ${i + 1}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+          ></button>
+        ))}
+      </div>
+    )}
+
+    <div class="snap-footer">
+      <a href="/news/" class="btn btn--dark">See all posts</a>
+    </div>
+  </section>
 </Base>
+
+<script>
+  const track = document.getElementById('snap-track') as HTMLElement | null;
+  const slides = track?.querySelectorAll<HTMLElement>('.snap-slide');
+  const dots = document.querySelectorAll<HTMLElement>('#snap-dots .snap-dot');
+  const section = track?.closest<HTMLElement>('.snap-section');
+
+  if (track && slides?.length && section) {
+    const total = slides.length;
+    let current = 0;
+    let autoplayInterval: ReturnType<typeof setInterval> | null = null;
+    let resumeTimeout: ReturnType<typeof setTimeout> | null = null;
+    let interacting = false;
+    let navigating = false;  // true when goTo triggered scroll (not a swipe)
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktopFull = window.matchMedia('(min-width: 1024px)');
+
+    function isFullDesktop() { return desktopFull.matches; }
+
+    // Scroll to slide + immediately set active state
+    function goTo(i: number) {
+      const idx = (i + total) % total;
+      setActive(idx);
+      navigating = true;  // block scroll listener from overriding
+      track.scrollTo({ left: slides[idx].offsetLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
+    }
+
+    function startAutoplay() {
+      if (reducedMotion || isFullDesktop()) return;
+      if (autoplayInterval) clearInterval(autoplayInterval);
+      autoplayInterval = setInterval(() => goTo(current + 1), 5000);
+    }
+
+    function stopAutoplay() {
+      if (autoplayInterval) { clearInterval(autoplayInterval); autoplayInterval = null; }
+    }
+
+    function scheduleResume() {
+      if (reducedMotion || isFullDesktop()) return;
+      if (resumeTimeout) clearTimeout(resumeTimeout);
+      resumeTimeout = setTimeout(() => { interacting = false; startAutoplay(); }, 8000);
+    }
+
+    // Activate a slide + its dot explicitly
+    function setActive(i: number) {
+      current = i;
+      slides.forEach((s, j) => {
+        s.classList.toggle('is-focused', j === i);
+      });
+      dots.forEach((d, j) => {
+        d.classList.toggle('active', j === i);
+        d.setAttribute('aria-selected', String(j === i));
+      });
+    }
+
+    // Stage/focus effect — only active in scroll mode
+    function syncFocusMode() {
+      if (isFullDesktop()) {
+        section.classList.remove('has-focus-effect');
+        slides.forEach(s => s.classList.remove('is-focused'));
+      } else {
+        section.classList.add('has-focus-effect');
+        // Always start from first slide when entering slider mode
+        setActive(0);
+        track.scrollTo({ left: 0, behavior: 'instant' });
+      }
+    }
+
+    // Dot clicks
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        interacting = true;
+        stopAutoplay();
+        goTo(i);
+        scheduleResume();
+      });
+    });
+
+    // Pause on hover (desktop)
+    track.addEventListener('mouseenter', () => { interacting = true; stopAutoplay(); });
+    track.addEventListener('mouseleave', () => { scheduleResume(); });
+
+    // Pause on touch (mobile) — also clear navigating so swipe detection works
+    track.addEventListener('touchstart', () => { navigating = false; interacting = true; stopAutoplay(); }, { passive: true });
+    track.addEventListener('touchend', () => { scheduleResume(); }, { passive: true });
+
+    // Keyboard navigation
+    track.setAttribute('tabindex', '0');
+    track.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') { interacting = true; stopAutoplay(); goTo(current + 1); scheduleResume(); }
+      if (e.key === 'ArrowLeft')  { interacting = true; stopAutoplay(); goTo(current - 1); scheduleResume(); }
+    });
+
+    // Scroll-end detection for swipe — debounced 120ms
+    // Skipped when goTo triggered the scroll (navigating = true)
+    let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
+    track.addEventListener('scroll', () => {
+      if (isFullDesktop()) return;
+      if (scrollEndTimer) clearTimeout(scrollEndTimer);
+      scrollEndTimer = setTimeout(() => {
+        if (navigating) {
+          // goTo already called setActive correctly; scroll may not have reached
+          // the target (last cards already visible) — don't override active state
+          navigating = false;
+          return;
+        }
+        // Swipe: find which slide is most aligned to left edge of track
+        let closest = 0;
+        let minDist = Infinity;
+        slides.forEach((s, i) => {
+          const dist = Math.abs(s.offsetLeft - track.scrollLeft);
+          if (dist < minDist) { minDist = dist; closest = i; }
+        });
+        setActive(closest);
+      }, 120);
+    }, { passive: true });
+
+    // Adapt when viewport crosses 1200px breakpoint
+    desktopFull.addEventListener('change', () => {
+      syncFocusMode();
+      if (isFullDesktop()) stopAutoplay();
+      else startAutoplay();
+    });
+
+    const resizeObserver = new ResizeObserver(() => { syncFocusMode(); });
+    resizeObserver.observe(section);
+
+    syncFocusMode();
+    startAutoplay();
+  }
+</script>
+
+<style>
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero__split {
+    display: flex;
+    flex: 1;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* ── Left column: text ── */
+  .hero__left {
+    flex: 1;
+    background: #FAF6EF;
+    display: flex;
+    align-items: center;
+    /* fluid padding: scales with viewport width */
+    padding: clamp(40px, 4.5vw, 72px) clamp(28px, 3.5vw, 58px);
+  }
+
+  .hero__left-inner {
+    display: flex;
+    flex-direction: column;
+    max-width: 460px;
+  }
+
+  .hero__diocese {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(10px, 0.85vw, 12px);
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #8C6B3E;
+    margin: 0 0 16px;
+  }
+
+  .hero__title {
+    font-family: 'Playfair Display', Georgia, serif;
+    /* fluid: 38px at 1024px → 56px at 1600px */
+    font-size: clamp(38px, 3.5vw, 56px);
+    font-weight: 700;
+    color: #2C3B2A;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+
+  .hero__location {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(11px, 0.95vw, 14px);
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #C8973A;
+    margin: 0 0 24px;
+  }
+
+  .hero__divider {
+    width: 48px;
+    height: 2px;
+    background: #C8973A;
+    border-radius: 2px;
+    margin: 0 0 24px;
+  }
+
+  .hero__desc {
+    font-family: 'Poppins', sans-serif;
+    /* fluid: 15px at 1024px → 18px at 1500px */
+    font-size: clamp(15px, 1.2vw, 18px);
+    font-weight: 400;
+    color: #6B5744;
+    line-height: 1.85;
+    margin: 0 0 36px;
+  }
+
+  .hero__buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Right column: image ── */
+  .hero__right {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero__photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+  }
+
+  /* gradient transition — mobile only */
+  .hero__photo-gradient {
+    display: none;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 13px 28px;
+    min-height: 44px;
+    min-width: 160px;
+    max-width: 280px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    display: inline-block;
+    box-sizing: border-box;
+    border: none;
+    letter-spacing: 0.02em;
+  }
+
+  .btn--dark {
+    background: #2C3B2A;
+    color: #FAF6EF;
+  }
+  .btn--dark:hover { background: #3D4E3B; }
+
+  .btn--outline-dark {
+    background: transparent;
+    color: #2C3B2A;
+    border: 1.5px solid #D9CDB8;
+  }
+  .btn--outline-dark:hover { background: #F0E9D8; border-color: #C8AD8A; }
+
+  /* ── md tablet 768–1023px: stacked vertical layout ── */
+  @media (max-width: 1023px) {
+    .hero__split {
+      flex-direction: column;
+      min-height: calc(100vh - 64px);
+    }
+    .hero__right {
+      order: -1;
+      flex: none;
+      height: 45vw;
+      min-height: 220px;
+      max-height: 360px;
+    }
+    .hero__photo { object-position: center 20%; }
+    .hero__photo-gradient {
+      display: block;
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 80px;
+      background: linear-gradient(to bottom, transparent, #FAF6EF);
+      pointer-events: none;
+    }
+    .hero__left {
+      flex: 1;
+      /* fluid padding: scales within the 768–1023px range */
+      padding: clamp(24px, 3.5vw, 40px) clamp(20px, 3.5vw, 36px) clamp(32px, 4.5vw, 52px);
+      align-items: center;
+      justify-content: center;
+    }
+    /* image on top → always center all text */
+    .hero__left-inner { align-items: center; text-align: center; max-width: 100%; }
+    .hero__divider { margin: 0 auto 24px; }
+    /* fluid titles for stacked layout — full viewport width */
+    .hero__title { font-size: clamp(28px, 4.5vw, 42px); }
+    .hero__diocese { font-size: clamp(10px, 1.2vw, 12px); }
+    .hero__location { font-size: clamp(11px, 1.4vw, 14px); }
+    .hero__desc { font-size: clamp(14px, 1.8vw, 17px); }
+    .hero__buttons { flex-direction: column; align-items: center; gap: 10px; }
+  }
+
+  /* ── sm mobile <768px ── */
+  @media (max-width: 767px) {
+    .hero__split { min-height: calc(100vh - 60px); }
+    .hero__right { height: 48vw; max-height: 280px; }
+    .hero__left { padding: clamp(18px, 5vw, 28px) clamp(16px, 5vw, 24px) clamp(28px, 6vw, 40px); }
+    .hero__title { font-size: clamp(22px, 7vw, 34px); }
+    .hero__diocese { font-size: clamp(9px, 2.2vw, 11px); }
+    .hero__location { font-size: clamp(10px, 2.5vw, 13px); }
+    .hero__desc { font-size: clamp(13px, 3.5vw, 16px); }
+    /* image on top → keep buttons centered, not stretched */
+    .hero__buttons { align-items: center; }
+  }
+
+  /* ── Section heading ── */
+  .section-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2C3B2A;
+    margin: 0 0 2.5rem;
+    text-align: center;
+  }
+
+  /* ── News carousel ── */
+  /* Remove top gap between hero and slider */
+  :global(.site-main) {
+    margin-top: 0 !important;
+  }
+
+  .snap-section {
+    margin: 0 0 2rem;
+    /* full viewport width — same technique as hero */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding: 2.5rem 1.5rem;
+    background: #EDE3D4;
+  }
+
+  .snap-track {
+    display: flex;
+    width: 100%;
+    overflow-x: scroll;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    outline: none;
+  }
+
+  .snap-track::-webkit-scrollbar { display: none; }
+
+  /* Mobile default: 1 card, left-snapped — dot 1 = card 1 on left */
+  .snap-slide {
+    flex: 0 0 88%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  /* Stage effect: dim cards not in focus */
+  .snap-section.has-focus-effect .snap-slide {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  /* Focused card: full opacity, gold border, elevated shadow */
+  .snap-section.has-focus-effect .snap-slide.is-focused {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .snap-section.has-focus-effect .snap-slide.is-focused .news-card {
+    border-left-color: #C8973A;
+    border-left-width: 4px;
+    background: #FAF6EF;
+    box-shadow: 0 8px 32px rgba(44,59,42,0.18);
+  }
+
+  /* md 768px+ (iPad): 3 cards + peek, 4 dots visible */
+  @media (min-width: 768px) {
+    .snap-track { gap: 16px; }
+    .snap-slide { flex: 0 0 calc(33.333% - 14px); }
+  }
+
+  /* lg 1024px+: all 4 cards, no scroll, no dots */
+  @media (min-width: 1024px) {
+    .snap-dots { display: none !important; }
+    .snap-section { padding: 3rem; }
+    .snap-track {
+      overflow-x: visible;
+      scroll-snap-type: none;
+      gap: 20px;
+    }
+    .snap-slide {
+      flex: 0 0 calc(25% - 15px);
+      opacity: 1 !important;
+      transform: none !important;
+      scroll-snap-align: none;
+    }
+  }
+
+  /* Active card = same as hover state */
+  .snap-section.has-focus-effect .snap-slide.is-focused .news-card {
+    background: #F0E9D8;
+    border-left-color: #8C6B3E;
+    box-shadow: 0 4px 20px rgba(44,59,42,0.13);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snap-track { scroll-behavior: auto; }
+    .snap-dot { transition: none; }
+    .snap-slide { transition: none; }
+  }
+
+  .news-card {
+    background: #FAF6EF;
+    border-left: 3px solid #C8973A;
+    border-radius: 0 8px 8px 0;
+    min-height: 220px;
+    box-shadow: 0 2px 12px rgba(44,59,42,0.07);
+    transition: box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .news-card:hover {
+    background: #F0E9D8;
+    border-left-color: #8C6B3E;
+    box-shadow: 0 4px 20px rgba(44,59,42,0.13);
+  }
+
+  .card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem 1.5rem 1.5rem 1.75rem;
+    text-decoration: none;
+    color: #3D2B1A;
+    outline: none;
+  }
+
+  .card-link:focus-visible {
+    outline: 2px solid #C8973A;
+    outline-offset: 2px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #8C6B3E;
+    background: #EDE3D4;
+    border-radius: 3px;
+    padding: 0.2rem 0.55rem;
+    margin-bottom: 0.75rem;
+    width: fit-content;
+  }
+
+  .news-card h3 {
+    margin: 0 0 0.4rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.1rem;
+    line-height: 1.3;
+    color: #2C3B2A;
+  }
+
+  .news-card time {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #8C6B3E;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.85rem;
+  }
+
+  .card-body {
+    font-size: 0.9rem;
+    color: #6B5744;
+    line-height: 1.6;
+    margin: 0.25rem 0 0;
+  }
+
+  .card-body a { color: #C8973A; }
+
+  .read-more {
+    display: block;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #C8973A;
+    letter-spacing: 0.04em;
+  }
+
+  .newsletter-tag {
+    color: #2C3B2A;
+    background: #D9CDB8;
+  }
+
+  .snap-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .snap-dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid #C8973A;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  /* Active dot: filled dark green — clearly distinct from inactive gold ring */
+  .snap-dot.active {
+    background: #2C3B2A;
+    border-color: #2C3B2A;
+    transform: scale(1.5);
+  }
+
+  .snap-dot:focus-visible {
+    outline: 2px solid #C8973A;
+    outline-offset: 3px;
+  }
+
+  .snap-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+</style>

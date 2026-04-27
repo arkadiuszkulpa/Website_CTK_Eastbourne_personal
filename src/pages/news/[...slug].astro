@@ -3,7 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const posts = await getCollection('posts', ({ data }) => data.status !== 'draft');
   return posts.map((post) => ({
     params: { slug: post.slug },
     props: { post },
@@ -25,12 +25,8 @@ const { Content } = await post.render();
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
-      {post.data.tags.length > 0 && <span> · {post.data.tags.join(', ')}</span>}
+      {post.data.tags.filter(t => t !== 'newsletter').length > 0 && <span> · {post.data.tags.filter(t => t !== 'newsletter').join(', ')}</span>}
     </p>
-
-    {post.data.pdfUrl && (
-      <p><a href={post.data.pdfUrl} class="pdf-link">Download PDF</a></p>
-    )}
 
     <Content />
   </article>
