@@ -42,7 +42,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
           <div class="hero__divider"></div>
           <p class="hero__desc">A Roman Catholic parish in the Diocese of Arundel &amp; Brighton. You are most welcome here.</p>
           <div class="hero__buttons">
-            <a href="#calendar" class="btn btn--dark">Calendar</a>
+            <a href="#calendar" class="btn btn--dark js-smooth-scroll">Calendar</a>
+            <a href="#latest-posts" class="btn btn--dark js-smooth-scroll">Latest posts</a>
           </div>
         </div>
       </div>
@@ -77,7 +78,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     </div>
   </section>
 
-  <section class="snap-section" aria-label="Latest parish posts">
+  <section class="snap-section" id="latest-posts" aria-label="Latest parish posts">
     <h2 class="section-heading">Latest posts</h2>
     <div class="snap-track" id="snap-track" role="list">
       {slides.length === 0 ? (
@@ -270,6 +271,22 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 </script>
 
+<script is:inline>
+  // Smooth scroll for hero buttons — offset by nav height
+  document.querySelectorAll('.js-smooth-scroll').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      const navHeight = document.querySelector('.site-header')?.offsetHeight ?? 64;
+      const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
+      window.scrollTo({ top: top, behavior: 'smooth' });
+    });
+  });
+</script>
+
 <style>
   /* ── Hero ── */
   .hero {
@@ -351,8 +368,17 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .hero__buttons {
     display: flex;
+    flex-direction: row;
     gap: 12px;
     flex-wrap: wrap;
+  }
+
+  /* mobile <768px: stack buttons */
+  @media (max-width: 767px) {
+    .hero__buttons {
+      flex-direction: column;
+      align-items: center;
+    }
   }
 
   /* ── Right column: image ── */
@@ -445,7 +471,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     .hero__diocese { font-size: clamp(10px, 1.2vw, 12px); }
     .hero__location { font-size: clamp(11px, 1.4vw, 14px); }
     .hero__desc { font-size: clamp(14px, 1.8vw, 17px); }
-    .hero__buttons { flex-direction: column; align-items: center; gap: 10px; }
+    .hero__buttons { flex-direction: row; justify-content: center; gap: 10px; }
   }
 
   /* ── sm mobile <768px ── */
@@ -699,6 +725,13 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     padding: 2.5rem 1.5rem;
     background: #2C3B2A;
     margin-top: 0;
+    /* offset scroll so section starts exactly under sticky nav */
+    scroll-margin-top: 64px;
+  }
+
+  /* Latest Posts section also needs offset */
+  .snap-section {
+    scroll-margin-top: 64px;
   }
 
   .calendar-heading {
@@ -707,7 +740,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-weight: 700;
     color: #FAF6EF;
     text-align: center;
-    margin: 0 0 2rem;
+    margin: 0 0 1rem;
   }
 
   .calendar-desc {
@@ -725,6 +758,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     overflow: hidden;
     border: 1px solid #4A6741;
     box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    max-width: 900px;
+    margin: 0 auto;
   }
 
   .calendar-wrapper iframe {
@@ -737,6 +772,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   @media (max-width: 767px) {
+    .calendar-section { scroll-margin-top: 60px; }
+    .snap-section { scroll-margin-top: 60px; }
     .calendar-wrapper iframe { height: 420px; }
   }
 </style>
