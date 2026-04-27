@@ -28,11 +28,6 @@ const slides: Slide[] = [
 if (import.meta.env.SITE_MODE === 'legacy') {
   return Astro.redirect('/legacy/');
 }
-
-const allPosts = await getCollection('posts', ({ data }) => !data.draft);
-const latest = allPosts
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 5);
 ---
 
 <Base title="Home" heroImage={heroImage}>
