@@ -1,0 +1,8 @@
+{
+  "repo": "MyAI4WebDev/website_CTK_Eastbourne",
+  "gatewayUrl": "https://auth.myai4.co.uk",
+  "siteUrl": "https://christthekingeastbourne.org",
+  "branchPolicy": {
+    "main": "main"
+  }
+}

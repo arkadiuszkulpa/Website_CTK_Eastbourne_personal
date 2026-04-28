@@ -1,7 +1,7 @@
 # MyAI4 Web Platform
 ## Architecture, Business Model & Delivery Manifesto
 
-> **Version:** 2.1  
+> **Version:** 2.2  
 > **Author:** MyAI4  
 > **Repo:** `myai4/web-platform` — safe to commit  
 > **Status:** Living document — update as the platform evolves
@@ -195,19 +195,36 @@ Sveltia CMS's default mode requires editors to authenticate directly with GitHub
 
 ### 5.2 What client sites need to know
 
-Each client site's Sveltia config points at the Auth Worker:
+Each client site declares its identity and branch policy in `myai4-site.json` at the repo root:
 
-```yaml
-# public/admin/config.yml
-backend:
-  name: git-gateway
-  gateway_url: https://auth.myai4.co.uk
-  branch: main
+```json
+{
+  "repo": "MyAI4WebDev/<client-repo>",
+  "gatewayUrl": "https://auth.myai4.co.uk",
+  "siteUrl": "https://<client-domain>",
+  "branchPolicy": {
+    "main": "main"
+  }
+}
 ```
 
-That is the complete client-side configuration. The Worker handles everything else.
+`scripts/build-admin-config.mjs` reads that file at build time and generates `public/admin/config.yml`. The generated file is gitignored — re-running `npm run build` (or `npm run dev`) regenerates it. This keeps the per-deploy CMS configuration deterministic and removes the temptation to hand-edit it on a feature branch.
 
-### 5.3 What the editor experiences
+The Worker handles everything else.
+
+### 5.3 Branch resolution and policy
+
+Two layers govern what branch the CMS reads/writes:
+
+**Layer 1 — `myai4-site.json::branchPolicy` (per client)** maps build branches to CMS branches. With only `{ "main": "main" }`, every Cloudflare Pages preview build (dev, feature/*) generates an "inert" `config.yml` that points at `main`. The build branch tells the script *what kind of deploy this is*; the value tells the CMS *which branch to commit to*. Adding `"dev": "dev"` would let editors on the dev preview commit to `dev`.
+
+**Layer 2 — Auth Worker policy table (shared platform infra)** is the enforcement layer. The Worker rejects any commit whose `Origin` header doesn't match the branch the request is targeting. Default policy: only the production origin is allowed to write to `main`; everything else is rejected. Per-client overrides expand this — e.g., adding `dev.<client>.pages.dev → dev` lets a dev-branch CMS work end-to-end.
+
+A hand-edited `config.yml` cannot bypass Layer 2 — the Worker doesn't trust the CMS. See [`AUTH-WORKER-BRANCH-POLICY.md`](AUTH-WORKER-BRANCH-POLICY.md) for the full Worker spec.
+
+For local development, `npm run dev` generates a config with `local_backend: true`. Sveltia routes commits through a local proxy (run `npx sveltia-cms-proxy-server` alongside `astro dev` to enable filesystem writes). If the proxy isn't running, Sveltia falls through to the remote backend, where the Worker rejects the localhost origin — so saves fail loudly rather than silently committing to production.
+
+### 5.4 What the editor experiences
 
 1. Visit `clientsite.co.uk/admin`
 2. Enter email and password (provisioned by MyAI4 on onboarding)
@@ -217,20 +234,20 @@ That is the complete client-side configuration. The Worker handles everything el
 
 No GitHub account required. No Markdown knowledge required (Sveltia renders a rich text editor). No awareness of the build pipeline.
 
-### 5.4 Auth Worker internals
+### 5.5 Auth Worker internals
 
 The internal design — D1 schema, OAuth proxy logic, GitHub PAT management, user provisioning scripts — is documented in `myai4/auth-worker`. That repo is private and its contents are never committed to client repositories.
 
-### 5.5 Exit pathway — removing the Auth Worker dependency
+### 5.6 Exit pathway — removing the Auth Worker dependency
 
-If a client exits the support package, three lines in `config.yml` restore direct GitHub auth:
+If a client exits the support package, swap the `backend` block in `scripts/build-admin-config.mjs` from `git-gateway` to direct GitHub auth:
 
 ```yaml
 backend:
   name: github          # was: git-gateway
   repo: client/site     # their repo
   branch: main          # unchanged
-# remove gateway_url line entirely
+# omit gateway_url
 ```
 
 Client creates a GitHub account, gets added as a repo collaborator, logs into Sveltia directly. No data migration. No content changes. The Auth Worker is simply no longer in the chain.
@@ -397,26 +414,29 @@ Every client site follows this structure:
 ```
 client-name/
 ├── .github/
-│   └── workflows/           ← optional CI checks
+│   └── workflows/                     ← optional CI checks
 ├── docs/
-│   └── HANDOVER.md          ← client-specific handover notes
+│   └── HANDOVER.md                    ← client-specific handover notes
 ├── public/
 │   ├── admin/
-│   │   ├── index.html       ← Sveltia CMS UI (CDN loaded, no build step)
-│   │   └── config.yml       ← content schema + auth.myai4.co.uk gateway
-│   └── uploads/             ← media files committed to repo
+│   │   ├── index.html                 ← Sveltia CMS UI (CDN loaded, no build step)
+│   │   └── config.yml                 ← GENERATED — gitignored
+│   └── uploads/                       ← media files committed to repo
+├── scripts/
+│   └── build-admin-config.mjs         ← reads myai4-site.json, writes config.yml
 ├── src/
 │   ├── content/
-│   │   ├── config.ts        ← Zod content collection schemas
-│   │   └── posts/           ← all .md content files
+│   │   ├── config.ts                  ← Zod content collection schemas
+│   │   └── posts/                     ← all .md content files
 │   ├── layouts/
 │   │   └── Base.astro
 │   ├── components/
 │   └── pages/
 ├── astro.config.mjs
+├── myai4-site.json                    ← per-client repo, gateway URL, branchPolicy
 ├── package.json
 ├── tsconfig.json
-└── wrangler.toml            ← Cloudflare branch/build configuration
+└── wrangler.toml                      ← Cloudflare branch/build configuration
 ```
 
 ---
@@ -502,3 +522,4 @@ The parish site is the first client and the reference build for this platform.
 | 1.1 | April 2026 | Module registry, AWS infrastructure, broader positioning |
 | 2.0 | April 2026 | Split into platform doc (this) and auth-worker spec (private repo) |
 | 2.1 | April 2026 | Replace `draft: boolean` with `status: enum(draft / published / archived)` in the standard posts schema |
+| 2.2 | April 2026 | Build-time `config.yml` generation via `myai4-site.json` + `scripts/build-admin-config.mjs`; two-layer branch policy (per-client policy + shared Auth Worker enforcement) |
