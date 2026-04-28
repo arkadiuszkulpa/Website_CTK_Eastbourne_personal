@@ -26,25 +26,18 @@ const path = Astro.url.pathname;
   <body>
     <header class="site-header">
       <a href="/" class="brand">
-        <!-- Cross -->
-        <svg width="29" height="42" viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="15" y="0" width="6" height="52" fill="#8B2A2A"/>
-          <polygon points="15,0 21,0 22,3 20,3 18,1.5 16,3 14,3" fill="#C8973A"/>
-          <polygon points="15,52 21,52 22,49 20,49 18,50.5 16,49 14,49" fill="#C8973A"/>
-          <rect x="0" y="14" width="36" height="6" fill="#8B2A2A"/>
-          <polygon points="0,14 0,20 3,21 3,19 1.5,17 3,15 3,13" fill="#C8973A"/>
-          <polygon points="36,14 36,20 33,21 33,19 34.5,17 33,15 33,13" fill="#C8973A"/>
-          <rect x="15.5" y="0.5" width="5" height="51" fill="#A03030"/>
-          <rect x="0.5" y="14.5" width="35" height="5" fill="#A03030"/>
-          <line x1="18" y1="0" x2="18" y2="52" stroke="#C8973A" stroke-width="0.6" opacity="0.35"/>
-          <line x1="0" y1="17" x2="36" y2="17" stroke="#C8973A" stroke-width="0.6" opacity="0.35"/>
+        <!-- Cross mark -->
+        <svg class="brand-cross" width="18" height="26" viewBox="0 0 18 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7.5" y="0" width="3" height="26" fill="#C8973A"/>
+          <rect x="0" y="8" width="18" height="3" fill="#C8973A"/>
         </svg>
         <!-- Divider -->
         <div class="brand-divider"></div>
         <!-- Text -->
         <div class="brand-text">
-          <span class="brand-name">Christ the King</span>
-          <span class="brand-sub">Catholic Church · Eastbourne</span>
+          <span class="brand-line brand-type">CATHOLIC CHURCHES</span>
+          <span class="brand-line brand-name">Christ the King &amp; St Joachim</span>
+          <span class="brand-line brand-loc">EASTBOURNE</span>
         </div>
       </a>
 
@@ -180,28 +173,35 @@ const path = Astro.url.pathname;
         background: #4A6741;
         flex-shrink: 0;
       }
+      .brand-cross { flex-shrink: 0; }
       .brand-text {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
+      }
+      .brand-line { display: block; line-height: 1.2; }
+      .brand-type {
+        font-family: 'Poppins', sans-serif;
+        font-size: 7px;
+        font-weight: 500;
+        color: #C8973A;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
       }
       .brand-name {
         font-family: 'Poppins', sans-serif;
-        font-size: 15px;
-        font-weight: 700;
+        font-size: 10.5px;
+        font-weight: 600;
         color: #FAF6EF;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        line-height: 1;
+        letter-spacing: 0.02em;
       }
-      .brand-sub {
+      .brand-loc {
         font-family: 'Poppins', sans-serif;
-        font-size: 9px;
-        font-weight: 500;
-        color: #C8973A;
-        letter-spacing: 0.18em;
+        font-size: 6.5px;
+        font-weight: 400;
+        color: #9B8B7A;
+        letter-spacing: 0.25em;
         text-transform: uppercase;
-        line-height: 1;
       }
 
       /* ── Center nav ── */
@@ -437,8 +437,10 @@ const path = Astro.url.pathname;
         .brand { gap: 10px; }
         .brand svg { width: 22px; height: 32px; }
         .brand-divider { height: 30px; }
-        .brand-name { font-size: 11px; letter-spacing: 0.04em; }
-        .brand-sub { font-size: 7px; letter-spacing: 0.12em; }
+        .brand-cross { width: 14px; height: 20px; }
+        .brand-type { font-size: 6.5px; letter-spacing: 0.16em; }
+        .brand-name { font-size: 11px; }
+        .brand-loc { font-size: 6px; letter-spacing: 0.2em; }
 
         /* Main */
         .site-main { margin: 1.5rem auto; padding: 0 1.25rem; }

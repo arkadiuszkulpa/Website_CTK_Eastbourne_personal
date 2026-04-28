@@ -17,5 +17,30 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
     posts.map((post) => <PostCard post={post} />)
   )}
 
-  <p><a href="/news/">← Back to latest news</a></p>
+  <div class="back-link">
+    <a href="/news/" class="btn btn--dark">← Back to latest posts</a>
+  </div>
 </Base>
+
+<style>
+  .back-link { margin-top: 2rem; }
+
+  .btn {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 13px 28px;
+    min-height: 44px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: inline-block;
+    box-sizing: border-box;
+    border: none;
+    letter-spacing: 0.02em;
+  }
+  .btn--dark { background: #2C3B2A; color: #FAF6EF; }
+  .btn--dark:hover { background: #3D4E3B; }
+</style>
