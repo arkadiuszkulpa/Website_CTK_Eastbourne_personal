@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
 
-const allPosts = await getCollection('posts', ({ data }) => data.status === 'published');
+const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const posts = allPosts
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 6);

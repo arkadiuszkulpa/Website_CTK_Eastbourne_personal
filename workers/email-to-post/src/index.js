@@ -52,7 +52,7 @@ export default {
       `title: "${subject.replace(/"/g, '\\"')}"`,
       `date: "${date.toISOString()}"`,
       `tags: ["${newsletterTag}"]`,
-      'draft: false',
+      'status: published',
       '---',
       '',
     ].join('\n');

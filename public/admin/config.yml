@@ -1,0 +1,57 @@
+backend:
+  name: git-gateway
+  gateway_url: https://auth.myai4.co.uk
+  repo: MyAI4WebDev/website_CTK_Eastbourne
+  branch: main
+
+media_folder: public/uploads
+public_folder: /uploads
+
+site_url: https://christthekingeastbourne.org
+display_url: https://christthekingeastbourne.org
+locale: en
+publish_mode: simple
+
+collections:
+  - name: homepage
+    label: Homepage
+    files:
+      - name: index
+        label: Homepage Settings
+        file: src/content/homepage/index.json
+        fields:
+          - { label: "Hero Background Image", name: heroImage, widget: image, required: false }
+
+  - name: posts
+    label: Posts
+    label_singular: Post
+    folder: src/content/posts
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: Title, name: title, widget: string, required: true }
+      - { label: Date, name: date, widget: datetime, required: true }
+      - label: Tags
+        name: tags
+        widget: select
+        multiple: true
+        required: false
+        default: []
+        options: [news, event, announcement, newsletter]
+        hint: "Add 'newsletter' to make this appear on the Newsletter page."
+      - { label: Summary, name: summary, widget: text, required: false }
+      - label: Newsletter PDF
+        name: pdfUrl
+        widget: file
+        required: false
+        hint: "Required when tag includes 'newsletter'. Otherwise leave empty."
+      - label: Status
+        name: status
+        widget: select
+        default: published
+        options: [draft, published, archived]
+        hint: "Drafts are hidden from the live site; archived posts only appear on the Archive page."
+      - { label: Body, name: body, widget: markdown, required: true }
