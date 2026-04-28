@@ -1,0 +1,93 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base title="Offering Your Mass Intentions" description="Information about offering Mass intentions at Christ the King and St Joachim's, Eastbourne.">
+  <h1>Offering Your Mass Intentions</h1>
+
+  <div class="notice">
+    <p><em>"Even the semblance of trafficking or trading is to be entirely excluded from Mass offerings."</em><br>
+    <span class="notice-source">— Canon 947</span></p>
+  </div>
+
+  <p>A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
+
+  <h2>Diocesan Policy</h2>
+  <p>The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
+
+  <h2>Guidelines</h2>
+  <ul>
+    <li>Only one Mass offering per Mass is permitted.</li>
+    <li>The Diocesan guideline is <strong>£10</strong> per offering, though more or less may be given depending on your circumstances.</li>
+    <li>Requested dates cannot always be guaranteed — your intention may be scheduled for the nearest available date, which may be a weekday Mass rather than the specific date you requested.</li>
+  </ul>
+
+  <p>If you have any questions, please <a href="/contact/">contact the parish</a>.</p>
+
+  <p class="signature">— Fr Neil</p>
+
+  <div class="diocese-logo">
+    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
+      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
+    </a>
+  </div>
+</Base>
+
+<style>
+  .notice {
+    background: var(--gold-light);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .notice p {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    font-style: italic;
+    color: var(--fg);
+  }
+
+  .notice-source {
+    display: block;
+    font-size: 0.85rem;
+    font-style: normal;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  ul {
+    padding-left: 1.25rem;
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  ul li {
+    margin-bottom: 0.6rem;
+    line-height: 1.6;
+  }
+
+  .signature {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .diocese-logo {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
+</style>
