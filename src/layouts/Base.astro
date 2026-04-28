@@ -37,7 +37,7 @@ const path = Astro.url.pathname;
         <!-- Text -->
         <div class="brand-text">
           <span class="brand-line brand-type">CATHOLIC CHURCHES</span>
-          <span class="brand-line brand-name">Christ the King <span class="brand-name-line2">&amp; St Joachim</span></span>
+          <span class="brand-line brand-name">Christ the King <span class="brand-name-line2">&amp; St. Joachim's</span></span>
           <span class="brand-line brand-loc">EASTBOURNE</span>
         </div>
       </a>
@@ -121,6 +121,8 @@ const path = Astro.url.pathname;
         </button>
       </div>
     </header>
+
+    <div class="mobile-overlay" id="mobile-overlay"></div>
 
     <!-- ── About Us mega panel (desktop only) ── -->
     <div class="mega-nav" id="mega-nav" aria-hidden="true">
@@ -374,6 +376,8 @@ const path = Astro.url.pathname;
         align-items: center;
         gap: 12px;
         flex-shrink: 0;
+        position: relative;
+        z-index: 101; /* always above the mobile full-screen nav (z-index: 99) */
       }
 
       /* ── Contact CTA ── */
@@ -402,29 +406,35 @@ const path = Astro.url.pathname;
         display: none;
         flex-direction: column;
         justify-content: center;
-        gap: 5px;
-        width: 36px;
-        height: 36px;
-        padding: 6px;
+        align-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
         background: none;
         border: none;
         cursor: pointer;
-        border-radius: 6px;
+        border-radius: 8px;
         transition: background 0.15s;
+        position: relative;
       }
       .nav-toggle:hover { background: rgba(255,255,255,0.08); }
       .nav-toggle span {
         display: block;
-        width: 100%;
+        position: absolute;
+        width: 22px;
         height: 2px;
         background: #FAF6EF;
         border-radius: 2px;
-        transition: transform 0.22s ease, opacity 0.22s ease;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         transform-origin: center;
       }
-      .nav-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+      .nav-toggle span:nth-child(1) { top: 13px; }
+      .nav-toggle span:nth-child(2) { top: 19px; }
+      .nav-toggle span:nth-child(3) { top: 25px; }
+      /* Morph to X */
+      .nav-toggle.open span:nth-child(1) { top: 19px; transform: rotate(45deg); }
       .nav-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-      .nav-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+      .nav-toggle.open span:nth-child(3) { top: 19px; transform: rotate(-45deg); }
 
       /* ── Mega nav system (desktop only, >900px) ── */
       .mega-nav {
@@ -562,7 +572,6 @@ const path = Astro.url.pathname;
       /* On desktop, hide the old dropdown (replaced by mega panel) */
       @media (min-width: 901px) {
         .nav-dropdown { display: none !important; }
-        .nav-chevron { display: none; }
       }
 
       /* ── About dropdown (mega-menu style, mobile only) ── */
@@ -571,10 +580,11 @@ const path = Astro.url.pathname;
         display: inline-block;
         vertical-align: middle;
         margin-left: 3px;
+        transform: rotate(180deg);
         transition: transform 0.2s ease;
       }
-      .nav-item:hover .nav-chevron,
-      .nav-item.open .nav-chevron { transform: rotate(180deg); }
+      .nav-item.open .nav-chevron,
+      .nav-item.panel-active .nav-chevron { transform: rotate(0deg); }
 
       .nav-dropdown {
         display: none;
@@ -593,7 +603,6 @@ const path = Astro.url.pathname;
         margin: 0;
         z-index: 200;
       }
-      .nav-item:hover .nav-dropdown,
       .nav-item.open .nav-dropdown { display: block; }
 
       .nav-dropdown li a {
@@ -729,85 +738,120 @@ const path = Astro.url.pathname;
         .footer-bar { padding: 1rem 2.5rem; }
       }
 
+      /* ── Mobile overlay backdrop ── */
+      .mobile-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.6);
+        z-index: 98;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .mobile-overlay.visible {
+        display: block;
+        opacity: 1;
+      }
+
       /* ── Nav collapse ≤900px (computed: prevents logo/nav overlap) ── */
       @media (max-width: 900px) {
         .nav-toggle { display: flex; }
         .nav-right .nav-cta { display: none; }
 
-        /* Dropdown nav — slide in */
+        /* Full-screen slide-down nav */
         .nav-mobile-contact { display: block; }
         .site-nav {
           display: flex;
           flex-direction: column;
           align-items: center;
           position: fixed;
-          top: 60px;
+          top: 0;
           left: 0;
           right: 0;
+          bottom: 0;
           width: 100%;
-          transform: none;
-          background: #243321;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-          padding: 0 0 1rem;
+          transform: translateY(-100%);
+          background: #1e2d1c;
+          padding: 0;
           gap: 0;
-          max-height: 0;
-          overflow: hidden;
-          opacity: 0;
+          overflow-y: auto;
+          opacity: 1;
           pointer-events: none;
-          transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, padding 0.35s ease;
+          transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
           z-index: 99;
+          padding-top: 80px;
+          justify-content: flex-start;
         }
         .site-nav.open {
-          max-height: 400px;
-          opacity: 1;
+          transform: translateY(0);
           pointer-events: auto;
-          padding: 0.5rem 0 1rem;
         }
+
+        /* Nav links — large, left-aligned, with dividers */
         .nav-link {
-          padding: 0.85rem 2rem;
-          font-size: 1rem;
+          padding: 1rem 2rem;
+          font-size: 1.1rem;
+          font-weight: 500;
+          font-family: 'Poppins', sans-serif;
           border-radius: 0;
-          text-align: center;
+          text-align: left;
           width: 100%;
+          color: rgba(250,246,239,0.75);
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+          transition: color 0.2s ease, background 0.2s ease;
         }
+        .nav-link:hover { color: #FAF6EF; background: rgba(255,255,255,0.04); }
         .nav-link::after { display: none; }
-        .nav-link.active {
-          border-left: none;
-          padding-left: 2rem;
-        }
+        .nav-link.active { color: #FAF6EF; font-weight: 600; }
+
+        /* Contact link at bottom — gold accent */
         .nav-mobile-contact {
           color: #C8973A;
-          margin-top: 0.5rem;
-          padding-top: 1rem;
-          border-top: 1px solid rgba(255,255,255,0.08);
+          border-top: 1px solid rgba(255,255,255,0.06);
+          border-bottom: none;
+          padding-top: 1.25rem;
+          padding-bottom: 1.25rem;
         }
-        .nav-mobile-contact:hover { color: #E0B060; }
+        .nav-mobile-contact:hover { color: #E0B060; background: rgba(200,151,58,0.06); }
         .nav-mobile-contact.active { color: #C8973A; }
 
         /* Mobile dropdown */
         .nav-item { width: 100%; }
-        .nav-item .nav-link { width: 100%; display: flex; justify-content: center; align-items: center; gap: 6px; }
+        .nav-item .nav-link {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
         .nav-dropdown {
           position: static;
           transform: none;
-          display: none;
+          display: block;
           width: 100%;
-          background: rgba(0,0,0,0.2);
+          background: rgba(0,0,0,0.15);
           border: none;
-          border-top: none;
           border-radius: 0;
           box-shadow: none;
-          padding: 0.25rem 0;
           min-width: 0;
+          max-height: 0;
+          overflow: hidden;
+          padding: 0;
+          transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
         }
-        .nav-item.open .nav-dropdown { display: block; }
+        .nav-item.open .nav-dropdown {
+          max-height: 400px;
+          padding: 0.35rem 0;
+        }
         .nav-dropdown li a {
-          padding: 0.55rem 2rem;
+          padding: 0.7rem 2.5rem;
           gap: 10px;
           justify-content: flex-start;
+          font-size: 0.9rem;
+          color: rgba(250,246,239,0.65);
         }
+        .nav-dropdown li a:hover { color: #FAF6EF; background: rgba(255,255,255,0.04); }
         .drop-icon { width: 26px; height: 26px; font-size: 14px; }
-        .drop-title { font-size: 12.5px; }
+        .drop-title { font-size: 13px; color: rgba(250,246,239,0.85); }
         .drop-desc { display: none; }
         .nav-dropdown li + li { border-top: 1px solid rgba(255,255,255,0.04); }
       }
@@ -816,6 +860,8 @@ const path = Astro.url.pathname;
       @media (max-width: 767px) {
         /* Header */
         .site-header { padding: 0 1.25rem; height: 60px; }
+        .site-nav { top: 60px; }
+        .site-nav.open { max-height: calc(100vh - 60px); }
         .brand { gap: 10px; }
         .brand svg { width: 22px; height: 32px; }
         .brand-divider { height: 30px; }
@@ -853,12 +899,12 @@ const path = Astro.url.pathname;
 
       /* ── Cookie banner ── */
       .cookie-bar {
+        display: none;
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
         z-index: 200;
-        display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1.25rem;
@@ -866,12 +912,9 @@ const path = Astro.url.pathname;
         background: #2C3B2A;
         border-top: 1px solid #4A6741;
         box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
-        transition: transform 0.3s ease, opacity 0.3s ease;
       }
-      .cookie-bar.hidden {
-        transform: translateY(100%);
-        opacity: 0;
-        pointer-events: none;
+      .cookie-bar.visible {
+        display: flex;
       }
       .cookie-bar__text {
         margin: 0;
@@ -916,44 +959,44 @@ const path = Astro.url.pathname;
       // ── Hamburger (mobile) ──
       const toggle = document.querySelector('.nav-toggle') as HTMLButtonElement;
       const nav = document.querySelector('#site-nav') as HTMLElement;
+      // ── About Us: mobile dropdown + desktop mega panel ──
+      const megaNav = document.getElementById('mega-nav') as HTMLElement;
+      const aboutTrigger = document.querySelector('.nav-has-dropdown') as HTMLElement;
+      const aboutLink = aboutTrigger?.querySelector('.nav-link') as HTMLAnchorElement;
+
+      const mobileOverlay = document.getElementById('mobile-overlay') as HTMLElement;
+
       toggle.addEventListener('click', () => {
         const open = nav.classList.toggle('open');
         toggle.classList.toggle('open', open);
+        mobileOverlay.classList.toggle('visible', open);
         toggle.setAttribute('aria-expanded', String(open));
+        // Close About Us sub-nav when closing hamburger
+        if (!open) aboutTrigger?.classList.remove('open');
       });
+
+      // Close nav when tapping overlay
+      mobileOverlay?.addEventListener('click', () => {
+        nav.classList.remove('open');
+        toggle.classList.remove('open');
+        mobileOverlay.classList.remove('visible');
+        toggle.setAttribute('aria-expanded', 'false');
+        aboutTrigger?.classList.remove('open');
+      });
+
       document.addEventListener('click', e => {
-        if (!(e.target as HTMLElement).closest('.site-header')) {
+        const target = e.target as HTMLElement;
+        if (!target.closest('.site-header') && !target.closest('#mobile-overlay')) {
           nav.classList.remove('open');
           toggle.classList.remove('open');
+          mobileOverlay.classList.remove('visible');
           toggle.setAttribute('aria-expanded', 'false');
         }
       });
-
-      // Mobile: toggle About dropdown on tap
-      const aboutItem = document.querySelector('.nav-has-dropdown') as HTMLElement;
-      const aboutLink = aboutItem?.querySelector('.nav-link') as HTMLAnchorElement;
-      aboutLink?.addEventListener('click', e => {
-        if (window.innerWidth <= 900) {
-          e.preventDefault();
-          aboutItem.classList.toggle('open');
-        }
-      });
-
-      // ── About Us mega panel (desktop >900px) ──
-      const megaNav = document.getElementById('mega-nav') as HTMLElement;
-      const aboutTrigger = document.querySelector('.nav-has-dropdown') as HTMLElement;
-      let megaCloseTimer: ReturnType<typeof setTimeout> | null = null;
-
       function openMega() {
-        if (window.innerWidth <= 900) return;
-        if (megaCloseTimer) { clearTimeout(megaCloseTimer); megaCloseTimer = null; }
         megaNav.classList.add('is-open');
         megaNav.removeAttribute('aria-hidden');
         aboutTrigger.classList.add('panel-active');
-      }
-
-      function scheduleMegaClose() {
-        megaCloseTimer = setTimeout(closeMega, 120);
       }
 
       function closeMega() {
@@ -962,12 +1005,33 @@ const path = Astro.url.pathname;
         aboutTrigger.classList.remove('panel-active');
       }
 
-      aboutTrigger.addEventListener('mouseenter', openMega);
-      aboutTrigger.addEventListener('mouseleave', scheduleMegaClose);
-      megaNav.addEventListener('mouseenter', () => {
-        if (megaCloseTimer) { clearTimeout(megaCloseTimer); megaCloseTimer = null; }
+      // Desktop/iPad: click toggles mega panel instead of navigating
+      aboutLink?.addEventListener('click', e => {
+        if (window.innerWidth > 900) {
+          e.preventDefault();
+          if (megaNav.classList.contains('is-open')) {
+            closeMega();
+          } else {
+            openMega();
+          }
+        } else {
+          // Mobile: toggle sub-dropdown
+          e.preventDefault();
+          aboutTrigger.classList.toggle('open');
+        }
       });
-      megaNav.addEventListener('mouseleave', scheduleMegaClose);
+
+      // Close when clicking outside
+      document.addEventListener('click', e => {
+        if (
+          window.innerWidth > 900 &&
+          megaNav.classList.contains('is-open') &&
+          !(e.target as HTMLElement).closest('.nav-has-dropdown') &&
+          !(e.target as HTMLElement).closest('#mega-nav')
+        ) {
+          closeMega();
+        }
+      });
 
       document.getElementById('mega-backdrop')?.addEventListener('click', closeMega);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMega(); });
@@ -975,12 +1039,12 @@ const path = Astro.url.pathname;
       // Cookie banner
       const cookieBar = document.getElementById('cookie-bar') as HTMLElement;
       const cookieBtn = document.getElementById('cookie-accept') as HTMLButtonElement;
-      if (localStorage.getItem('cookie-accepted') === '1') {
-        cookieBar.classList.add('hidden');
+      if (localStorage.getItem('cookie-accepted') !== '1') {
+        cookieBar.classList.add('visible');
       }
       cookieBtn.addEventListener('click', () => {
         localStorage.setItem('cookie-accepted', '1');
-        cookieBar.classList.add('hidden');
+        cookieBar.classList.remove('visible');
       });
     </script>
   </body>

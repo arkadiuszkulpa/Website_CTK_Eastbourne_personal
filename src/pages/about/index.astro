@@ -2,16 +2,13 @@
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="About Us" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne.">
+<Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne.">
   <div class="about-page">
-    <h1>About Us</h1>
-    <p class="about-intro"><strong>We are a Catholic community of two churches:</strong><br>
-    Christ the King in Langney and St Joachim's in Hampden Park</p>
-
+    <h1>Parish Churches</h1>
     <div class="churches-grid">
       <div class="church-card church-card--ctk">
-        <h2>The Catholic Churches of<br>Christ the King</h2>
-        <p class="church-address">3, Princes Road, Langney<br>Eastbourne, BN23 6HT</p>
+        <h2>The Church of Christ the King</h2>
+        <p class="church-area">The Langney area of Eastbourne</p>
         <div class="church-images">
           <img src="/uploads/about/ctk-exterior-panorama.jpg" alt="Christ the King church exterior panorama" loading="lazy" />
           <img src="/uploads/about/ctk-exterior-2.jpg" alt="Christ the King church exterior" loading="lazy" />
@@ -20,8 +17,8 @@ import Base from '../../layouts/Base.astro';
       </div>
 
       <div class="church-card church-card--sj">
-        <h2>St. Joachim</h2>
-        <p class="church-address">106, Brodrick Road, Hampden Park<br>Eastbourne, BN22 9NY</p>
+        <h2>The Church of St. Joachim</h2>
+        <p class="church-area">The Hampden Park area of Eastbourne</p>
         <div class="church-images">
           <img src="/uploads/about/sj-exterior.jpg" alt="St Joachim church exterior" loading="lazy" />
           <img src="/uploads/about/sj-interior.jpg" alt="St Joachim church interior" loading="lazy" />
@@ -40,6 +37,10 @@ import Base from '../../layouts/Base.astro';
 <style>
   .about-page {
     padding-bottom: 2rem;
+  }
+
+  h1 {
+    margin-bottom: 2.5rem;
   }
 
   .about-intro {
@@ -64,22 +65,23 @@ import Base from '../../layouts/Base.astro';
   }
 
   .church-card--sj {
-    background: #c8e6e8;
+    background: #dce8d4;
   }
 
   .church-card h2 {
     font-size: 1.15rem;
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.4rem;
     text-align: center;
     line-height: 1.3;
     color: var(--fg);
   }
 
-  .church-address {
+  .church-area {
     text-align: center;
     margin: 0 0 1.25rem;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--muted);
+    font-style: italic;
   }
 
   .church-images {
