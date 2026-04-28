@@ -43,3 +43,4 @@ public/pdfjs/
 src/content/posts/
 src/content/newsletters/
 public/uploads/
+!public/uploads/about/
