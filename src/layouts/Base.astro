@@ -43,6 +43,7 @@ const path = Astro.url.pathname;
 
       <nav class="site-nav" id="site-nav">
         <a href="/" class:list={['nav-link', { active: path === '/' }]}>Home</a>
+        <a href="/about/" class:list={['nav-link', { active: path.startsWith('/about') }]}>About</a>
         <a href="/news/" class:list={['nav-link', { active: path.startsWith('/news/') }]}>Posts</a>
         <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Newsletter</a>
         <a href="/contact/" class:list={['nav-link nav-mobile-contact', { active: path.startsWith('/contact') }]}>Contact</a>
@@ -160,6 +161,7 @@ const path = Astro.url.pathname;
         top: 0;
         z-index: 100;
         isolation: isolate;
+        overflow: visible;
       }
       .brand {
         text-decoration: none;
@@ -395,24 +397,28 @@ const path = Astro.url.pathname;
           display: flex;
           flex-direction: column;
           align-items: center;
-          position: absolute;
-          top: 100%;
+          position: fixed;
+          top: 60px;
           left: 0;
           right: 0;
+          width: 100%;
+          transform: none;
           background: #243321;
           box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-          padding: 0.5rem 0 1rem;
+          padding: 0 0 1rem;
           gap: 0;
+          max-height: 0;
+          overflow: hidden;
           opacity: 0;
           pointer-events: none;
-          transform: translateY(-6px);
-          transition: opacity 0.18s ease, transform 0.18s ease;
+          transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, padding 0.35s ease;
           z-index: 99;
         }
         .site-nav.open {
+          max-height: 400px;
           opacity: 1;
           pointer-events: auto;
-          transform: translateY(0);
+          padding: 0.5rem 0 1rem;
         }
         .nav-link {
           padding: 0.85rem 2rem;

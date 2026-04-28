@@ -86,7 +86,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
               <time datetime={slide.item.data.date.toISOString()}>
                 {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </time>
-              <span class="read-more">Read Newsletter →</span>
+              <span class="card-btn">More</span>
             </a>
           </article>
         ) : (
@@ -99,7 +99,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
               <time datetime={slide.item.data.date.toISOString()}>
                 {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </time>
-              <span class="read-more">Read more →</span>
+              <span class="card-btn">More</span>
             </a>
           </article>
         )
@@ -461,6 +461,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       overflow-x: visible;
       scroll-snap-type: none;
       gap: 20px;
+      justify-content: center;
     }
     .snap-slide {
       flex: 0 0 calc(25% - 15px);
@@ -556,15 +557,25 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .card-body a { color: #C8973A; }
 
-  .read-more {
-    display: block;
-    margin-top: auto;
-    padding-top: 1.1rem;
+  .card-btn {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 6px 14px;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #C8973A;
-    letter-spacing: 0.04em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #FAF6EF;
+    background: #C8973A;
+    border-radius: 5px;
+    letter-spacing: 0.03em;
+    transition: background 0.2s ease;
+    align-self: flex-start;
+  }
+  .card-link:hover .card-btn {
+    background: #B8872A;
+  }
+  @media (max-width: 767px) {
+    .card-btn { padding: 8px 18px; font-size: 0.78rem; }
   }
 
   .newsletter-tag {
