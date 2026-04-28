@@ -10,9 +10,16 @@
 
 ## 1. Why this exists
 
-Sveltia CMS sends commit requests to the Worker over the `git-gateway` protocol. The Worker holds the GitHub PAT(s) and forwards signed commits to the GitHub Contents API. The Worker is the only place credentials live — so it is also the only place that can be trusted to enforce branch policy.
+Sveltia CMS uses the standard `github` backend, but with `base_url` and `api_root` overridden to point at the Worker:
+
+- `POST /auth` — OAuth-style login. Editor submits email + password; Worker validates against its user store and issues a session token.
+- `* /git/repos/...` — GitHub Contents API proxy. Sveltia sends what it thinks is a GitHub API call; the Worker authenticates the editor's session, applies branch policy, then forwards to GitHub using its own PAT.
+
+The Worker holds the GitHub PAT(s) and is the only place credentials live — so it is also the only place that can be trusted to enforce branch policy.
 
 Per-client `myai4-site.json` and the generated `config.yml` declare *intent* — they tell the CMS which branch to read from and write to. The Worker validates that intent against the platform's central policy. **A hand-edited or stolen `config.yml` cannot bypass the Worker.**
+
+Current deployment: `https://myai4-auth-worker.crimson-resonance-b4f5.workers.dev`. A vanity domain (e.g. `auth.myai4.co.uk`) can be added later with no change to clients beyond bumping `myai4-site.json::auth.baseUrl` / `auth.apiRoot`.
 
 ---
 
@@ -68,12 +75,14 @@ INSERT INTO client_branch_policy VALUES
 
 ## 4. Request flow
 
-For every write request (`PUT /repos/{owner}/{repo}/contents/{path}`, `DELETE`, `POST /git/refs`, etc.):
+All requests arrive at `/git/...` on the Worker. The path after `/git/` is the GitHub Contents API path Sveltia would have hit directly (e.g. `/git/repos/owner/name/contents/src/content/posts/foo.md?ref=main`).
 
-1. **Authenticate** — verify the editor's session token. Identifies `client_id` and `editor_id`.
+For every write request (`PUT /git/repos/{owner}/{repo}/contents/{path}`, `DELETE /git/...`, `POST /git/repos/{owner}/{repo}/git/refs`, etc.):
+
+1. **Authenticate** — verify the session token issued by `/auth`. Identifies `client_id` and `editor_id`.
 2. **Extract intent** —
    - `origin` from the `Origin` header (fall back to `Referer` host if `Origin` is absent; reject if both missing).
-   - `branch` from the request payload (`branch` query param or JSON body `branch` field, depending on endpoint).
+   - `branch` from the request payload (`?ref=` query param on reads, `branch` JSON body field on writes, or branch suffix on `git/refs` operations).
 3. **Lookup policy** —
    ```sql
    SELECT 1 FROM client_branch_policy
@@ -117,7 +126,7 @@ This is optional. The Worker's job is to refuse — telling the editor *why* nic
 
 **Custom domains and `www.` prefixes.** Store the canonical origin only (e.g. `https://example.com`). Reject `https://www.example.com` unless explicitly added. Cloudflare Pages automatic preview URLs (`<commit>.<project>.pages.dev`) are pattern-based — handle by allowing a glob (`https://*.<client>.pages.dev`) only for clients who opt in. The default of "production canonical only" is the simplest and safest starting point.
 
-**Localhost.** Never add a `localhost:*` entry to `client_branch_policy` for any client. Local development uses Sveltia's `local_backend` mode, which routes through a local proxy on the developer's machine — the Worker is not in that path. If the local proxy isn't running, Sveltia falls through to the Worker, which rejects. That's the intended fail-loud behaviour.
+**Localhost.** Never add a `localhost:*` entry to `client_branch_policy` for any client. Local development uses Sveltia's `local_backend` mode, which routes through a local proxy on the developer's machine — the Worker is not in that path. If the local proxy isn't running, Sveltia falls through to the Worker (via `api_root` / `base_url`), which rejects. That's the intended fail-loud behaviour.
 
 **Custom `Origin` headers.** The `Origin` header is set by the browser and cannot be spoofed by JavaScript running on a page. A malicious actor would need to control the actual hosting origin to impersonate it — at which point they have bigger leverage than the CMS. The Worker MAY additionally validate `Origin` matches a known TLS certificate fingerprint for high-security clients, but this is out of scope for v1.
 

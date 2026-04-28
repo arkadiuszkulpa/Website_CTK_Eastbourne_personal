@@ -1,7 +1,7 @@
 # MyAI4 Web Platform
 ## Architecture, Business Model & Delivery Manifesto
 
-> **Version:** 2.2  
+> **Version:** 2.3  
 > **Author:** MyAI4  
 > **Repo:** `myai4/web-platform` — safe to commit  
 > **Status:** Living document — update as the platform evolves
@@ -191,24 +191,28 @@ This is the primary update mechanism for non-technical clients. No login, no int
 
 ### 5.1 The problem it solves
 
-Sveltia CMS's default mode requires editors to authenticate directly with GitHub. This is unsuitable for non-technical clients. The MyAI4 Auth Worker is a proxy: editors log in with email and password, the Worker acts on their behalf against GitHub. Editors never see repositories, tokens, or anything technical.
+Sveltia CMS's default mode requires editors to authenticate directly with GitHub. This is unsuitable for non-technical clients. The MyAI4 Auth Worker is a two-headed proxy: an OAuth-style login endpoint at `/auth` (editors enter email + password) and a GitHub Contents API proxy at `/git/` (every commit goes through the Worker, which holds the GitHub PAT and enforces branch policy). Editors never see repositories, tokens, or anything technical.
 
 ### 5.2 What client sites need to know
 
-Each client site declares its identity and branch policy in `myai4-site.json` at the repo root:
+Each client site declares its identity, the auth worker endpoints it points at, and its branch policy in `myai4-site.json` at the repo root:
 
 ```json
 {
   "repo": "MyAI4WebDev/<client-repo>",
-  "gatewayUrl": "https://auth.myai4.co.uk",
   "siteUrl": "https://<client-domain>",
+  "auth": {
+    "baseUrl": "https://<auth-worker-host>",
+    "authEndpoint": "auth",
+    "apiRoot": "https://<auth-worker-host>/git/"
+  },
   "branchPolicy": {
     "main": "main"
   }
 }
 ```
 
-`scripts/build-admin-config.mjs` reads that file at build time and generates `public/admin/config.yml`. The generated file is gitignored — re-running `npm run build` (or `npm run dev`) regenerates it. This keeps the per-deploy CMS configuration deterministic and removes the temptation to hand-edit it on a feature branch.
+`scripts/build-admin-config.mjs` reads that file at build time and generates `public/admin/config.yml` with a standard `github` backend whose OAuth (`base_url` + `auth_endpoint`) and API (`api_root`) requests are routed at the worker. The generated file is gitignored — re-running `npm run build` (or `npm run dev`) regenerates it. This keeps the per-deploy CMS configuration deterministic and removes the temptation to hand-edit it on a feature branch.
 
 The Worker handles everything else.
 
@@ -240,14 +244,14 @@ The internal design — D1 schema, OAuth proxy logic, GitHub PAT management, use
 
 ### 5.6 Exit pathway — removing the Auth Worker dependency
 
-If a client exits the support package, swap the `backend` block in `scripts/build-admin-config.mjs` from `git-gateway` to direct GitHub auth:
+If a client exits the support package, drop the `auth` block from `myai4-site.json` and adjust the generator to emit a plain GitHub backend:
 
 ```yaml
 backend:
-  name: github          # was: git-gateway
-  repo: client/site     # their repo
-  branch: main          # unchanged
-# omit gateway_url
+  name: github
+  repo: client/site
+  branch: main
+# no base_url / auth_endpoint / api_root — Sveltia talks to GitHub directly
 ```
 
 Client creates a GitHub account, gets added as a repo collaborator, logs into Sveltia directly. No data migration. No content changes. The Auth Worker is simply no longer in the chain.
@@ -523,3 +527,4 @@ The parish site is the first client and the reference build for this platform.
 | 2.0 | April 2026 | Split into platform doc (this) and auth-worker spec (private repo) |
 | 2.1 | April 2026 | Replace `draft: boolean` with `status: enum(draft / published / archived)` in the standard posts schema |
 | 2.2 | April 2026 | Build-time `config.yml` generation via `myai4-site.json` + `scripts/build-admin-config.mjs`; two-layer branch policy (per-client policy + shared Auth Worker enforcement) |
+| 2.3 | April 2026 | Pin Auth Worker integration to actual deployment shape: `github` backend with `base_url` (OAuth at `/auth`) + `api_root` (Contents API proxy at `/git/`) |

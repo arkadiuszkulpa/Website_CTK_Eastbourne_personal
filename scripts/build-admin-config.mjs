@@ -2,20 +2,27 @@
 // Generates public/admin/config.yml per environment.
 //
 // Inputs:
-//   - myai4-site.json (per-client repo, gateway URL, site URL, branchPolicy map)
+//   - myai4-site.json (per-client repo, auth worker URLs, site URL, branchPolicy)
 //   - WORKERS_CI_BRANCH or CF_PAGES_BRANCH env vars (CI build branch)
 //   - --local CLI flag (force local-dev mode)
 //
+// Backend shape: Sveltia uses the standard `github` backend, with OAuth and
+// API requests routed through the MyAI4 Auth Worker:
+//   - base_url       → worker root (handles OAuth-style login at /auth)
+//   - auth_endpoint  → "auth" (relative path joined to base_url)
+//   - api_root       → worker /git/ (proxies GitHub Contents API on the
+//                      editor's behalf; this is where branch policy is enforced)
+//
 // Output modes:
-//   1. CI build, branch listed in branchPolicy → remote backend, branch: <mapped>
-//   2. CI build, branch NOT in branchPolicy   → remote backend, branch: main
-//                                               (auth worker rejects writes from
-//                                                non-prod origins anyway — this
-//                                                config is intentionally inert)
-//   3. Local dev (--local)                    → local_backend: true + remote backend
-//                                               (Sveltia uses the local proxy if
-//                                                running; auth worker rejects any
-//                                                fall-through from localhost)
+//   1. CI build, branch listed in branchPolicy → branch: <mapped>
+//   2. CI build, branch NOT in branchPolicy   → branch: main
+//                                               (worker rejects writes from
+//                                                non-prod origins — this config
+//                                                is intentionally inert)
+//   3. Local dev (--local)                    → local_backend: true (Sveltia
+//                                               talks to local proxy if running;
+//                                               otherwise falls through to the
+//                                                worker, which rejects localhost)
 //
 // The generated file is gitignored. Source of truth is this script + myai4-site.json.
 
@@ -78,10 +85,12 @@ function renderConfig({ site, mode, targetBranch, buildBranch }) {
 
   const backend = [
     `backend:`,
-    `  name: git-gateway`,
-    `  gateway_url: ${site.gatewayUrl}`,
+    `  name: github`,
     `  repo: ${site.repo}`,
     `  branch: ${targetBranch}`,
+    `  base_url: ${site.auth.baseUrl}`,
+    `  auth_endpoint: ${site.auth.authEndpoint}`,
+    `  api_root: ${site.auth.apiRoot}`,
     ``,
   ].join('\n');
 
