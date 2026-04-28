@@ -1,7 +1,7 @@
 # MyAI4 Web Platform
 ## Architecture, Business Model & Delivery Manifesto
 
-> **Version:** 2.3  
+> **Version:** 2.4  
 > **Author:** MyAI4  
 > **Repo:** `myai4/web-platform` — safe to commit  
 > **Status:** Living document — update as the platform evolves
@@ -139,7 +139,7 @@ const posts = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     summary: z.string().optional(),
-    pdfUrl: z.string().optional(),
+    attachment: z.string().optional(),
     status: z.enum(['draft', 'published', 'archived']).default('published'),
   }),
 });
@@ -195,7 +195,7 @@ Sveltia CMS's default mode requires editors to authenticate directly with GitHub
 
 ### 5.2 What client sites need to know
 
-Each client site declares its identity, the auth worker endpoints it points at, and its branch policy in `myai4-site.json` at the repo root:
+Each client site declares its identity, the auth worker endpoints, branch policy, and content vocabulary in `myai4-site.json` at the repo root:
 
 ```json
 {
@@ -208,9 +208,14 @@ Each client site declares its identity, the auth worker endpoints it points at, 
   },
   "branchPolicy": {
     "main": "main"
+  },
+  "content": {
+    "tagOptions": ["news", "event", "announcement"]
   }
 }
 ```
+
+`content.tagOptions` is the per-client tag vocabulary the editor sees in the CMS. Omit or leave empty for free-form text input. The platform schema is otherwise generic — `title`, `date`, `tags`, `summary`, optional `attachment` (any file type), `status` (draft/published/archived), `body`. Per-client UI behaviour (e.g., "posts tagged `newsletter` show on the Newsletter page") is implemented in the client's Astro pages, not in the CMS schema.
 
 `scripts/build-admin-config.mjs` reads that file at build time and generates `public/admin/config.yml` with a standard `github` backend whose OAuth (`base_url` + `auth_endpoint`) and API (`api_root`) requests are routed at the worker. The generated file is gitignored — re-running `npm run build` (or `npm run dev`) regenerates it. This keeps the per-deploy CMS configuration deterministic and removes the temptation to hand-edit it on a feature branch.
 
@@ -528,3 +533,4 @@ The parish site is the first client and the reference build for this platform.
 | 2.1 | April 2026 | Replace `draft: boolean` with `status: enum(draft / published / archived)` in the standard posts schema |
 | 2.2 | April 2026 | Build-time `config.yml` generation via `myai4-site.json` + `scripts/build-admin-config.mjs`; two-layer branch policy (per-client policy + shared Auth Worker enforcement) |
 | 2.3 | April 2026 | Pin Auth Worker integration to actual deployment shape: `github` backend with `base_url` (OAuth at `/auth`) + `api_root` (Contents API proxy at `/git/`) |
+| 2.4 | April 2026 | Generalise CMS schema: rename `pdfUrl` → `attachment` (any file type); move tag vocabulary into `myai4-site.json::content.tagOptions` so platform schema stays parish-agnostic |

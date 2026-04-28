@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
   const newsletters = await getCollection('posts', ({ data }) =>
-    data.status !== 'draft' && data.tags.includes('newsletter') && !!data.pdfUrl
+    data.status !== 'draft' && data.tags.includes('newsletter') && !!data.attachment
   );
   return newsletters.map((post) => ({
     params: { slug: post.slug },
@@ -18,7 +18,7 @@ interface Props {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
-const pdfUrl = post.data.pdfUrl!;
+const pdfUrl = post.data.attachment!;
 ---
 
 <Base title={post.data.title} description={post.data.summary}>

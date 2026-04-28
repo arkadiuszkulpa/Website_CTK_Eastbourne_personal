@@ -105,7 +105,28 @@ function renderConfig({ site, mode, targetBranch, buildBranch }) {
     ``,
   ].join('\n');
 
-  const collections = `collections:
+  const collections = renderCollections(site);
+
+  return header + localBackend + backend + meta + collections;
+}
+
+function renderCollections(site) {
+  const tagOptions = site.content?.tagOptions ?? [];
+  const tagsField = tagOptions.length > 0
+    ? `      - label: Tags
+        name: tags
+        widget: select
+        multiple: true
+        required: false
+        default: []
+        options: [${tagOptions.join(', ')}]`
+    : `      - label: Tags
+        name: tags
+        widget: list
+        required: false
+        default: []`;
+
+  return `collections:
   - name: homepage
     label: Homepage
     files:
@@ -127,20 +148,9 @@ function renderConfig({ site, mode, targetBranch, buildBranch }) {
     fields:
       - { label: Title, name: title, widget: string, required: true }
       - { label: Date, name: date, widget: datetime, required: true }
-      - label: Tags
-        name: tags
-        widget: select
-        multiple: true
-        required: false
-        default: []
-        options: [news, event, announcement, newsletter]
-        hint: "Add 'newsletter' to make this appear on the Newsletter page."
+${tagsField}
       - { label: Summary, name: summary, widget: text, required: false }
-      - label: Newsletter PDF
-        name: pdfUrl
-        widget: file
-        required: false
-        hint: "Required when tag includes 'newsletter'. Otherwise leave empty."
+      - { label: Attachment, name: attachment, widget: file, required: false, hint: "Optional file (PDF, image, document, etc.)" }
       - label: Status
         name: status
         widget: select
@@ -149,8 +159,6 @@ function renderConfig({ site, mode, targetBranch, buildBranch }) {
         hint: "Drafts are hidden from the live site; archived posts only appear on the Archive page."
       - { label: Body, name: body, widget: markdown, required: true }
 `;
-
-  return header + localBackend + backend + meta + collections;
 }
 
 main().catch((err) => {

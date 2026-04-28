@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
 const allNewsletters = await getCollection('posts', ({ data }) =>
-  data.status === 'published' && data.tags.includes('newsletter') && !!data.pdfUrl
+  data.status === 'published' && data.tags.includes('newsletter') && !!data.attachment
 );
 const newsletters = allNewsletters
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -19,7 +19,7 @@ const newsletters = allNewsletters
   ) : (
     <ul class="newsletter-list">
       {newsletters.map((post, i) => {
-        const pdfUrl = post.data.pdfUrl!;
+        const pdfUrl = post.data.attachment!;
         const viewerUrl = `/pdfjs/viewer.html?file=${encodeURIComponent(pdfUrl)}`;
         return (
           <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>

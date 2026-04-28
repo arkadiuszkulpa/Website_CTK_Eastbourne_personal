@@ -8,5 +8,8 @@
   },
   "branchPolicy": {
     "main": "main"
+  },
+  "content": {
+    "tagOptions": ["news", "event", "announcement", "newsletter"]
   }
 }
