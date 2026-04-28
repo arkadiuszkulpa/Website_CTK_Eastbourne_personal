@@ -133,7 +133,6 @@ const path = Astro.url.pathname;
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       html { height: 100%; overflow-x: hidden; }
-      body { overflow-x: hidden; }
       body {
         font-family: 'Inter', 'Lato', Georgia, serif;
         color: var(--fg);
@@ -181,6 +180,8 @@ const path = Astro.url.pathname;
         display: flex;
         flex-direction: column;
         gap: 2px;
+        min-width: 0;
+        overflow: hidden;
       }
       .brand-line { display: block; line-height: 1.2; }
       .brand-type {
