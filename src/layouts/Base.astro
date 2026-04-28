@@ -132,7 +132,8 @@ const path = Astro.url.pathname;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
-      html { height: 100%; }
+      html { height: 100%; overflow-x: hidden; }
+      body { overflow-x: hidden; }
       body {
         font-family: 'Inter', 'Lato', Georgia, serif;
         color: var(--fg);
@@ -166,6 +167,8 @@ const path = Astro.url.pathname;
         display: flex;
         align-items: center;
         gap: 16px;
+        min-width: 0;
+        flex-shrink: 1;
       }
       .brand-divider {
         width: 1px;
@@ -247,6 +250,7 @@ const path = Astro.url.pathname;
         display: flex;
         align-items: center;
         gap: 12px;
+        flex-shrink: 0;
       }
 
       /* ── Contact CTA ── */
@@ -438,9 +442,10 @@ const path = Astro.url.pathname;
         .brand svg { width: 22px; height: 32px; }
         .brand-divider { height: 30px; }
         .brand-cross { width: 14px; height: 20px; }
-        .brand-type { font-size: 6.5px; letter-spacing: 0.16em; }
-        .brand-name { font-size: 11px; }
-        .brand-loc { font-size: 6px; letter-spacing: 0.2em; }
+        .brand-type { font-size: 6.5px; letter-spacing: 0.12em; }
+        .brand-name { font-size: 10px; }
+        .brand-loc { display: none; }
+        .brand-churches { display: none; }
 
         /* Main */
         .site-main { margin: 1.5rem auto; padding: 0 1.25rem; }
