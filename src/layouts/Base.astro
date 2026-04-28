@@ -433,7 +433,7 @@ const path = Astro.url.pathname;
       /* ── Mobile <768px ── */
       @media (max-width: 767px) {
         /* Header */
-        .site-header { padding: 0 16px; height: 60px; }
+        .site-header { padding: 0 1.25rem; height: 60px; }
         .brand { gap: 10px; }
         .brand svg { width: 22px; height: 32px; }
         .brand-divider { height: 30px; }
@@ -518,7 +518,7 @@ const path = Astro.url.pathname;
         white-space: nowrap;
       }
       .cookie-bar__link:hover { color: #E0B060; }
-      @media (max-width: 600px) {
+      @media (max-width: 767px) {
         .cookie-bar {
           flex-direction: column;
           align-items: flex-start;

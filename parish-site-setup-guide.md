@@ -641,6 +641,78 @@ Because everything is standard TypeScript/Astro/Zod, Claude Code handles it with
 
 ---
 
+## Mobile-first development
+
+### Core principle
+
+All CSS is written **mobile-first**: default styles target the smallest screens, then `min-width` media queries progressively enhance the layout for larger viewports. Never write desktop styles first and override with `max-width`.
+
+```css
+/* ✅ Correct — mobile-first */
+.card { flex-direction: column; }
+@media (min-width: 768px) { .card { flex-direction: row; } }
+
+/* ❌ Wrong — desktop-first */
+.card { flex-direction: row; }
+@media (max-width: 767px) { .card { flex-direction: column; } }
+```
+
+### Standard breakpoints
+
+See the **Breakpoints** table in the Design System section below. Always use these exact values — do not introduce new breakpoints without a clear reason.
+
+| Max-width overrides | When to use |
+|---|---|
+| `max-width: 767px` | Mobile-only overrides (e.g. stacking buttons, single column) |
+| `max-width: 900px` | Nav collapse only — do not use for layout changes |
+| `max-width: 600px` | Cookie bar only |
+
+### Full-width sections
+
+To break a section out of the constrained `site-main` container and stretch it to full viewport width:
+
+```css
+.full-section {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+```
+
+Used for: hero, calendar section, latest posts slider, any dark-background band.
+
+### Fluid typography
+
+Always use `clamp()` for headings and body text — never hardcode a single `px` size that only works at one viewport width:
+
+```css
+/* ✅ Correct */
+font-size: clamp(22px, 5vw, 48px);
+
+/* ❌ Wrong */
+font-size: 32px;
+```
+
+### Touch targets
+
+All interactive elements (buttons, links, nav items) must have a minimum tap target of **44 × 44px**. Buttons use `min-height: 44px` and `padding: 13px 28px` by default.
+
+### No horizontal scroll
+
+- Never use fixed widths wider than the smallest supported viewport (~320px)
+- Always add `max-width: 100%` to images and buttons
+- Use `overflow: hidden` on slider cards to prevent content escape
+- Test at 320px and 375px in Chrome DevTools
+
+### Content width
+
+Page content lives inside `.site-main` which uses `max-width` + `margin: auto` + `padding`. On mobile, padding is `0 1.25rem` on both sides — this is the only horizontal constraint. Never add additional horizontal padding inside `.site-main` that would make content feel cramped on small phones.
+
+### What "full width on mobile" means
+
+Every page section and card should use the **full available width** on mobile — no unnecessary horizontal margins. On mobile, `.site-main` already has `1.25rem` padding each side, which is correct and intentional. Do not add extra margin inside cards or sections on mobile.
+
+---
+
 ## Design system
 
 ### Colour palette

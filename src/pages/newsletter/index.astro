@@ -54,8 +54,10 @@ const newsletters = allNewsletters
 
 <style>
   /* widen the page content on tablet+ */
-  :global(.site-main) {
-    max-width: 860px !important;
+  @media (min-width: 768px) {
+    :global(.site-main) {
+      max-width: 860px;
+    }
   }
 
   .newsletter-desc {
@@ -153,7 +155,7 @@ const newsletters = allNewsletters
     box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 767px) {
     .newsletter-card {
       flex-direction: column;
       align-items: flex-start;

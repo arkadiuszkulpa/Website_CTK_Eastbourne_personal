@@ -425,6 +425,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     flex: 0 0 88%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
+    overflow: hidden;
     transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
   }
 
@@ -669,5 +670,9 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     .calendar-section { scroll-margin-top: 60px; }
     .snap-section { scroll-margin-top: 60px; }
     .calendar-wrapper iframe { height: 420px; }
+  }
+
+  @media (max-width: 479px) {
+    .calendar-wrapper iframe { height: 360px; }
   }
 </style>
