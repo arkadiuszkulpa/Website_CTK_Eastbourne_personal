@@ -36,7 +36,7 @@ const path = Astro.url.pathname;
         <!-- Text -->
         <div class="brand-text">
           <span class="brand-line brand-type">CATHOLIC CHURCHES</span>
-          <span class="brand-line brand-name">Christ the King &amp; St Joachim</span>
+          <span class="brand-line brand-name">Christ the King <span class="brand-name-line2">&amp; St Joachim</span></span>
           <span class="brand-line brand-loc">EASTBOURNE</span>
         </div>
       </a>
@@ -444,7 +444,8 @@ const path = Astro.url.pathname;
         .brand-divider { height: 30px; }
         .brand-cross { width: 14px; height: 20px; }
         .brand-type { font-size: 6.5px; letter-spacing: 0.12em; }
-        .brand-name { font-size: 10px; }
+        .brand-name { font-size: 10px; line-height: 1.3; }
+        .brand-name-line2 { display: block; }
         .brand-loc { display: none; }
         .brand-churches { display: none; }
 
