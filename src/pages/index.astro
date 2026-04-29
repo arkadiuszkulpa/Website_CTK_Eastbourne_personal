@@ -273,9 +273,18 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 </script>
 
 <style>
+  /* ── Scroll-aware header (home page only) ── */
+  :global(.site-header) {
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+  }
+  :global(.site-header.header--scrolled) {
+    background: #1a2518;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.35);
+  }
+
   /* ── Hero ── */
   .hero {
-    background: #FAF6EF;
+    background: #2C3B2A;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -297,7 +306,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #8C6B3E;
+    color: #9B8B7A;
     margin: 0 0 16px;
   }
 
@@ -305,7 +314,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-family: 'Poppins', sans-serif;
     font-size: clamp(28px, 4vw, 52px);
     font-weight: 700;
-    color: #2C3B2A;
+    color: #FAF6EF;
     line-height: 1.15;
     letter-spacing: -0.01em;
     margin: 0 0 12px;
@@ -334,7 +343,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-size: clamp(16px, 1.4vw, 20px);
     font-weight: 400;
     font-style: italic;
-    color: #6B5744;
+    color: #D9CDB8;
     line-height: 1.7;
     margin: 0 0 36px;
   }
@@ -350,8 +359,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   /* ── Buttons ── */
   .btn {
     font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 11px;
+    font-weight: 600;
     border-radius: 8px;
     padding: 13px 28px;
     min-height: 44px;
@@ -364,11 +373,15 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     display: inline-block;
     box-sizing: border-box;
     border: none;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
   .btn--dark { background: #2C3B2A; color: #FAF6EF; }
   .btn--dark:hover { background: #3D4E3B; }
+  /* Hero buttons — stand out on dark green bg */
+  .hero .btn--dark { background: #C8973A; color: #2C3B2A; }
+  .hero .btn--dark:hover { background: #B8872A; color: #2C3B2A; }
   .btn--sm { font-size: 13px; padding: 9px 20px; min-height: 36px; min-width: auto; }
 
   /* ── mobile <768px ── */
@@ -629,7 +642,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .calendar-section {
     width: 100%;
     padding: 2.5rem 1.5rem;
-    background: #2C3B2A;
+    background: #EDE3D4;
     margin-top: 0;
     scroll-margin-top: 64px;
   }
@@ -643,7 +656,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #FAF6EF;
+    color: #2C3B2A;
     text-align: center;
     margin: 0 0 1rem;
   }
@@ -651,7 +664,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .calendar-desc {
     font-family: 'Poppins', sans-serif;
     font-size: 0.9rem;
-    color: #D9CDB8;
+    color: #6B5744;
     line-height: 1.7;
     text-align: center;
     max-width: 680px;
@@ -661,8 +674,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .calendar-wrapper {
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid #4A6741;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    border: 1px solid #D9CDB8;
+    box-shadow: 0 4px 20px rgba(44,59,42,0.1);
     max-width: 900px;
     margin: 0 auto;
   }
@@ -686,3 +699,22 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     .calendar-wrapper iframe { height: 360px; }
   }
 </style>
+
+<script>
+  // ── Scroll-aware header color (home page only) ──
+  const header = document.querySelector('.site-header') as HTMLElement | null;
+  if (!header) throw new Error('No header');
+
+  let ticking = false;
+
+  function updateHeader() {
+    header.classList.toggle('header--scrolled', window.scrollY > 60);
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(updateHeader); ticking = true; }
+  }, { passive: true });
+
+  updateHeader();
+</script>
