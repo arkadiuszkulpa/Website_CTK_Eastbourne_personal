@@ -17,11 +17,10 @@ const newsletters = allNewsletters
   ) : (
     <ul class="newsletter-list">
       {newsletters.map((post, i) => {
-        const viewerUrl = `/pdfjs/viewer.html?file=${encodeURIComponent(post.data.pdfUrl)}`;
         return (
           <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>
             <a
-              href={viewerUrl}
+              href={post.data.pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="newsletter-card__link"
@@ -51,6 +50,15 @@ const newsletters = allNewsletters
     </ul>
   )}
 </Base>
+
+<script is:inline>
+  document.querySelectorAll('.newsletter-card__link').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      window.open(link.getAttribute('href'), '_blank', 'noopener,noreferrer');
+    });
+  });
+</script>
 
 <style>
   /* widen the page content on tablet+ */

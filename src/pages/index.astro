@@ -39,32 +39,17 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       <p class="hero__location">Eastbourne</p>
       <div class="hero__divider"></div>
       <p class="hero__desc">You are most welcome here</p>
-      <div class="hero__buttons">
-        <a href="#calendar" class="btn btn--dark js-smooth-scroll">Calendar</a>
-        <a href="#latest-posts" class="btn btn--dark js-smooth-scroll">Latest posts</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="calendar-section" id="calendar" aria-label="Parish calendar">
-    <h2 class="calendar-heading">Parish Calendar</h2>
-    <p class="calendar-desc">The below is our Parish Calendar's Live Feed. It is managed by Fr Neil with newest updates, mass times, intentions, etc, so that all parishioners can easily follow what is happening and when.</p>
-    <div class="calendar-wrapper">
-      <iframe
-        src="https://calendar.google.com/calendar/embed?src=bca411d32a18610a66b1c02d234e474da3442a4c010effca2d56f0e785c8b76c%40group.calendar.google.com&ctz=Europe%2FLondon&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=1&showTabs=1&showCalendars=1&hl=en"
-        style="border: 0"
-        width="100%"
-        height="600"
-        frameborder="0"
-        scrolling="no"
-        title="Parish Calendar"
-        loading="lazy"
-      ></iframe>
+      <a href="#latest-posts" class="hero__scroll js-smooth-scroll" aria-label="See latest news">
+        <span class="hero__scroll-label">See latest news</span>
+        <svg class="hero__scroll-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </a>
     </div>
   </section>
 
   <section class="snap-section" id="latest-posts" aria-label="Latest parish posts">
-    <h2 class="section-heading">Latest Posts</h2>
+    <h2 class="section-heading">Latest News</h2>
     <div class="snap-track" id="snap-track" role="list">
       {slides.length === 0 ? (
         <article class="snap-slide news-card" role="listitem">
@@ -120,7 +105,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     )}
 
     <div class="snap-footer">
-      <a href="/news/" class="btn btn--dark btn--sm">All posts</a>
+      <a href="/news/" class="btn btn--sm">All posts</a>
     </div>
   </section>
 </Base>
@@ -348,41 +333,59 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     margin: 0 0 36px;
   }
 
-  .hero__buttons {
+  /* ── Hero scroll CTA ── */
+  .hero__scroll {
     display: flex;
-    flex-direction: row;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    margin-top: 2.5rem;
+    color: rgba(250,246,239,0.6);
+    transition: color 0.2s ease;
+  }
+  .hero__scroll:hover { color: #C8973A; }
+  .hero__scroll-label {
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .hero__scroll-arrow {
+    animation: bounce 1.8s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
   }
 
-  /* ── Buttons ── */
+  /* ── Buttons (button-59 adapted) ── */
   .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid #2C3B2A;
+    color: #2C3B2A;
     font-family: 'Poppins', sans-serif;
     font-size: 11px;
     font-weight: 600;
-    border-radius: 8px;
-    padding: 13px 28px;
-    min-height: 44px;
-    min-width: 160px;
-    max-width: 280px;
-    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    height: 48px;
+    padding: 0 28px;
+    min-width: 140px;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    display: inline-block;
+    transition: border-color 0.3s, color 0.3s;
+    user-select: none;
+    touch-action: manipulation;
     box-sizing: border-box;
-    border: none;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    white-space: nowrap;
   }
-
-  .btn--dark { background: #2C3B2A; color: #FAF6EF; }
-  .btn--dark:hover { background: #3D4E3B; }
-  /* Hero buttons — stand out on dark green bg */
-  .hero .btn--dark { background: #C8973A; color: #2C3B2A; }
-  .hero .btn--dark:hover { background: #B8872A; color: #2C3B2A; }
-  .btn--sm { font-size: 13px; padding: 9px 20px; min-height: 36px; min-width: auto; }
+  .btn:hover, .btn:focus { border-color: #C8973A; color: #C8973A; outline: 0; }
+  .btn--sm { height: 38px; padding: 0 20px; min-width: auto; }
 
   /* ── mobile <768px ── */
   @media (max-width: 767px) {
@@ -401,7 +404,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   /* ── News carousel ── */
-  /* Remove top gap between hero and slider, and bottom gap before footer */
   :global(.site-main) {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
@@ -418,6 +420,13 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     width: 100%;
     padding: 2.5rem 1.5rem;
     background: #EDE3D4;
+  }
+
+  @media (min-width: 768px) {
+    .snap-section { padding: 2.5rem 2.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .snap-section { padding: 3rem; }
   }
 
   .snap-track {
@@ -571,24 +580,28 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .card-body a { color: #C8973A; }
 
   .card-btn {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+    padding: 0 16px;
+    height: 34px;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.72rem;
+    font-size: 0.65rem;
     font-weight: 600;
-    color: #FAF6EF;
-    background: #C8973A;
-    border-radius: 5px;
-    letter-spacing: 0.03em;
-    transition: background 0.2s ease;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #2C3B2A;
+    background: transparent;
+    border: 1.5px solid #2C3B2A;
+    transition: border-color 0.3s, color 0.3s;
     align-self: flex-start;
+    white-space: nowrap;
+    user-select: none;
   }
   .card-link:hover .card-btn {
-    background: #B8872A;
-  }
-  @media (max-width: 767px) {
-    .card-btn { padding: 8px 18px; font-size: 0.78rem; }
+    border-color: #C8973A;
+    color: #C8973A;
   }
 
   .newsletter-tag {
@@ -638,65 +651,10 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     margin-top: 2.5rem;
   }
 
-  /* ── Parish Calendar ── */
-  .calendar-section {
-    width: 100%;
-    padding: 2.5rem 1.5rem;
-    background: #EDE3D4;
-    margin-top: 0;
-    scroll-margin-top: 64px;
-  }
-
-  /* Latest Posts section also needs offset */
-  .snap-section {
-    scroll-margin-top: 64px;
-  }
-
-  .calendar-heading {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #2C3B2A;
-    text-align: center;
-    margin: 0 0 1rem;
-  }
-
-  .calendar-desc {
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.9rem;
-    color: #6B5744;
-    line-height: 1.7;
-    text-align: center;
-    max-width: 680px;
-    margin: 0 auto 2rem;
-  }
-
-  .calendar-wrapper {
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid #D9CDB8;
-    box-shadow: 0 4px 20px rgba(44,59,42,0.1);
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .calendar-wrapper iframe {
-    display: block;
-  }
-
-  @media (min-width: 1024px) {
-    .calendar-section { padding: 3rem; }
-    .calendar-wrapper iframe { height: 600px; }
-  }
+  .snap-section { scroll-margin-top: 64px; }
 
   @media (max-width: 767px) {
-    .calendar-section { scroll-margin-top: 60px; }
     .snap-section { scroll-margin-top: 60px; }
-    .calendar-wrapper iframe { height: 420px; }
-  }
-
-  @media (max-width: 479px) {
-    .calendar-wrapper iframe { height: 360px; }
   }
 </style>
 

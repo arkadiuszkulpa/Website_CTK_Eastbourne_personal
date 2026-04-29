@@ -9,9 +9,9 @@ const posts = allPosts
   .slice(0, 6);
 ---
 
-<Base title="Parish Posts">
-  <h1>Parish Posts</h1>
-  <p>All recent parish posts, newest first.</p>
+<Base title="Parish News">
+  <h1>Parish News</h1>
+  <p>All recent parish news, newest first.</p>
 
   {posts.length === 0 ? (
     <p>No posts yet.</p>
@@ -20,7 +20,7 @@ const posts = allPosts
   )}
 
   <div class="archive-link">
-    <a href="/news/archive/" class="btn btn--dark">Browse older posts</a>
+    <a href="/news/archive/" class="btn">Browse older posts</a>
   </div>
 </Base>
 
@@ -28,21 +28,27 @@ const posts = allPosts
   .archive-link { margin-top: 2rem; }
 
   .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid #2C3B2A;
+    color: #2C3B2A;
     font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 13px 28px;
-    min-height: 44px;
-    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    height: 48px;
+    padding: 0 28px;
+    min-width: 140px;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.2s ease;
-    display: inline-block;
+    transition: border-color 0.3s, color 0.3s;
+    user-select: none;
+    touch-action: manipulation;
     box-sizing: border-box;
-    border: none;
-    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
-  .btn--dark { background: #2C3B2A; color: #FAF6EF; }
-  .btn--dark:hover { background: #3D4E3B; }
+  .btn:hover, .btn:focus { border-color: #C8973A; color: #C8973A; outline: 0; }
 </style>

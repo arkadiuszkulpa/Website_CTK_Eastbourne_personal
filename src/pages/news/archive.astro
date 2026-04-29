@@ -18,7 +18,7 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
   )}
 
   <div class="back-link">
-    <a href="/news/" class="btn btn--dark">← Back to latest posts</a>
+    <a href="/news/" class="btn">← Back to latest posts</a>
   </div>
 </Base>
 
@@ -26,21 +26,27 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
   .back-link { margin-top: 2rem; }
 
   .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid #2C3B2A;
+    color: #2C3B2A;
     font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 13px 28px;
-    min-height: 44px;
-    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    height: 48px;
+    padding: 0 28px;
+    min-width: 140px;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.2s ease;
-    display: inline-block;
+    transition: border-color 0.3s, color 0.3s;
+    user-select: none;
+    touch-action: manipulation;
     box-sizing: border-box;
-    border: none;
-    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
-  .btn--dark { background: #2C3B2A; color: #FAF6EF; }
-  .btn--dark:hover { background: #3D4E3B; }
+  .btn:hover, .btn:focus { border-color: #C8973A; color: #C8973A; outline: 0; }
 </style>

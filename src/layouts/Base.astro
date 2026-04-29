@@ -43,7 +43,6 @@ const path = Astro.url.pathname;
       </a>
 
       <nav class="site-nav" id="site-nav">
-        <a href="/" class:list={['nav-link', { active: path === '/' }]}>Home</a>
         <div class="nav-item nav-has-dropdown" data-panel="about">
           <a href="/about/" class:list={['nav-link', { active: path.startsWith('/about') }]}>
             About Us
@@ -53,7 +52,7 @@ const path = Astro.url.pathname;
           </a>
           <ul class="nav-dropdown" role="menu">
             <li role="none">
-              <a href="/about/" role="menuitem">
+              <a href="/about/" role="menuitem" class:list={[{ active: path === '/about/' }]}>
                 <span class="drop-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V21H3V9.5z"/><rect x="9" y="14" width="6" height="7"/></svg>
                 </span>
@@ -64,7 +63,7 @@ const path = Astro.url.pathname;
               </a>
             </li>
             <li role="none">
-              <a href="/about/sacraments/" role="menuitem">
+              <a href="/about/sacraments/" role="menuitem" class:list={[{ active: path === '/about/sacraments/' }]}>
                 <span class="drop-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg>
                 </span>
@@ -75,7 +74,7 @@ const path = Astro.url.pathname;
               </a>
             </li>
             <li role="none">
-              <a href="/about/offering-your-mass-intentions/" role="menuitem">
+              <a href="/about/offering-your-mass-intentions/" role="menuitem" class:list={[{ active: path === '/about/offering-your-mass-intentions/' }]}>
                 <span class="drop-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C12 21 4 13.5 4 8.5a8 8 0 0 1 16 0C20 13.5 12 21 12 21z"/></svg>
                 </span>
@@ -86,7 +85,7 @@ const path = Astro.url.pathname;
               </a>
             </li>
             <li role="none">
-              <a href="/about/parish-hall-bookings/" role="menuitem">
+              <a href="/about/parish-hall-bookings/" role="menuitem" class:list={[{ active: path === '/about/parish-hall-bookings/' }]}>
                 <span class="drop-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 </span>
@@ -97,7 +96,7 @@ const path = Astro.url.pathname;
               </a>
             </li>
             <li role="none">
-              <a href="/about/can-you-help/" role="menuitem">
+              <a href="/about/can-you-help/" role="menuitem" class:list={[{ active: path === '/about/can-you-help/' }]}>
                 <span class="drop-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                 </span>
@@ -109,13 +108,14 @@ const path = Astro.url.pathname;
             </li>
           </ul>
         </div>
-        <a href="/news/" class:list={['nav-link', { active: path.startsWith('/news/') }]}>Posts</a>
-        <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Newsletter</a>
+        <a href="/news/" class:list={['nav-link', { active: path.startsWith('/news/') }]}>News</a>
+        <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Weekly Word</a>
+        <a href="/calendar/" class:list={['nav-link', { active: path.startsWith('/calendar') }]}>Calendar</a>
         <a href="/contact/" class:list={['nav-link nav-mobile-contact', { active: path.startsWith('/contact') }]}>Contact</a>
       </nav>
 
       <div class="nav-right">
-        <a href="/contact/" class:list={['nav-cta', { active: path.startsWith('/contact') }]}>Contact</a>
+        <a href="/subscribe/" class:list={['nav-cta', { active: path.startsWith('/subscribe') }]}>Subscribe</a>
         <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -136,35 +136,35 @@ const path = Astro.url.pathname;
             <span class="mega-about-sub">Christ the King &amp; St Joachim's, Eastbourne</span>
           </div>
           <div class="mega-about-grid">
-            <a href="/about/" class="mega-about-card">
+            <a href="/about/" class:list={['mega-about-card', { active: path === '/about/' }]}>
               <span class="mega-about-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V21H3V9.5z"/><rect x="9" y="14" width="6" height="7"/></svg>
               </span>
               <span class="mega-about-title">Parish Churches</span>
               <span class="mega-about-desc">CTK Langney &amp; St Joachim Hampden Park</span>
             </a>
-            <a href="/about/sacraments/" class="mega-about-card">
+            <a href="/about/sacraments/" class:list={['mega-about-card', { active: path === '/about/sacraments/' }]}>
               <span class="mega-about-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg>
               </span>
               <span class="mega-about-title">Holy Sacraments</span>
               <span class="mega-about-desc">Baptism, Eucharist, Confirmation &amp; more</span>
             </a>
-            <a href="/about/offering-your-mass-intentions/" class="mega-about-card">
+            <a href="/about/offering-your-mass-intentions/" class:list={['mega-about-card', { active: path === '/about/offering-your-mass-intentions/' }]}>
               <span class="mega-about-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C12 21 4 13.5 4 8.5a8 8 0 0 1 16 0C20 13.5 12 21 12 21z"/></svg>
               </span>
               <span class="mega-about-title">Offering Your Mass Intentions</span>
               <span class="mega-about-desc">How to request a Mass for your intention</span>
             </a>
-            <a href="/about/parish-hall-bookings/" class="mega-about-card">
+            <a href="/about/parish-hall-bookings/" class:list={['mega-about-card', { active: path === '/about/parish-hall-bookings/' }]}>
               <span class="mega-about-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </span>
               <span class="mega-about-title">Parish Hall Bookings</span>
               <span class="mega-about-desc">Hire the hall for events &amp; activities</span>
             </a>
-            <a href="/about/can-you-help/" class="mega-about-card">
+            <a href="/about/can-you-help/" class:list={['mega-about-card', { active: path === '/about/can-you-help/' }]}>
               <span class="mega-about-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
               </span>
@@ -368,7 +368,6 @@ const path = Astro.url.pathname;
         font-weight: 500;
       }
       .nav-link.active::after { display: none; }
-      .nav-item.panel-active > .nav-link { color: #C8973A; }
       .nav-item.panel-active > .nav-link::after { display: none; }
 
       /* ── Right side ── */
@@ -530,6 +529,12 @@ const path = Astro.url.pathname;
         transform: translateY(-2px);
       }
       .mega-about-card:hover .mega-about-title { color: var(--gold); }
+      .mega-about-card.active {
+        background: rgba(200,151,58,0.12);
+        border-color: rgba(200,151,58,0.45);
+      }
+      .mega-about-card.active .mega-about-title { color: var(--gold); }
+      .mega-about-card.active .mega-about-icon { background: rgba(200,151,58,0.25); }
       .mega-about-icon {
         width: 42px;
         height: 42px;
@@ -578,7 +583,7 @@ const path = Astro.url.pathname;
       }
 
       /* ── About dropdown (mega-menu style, mobile only) ── */
-      .nav-item { position: relative; }
+      .nav-item { position: relative; display: flex; align-items: center; }
       .nav-chevron {
         display: inline-block;
         vertical-align: middle;
@@ -623,6 +628,9 @@ const path = Astro.url.pathname;
         color: #FAF6EF;
       }
       .nav-dropdown li a:hover .drop-title { color: var(--gold); }
+      .nav-dropdown li a.active { color: #FAF6EF; }
+      .nav-dropdown li a.active .drop-title { color: var(--gold); }
+      .nav-dropdown li a.active .drop-icon { background: rgba(200,151,58,0.25); }
       .nav-dropdown li + li {
         border-top: 1px solid rgba(255,255,255,0.05);
       }
@@ -778,7 +786,7 @@ const path = Astro.url.pathname;
           transform: none;
           background: #2C3B2A;
           border-top: 1px solid rgba(255,255,255,0.10);
-          padding: 0.5rem 0;
+          padding: 2rem 0 2rem;
           gap: 0;
           overflow-y: auto;
           overflow-x: hidden;
@@ -799,32 +807,41 @@ const path = Astro.url.pathname;
         .nav-link {
           display: flex;
           align-items: center;
+          position: relative;
           gap: 0;
-          padding: 0.95rem 1.5rem 0.95rem 2.5rem;
-          font-size: 1rem;
+          padding: 0.75rem 1.5rem 0.75rem 3rem;
+          font-size: 0.85rem;
           font-weight: 300;
           font-family: 'Poppins', sans-serif;
           border-radius: 0;
           text-align: left;
           width: 100%;
           color: rgba(250,246,239,0.85);
-          border-bottom: 1px solid rgba(255,255,255,0.06);
           transition: color 0.18s ease;
+        }
+        /* Separator line aligned to text (starts at left padding) */
+        .nav-link::before {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 3rem;
+          right: 0;
+          height: 1px;
+          background: rgba(255,255,255,0.08);
         }
         .nav-link:hover { color: #C8973A; background: none; }
         .nav-link::after { display: none; }
         .nav-link.active { color: #C8973A; font-weight: 400; }
 
-        /* Contact link at bottom — gold accent, single separator (uses Newsletter's border-bottom) */
+        /* Contact link at bottom */
         .nav-mobile-contact {
-          color: #C8973A;
-          border-bottom: none;
+          margin-top: 0;
         }
-        .nav-mobile-contact:hover { color: #E0B060; background: none; }
+        .nav-mobile-contact::before { display: none; }
         .nav-mobile-contact.active { color: #C8973A; }
 
         /* Mobile dropdown */
-        .nav-item { width: 100%; }
+        .nav-item { width: 100%; flex-direction: column; align-items: stretch; }
         .nav-item .nav-link {
           width: 100%;
           display: flex;
@@ -853,15 +870,15 @@ const path = Astro.url.pathname;
           padding: 0.35rem 0;
         }
         .nav-dropdown li a {
-          padding: 0.75rem 1.5rem 0.75rem 2rem;
-          gap: 12px;
+          padding: 0.6rem 1.5rem 0.6rem 3rem;
+          gap: 10px;
           justify-content: flex-start;
-          font-size: 0.9rem;
+          font-size: 0.8rem;
           color: rgba(250,246,239,0.75);
         }
         .nav-dropdown li a:hover { color: #C8973A; background: none; }
-        .drop-icon { width: 28px; height: 28px; flex-shrink: 0; }
-        .drop-title { font-size: 13px; color: rgba(250,246,239,0.9); }
+        .drop-icon { width: 24px; height: 24px; flex-shrink: 0; }
+        .drop-title { font-size: 12px; color: rgba(250,246,239,0.9); }
         .drop-desc { display: none; }
         .nav-dropdown li + li { border-top: 1px solid rgba(255,255,255,0.04); }
       }
@@ -989,10 +1006,11 @@ const path = Astro.url.pathname;
       }
 
       function closeNav() {
+        const wasFixed = document.body.style.position === 'fixed';
         document.body.style.position = '';
         document.body.style.top = '';
         document.body.style.width = '';
-        window.scrollTo(0, scrollY);
+        if (wasFixed) window.scrollTo(0, scrollY);
         nav.classList.remove('open');
         toggle.classList.remove('open');
         mobileOverlay.classList.remove('visible');

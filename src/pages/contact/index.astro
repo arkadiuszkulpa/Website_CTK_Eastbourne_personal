@@ -18,7 +18,7 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
           3 Princes Rd, Langney<br />
           Eastbourne BN23 6HT
         </p>
-        <a href={mapsCtk} target="_blank" rel="noopener noreferrer" class="btn btn--dark">Open in Google Maps</a>
+        <a href={mapsCtk} target="_blank" rel="noopener noreferrer" class="btn">Open in Google Maps</a>
       </section>
 
       <section class="card">
@@ -28,7 +28,7 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
           106 Brodrick Road, Hampden Park<br />
           Eastbourne BN22 9NY
         </p>
-        <a href={mapsStJ} target="_blank" rel="noopener noreferrer" class="btn btn--dark">Open in Google Maps</a>
+        <a href={mapsStJ} target="_blank" rel="noopener noreferrer" class="btn">Open in Google Maps</a>
       </section>
     </div>
 
@@ -97,24 +97,28 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
   }
 
   .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid #2C3B2A;
+    color: #2C3B2A;
     font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 11px 22px;
-    min-height: 44px;
-    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    height: 48px;
+    padding: 0 24px;
+    min-width: 140px;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.2s ease;
-    display: inline-block;
+    transition: border-color 0.3s, color 0.3s;
+    user-select: none;
+    touch-action: manipulation;
     box-sizing: border-box;
-    border: none;
-    letter-spacing: 0.02em;
+    white-space: nowrap;
     align-self: flex-start;
   }
-
-  .btn--dark { background: #2C3B2A; color: #FAF6EF; }
-  .btn--dark:hover { background: #3D4E3B; }
-  .btn { max-width: 100%; }
+  .btn:hover, .btn:focus { border-color: #C8973A; color: #C8973A; outline: 0; }
 </style>
