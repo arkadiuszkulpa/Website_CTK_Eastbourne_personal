@@ -43,3 +43,4 @@ public/admin/config.yml
 #   git add -f <path>
 src/content/posts/
 public/uploads/
+!public/uploads/about/

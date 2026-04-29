@@ -1,78 +1,124 @@
 ---
 import Base from '../../layouts/Base.astro';
 
-const googleMapsUrl = `https://maps.google.com/?q=Catholic+Church+Christ+King+3+Princes+Road+Eastbourne+BN23+6HT`;
+const mapsCtk = `https://maps.google.com/?q=Catholic+Church+Christ+King+3+Princes+Road+Langney+Eastbourne+BN23+6HT`;
+const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden+Park+Eastbourne+BN22+9NY`;
 ---
 
 <Base title="Contact Us">
   <h1>Contact Us</h1>
 
-  <div class="contact-grid">
-    <section class="contact-section">
-      <h2>Address <svg class="address-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></h2>
-      <p>
-        Catholic Church of Christ the King<br />
-        3 Princes Rd<br />
-        Eastbourne BN23 6HT
-      </p>
-      <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn--dark">
-        Open in Google Maps
-      </a>
-    </section>
+  <div class="contact-layout">
 
-    <section class="contact-section">
-      <h2>Get in Touch</h2>
-      <p>
+    <div class="churches-row">
+      <section class="card">
+        <h2 class="card__name">Christ the King</h2>
+        <p class="card__address">
+          Catholic Church of Christ the King<br />
+          3 Princes Rd, Langney<br />
+          Eastbourne BN23 6HT
+        </p>
+        <a href={mapsCtk} target="_blank" rel="noopener noreferrer" class="btn">Open in Google Maps</a>
+      </section>
+
+      <section class="card">
+        <h2 class="card__name">St. Joachim's</h2>
+        <p class="card__address">
+          St. Joachim's<br />
+          106 Brodrick Road, Hampden Park<br />
+          Eastbourne BN22 9NY
+        </p>
+        <a href={mapsStJ} target="_blank" rel="noopener noreferrer" class="btn">Open in Google Maps</a>
+      </section>
+    </div>
+
+    <section class="card card--touch">
+      <h2 class="card__name">Get in Touch</h2>
+      <p class="card__address">
         Phone: <a href="tel:01323760048">01323 760048</a><br />
         Email: <a href="mailto:priest.ctk@icloud.com">priest.ctk@icloud.com</a>
       </p>
     </section>
+
   </div>
 </Base>
 
 <style>
-  .contact-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 2rem;
-    margin-top: 1.5rem;
-  }
-  .contact-section h2 {
+  h1 { margin-bottom: 1.75rem; }
+
+  .contact-layout {
     display: flex;
-    align-items: center;
-    gap: 0.4rem;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Two church cards side by side on tablet+ */
+  .churches-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  /* All cards stacked on mobile */
+  @media (max-width: 767px) {
+    .churches-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: #F0E9D8;
+    border-radius: 12px;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .card__name {
+    font-family: 'Poppins', sans-serif;
     font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    margin-bottom: 0.5rem;
-  }
-  .address-icon {
-    width: 1rem;
-    height: 1rem;
+    font-weight: 600;
     color: #C8973A;
-    flex-shrink: 0;
+    margin: 0;
   }
-  .contact-section p { margin: 0 0 1rem; line-height: 1.7; }
+
+  .card__address {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #6B5744;
+    margin: 0;
+    flex: 1;
+  }
+
+  .card__address a {
+    color: #2C3B2A;
+    font-weight: 500;
+  }
 
   .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid #2C3B2A;
+    color: #2C3B2A;
     font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 13px 28px;
-    min-height: 44px;
-    min-width: 160px;
-    max-width: 280px;
-    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    height: 48px;
+    padding: 0 24px;
+    min-width: 140px;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease;
-    display: inline-block;
+    transition: border-color 0.3s, color 0.3s;
+    user-select: none;
+    touch-action: manipulation;
     box-sizing: border-box;
-    border: none;
-    letter-spacing: 0.02em;
+    white-space: nowrap;
+    align-self: flex-start;
   }
-  .btn--dark { background: #2C3B2A; color: #FAF6EF; }
-  .btn--dark:hover { background: #3D4E3B; }
+  .btn:hover, .btn:focus { border-color: #C8973A; color: #C8973A; outline: 0; }
 </style>

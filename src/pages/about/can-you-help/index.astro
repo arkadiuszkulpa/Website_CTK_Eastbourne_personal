@@ -1,0 +1,83 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base title="Can You Help?" description="Find out how you can volunteer and support the parish community at Christ the King and St Joachim's, Eastbourne.">
+  <h1>Can You Help?</h1>
+
+  <p class="lead">We need to remember that the parish is our community of faith to which I belong — not just a service I access.</p>
+
+  <p>The parish can only run effectively if parishioners offer help where it is needed. We are currently looking for volunteers to assist with the following:</p>
+
+  <ul class="help-list">
+    <li>Parents to volunteer to help support and lead children's liturgy in both churches</li>
+    <li>Cleaners in both churches</li>
+    <li>Counters for the collection at CTK</li>
+    <li>Those willing to give an hour before the Blessed Sacrament on Friday afternoon at CTK between 1pm and 5pm</li>
+    <li>Extraordinary ministers to take our Lord to the housebound</li>
+    <li>Competent singers to form a choir to support the singing at CTK</li>
+    <li>Funds to help with the cost of major roof repairs — estimated near £100,000</li>
+    <li>Catechists to help re-establish sacramental programmes in both churches</li>
+  </ul>
+
+  <p>Your parish priest and deacon cannot do all this on their own, but will offer guidance and support to those who do — for the love of God and the community — step forward.</p>
+
+  <div class="cta">
+    <a href="/contact/" class="cta-btn">Get in touch</a>
+  </div>
+
+  <div class="diocese-logo">
+    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
+      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
+    </a>
+  </div>
+</Base>
+
+<style>
+  .lead {
+    font-size: 1.1rem;
+    font-style: italic;
+    line-height: 1.75;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .help-list {
+    padding-left: 1.25rem;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .help-list li {
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .cta {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .cta-btn {
+    display: inline-block;
+    background: var(--gold);
+    color: #3D2B1A;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.7rem 1.75rem;
+    border-radius: 8px;
+    transition: background 0.18s ease;
+  }
+
+  .cta-btn:hover { background: #B8872A; }
+
+  .diocese-logo {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
+</style>

@@ -6,6 +6,7 @@ interface Props {
 }
 
 import { FACEBOOK_URL } from '../lib/constants';
+
 const { title, description, heroImage } = Astro.props;
 const siteTitle = 'Christ the King Eastbourne';
 const path = Astro.url.pathname;
@@ -26,42 +27,155 @@ const path = Astro.url.pathname;
   <body>
     <header class="site-header">
       <a href="/" class="brand">
-        <!-- Cross -->
-        <svg width="29" height="42" viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="15" y="0" width="6" height="52" fill="#8B2A2A"/>
-          <polygon points="15,0 21,0 22,3 20,3 18,1.5 16,3 14,3" fill="#C8973A"/>
-          <polygon points="15,52 21,52 22,49 20,49 18,50.5 16,49 14,49" fill="#C8973A"/>
-          <rect x="0" y="14" width="36" height="6" fill="#8B2A2A"/>
-          <polygon points="0,14 0,20 3,21 3,19 1.5,17 3,15 3,13" fill="#C8973A"/>
-          <polygon points="36,14 36,20 33,21 33,19 34.5,17 33,15 33,13" fill="#C8973A"/>
-          <rect x="15.5" y="0.5" width="5" height="51" fill="#A03030"/>
-          <rect x="0.5" y="14.5" width="35" height="5" fill="#A03030"/>
-          <line x1="18" y1="0" x2="18" y2="52" stroke="#C8973A" stroke-width="0.6" opacity="0.35"/>
-          <line x1="0" y1="17" x2="36" y2="17" stroke="#C8973A" stroke-width="0.6" opacity="0.35"/>
+        <!-- Cross mark -->
+        <svg class="brand-cross" width="18" height="26" viewBox="0 0 18 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7.5" y="0" width="3" height="26" fill="#C8973A"/>
+          <rect x="0" y="8" width="18" height="3" fill="#C8973A"/>
         </svg>
         <!-- Divider -->
         <div class="brand-divider"></div>
         <!-- Text -->
         <div class="brand-text">
-          <span class="brand-name">Christ the King</span>
-          <span class="brand-sub">Catholic Church · Eastbourne</span>
+          <span class="brand-line brand-type">CATHOLIC CHURCHES</span>
+          <span class="brand-line brand-name">Christ the King <span class="brand-name-line2">&amp; St. Joachim's</span></span>
+          <span class="brand-line brand-loc">EASTBOURNE</span>
         </div>
       </a>
 
       <nav class="site-nav" id="site-nav">
-        <a href="/" class:list={['nav-link', { active: path === '/' }]}>Home</a>
-        <a href="/news/" class:list={['nav-link', { active: path.startsWith('/news/') }]}>Posts</a>
-        <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Newsletter</a>
+        <div class="nav-item nav-has-dropdown" data-panel="about">
+          <a href="/about/" class:list={['nav-link', { active: path.startsWith('/about') }]}>
+            About Us
+            <svg class="nav-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <ul class="nav-dropdown" role="menu">
+            <li role="none">
+              <a href="/about/" role="menuitem" class:list={[{ active: path === '/about/' }]}>
+                <span class="drop-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V21H3V9.5z"/><rect x="9" y="14" width="6" height="7"/></svg>
+                </span>
+                <span class="drop-text">
+                  <span class="drop-title">Parish Churches</span>
+                  <span class="drop-desc">CTK Langney &amp; St Joachim Hampden Park</span>
+                </span>
+              </a>
+            </li>
+            <li role="none">
+              <a href="/about/sacraments/" role="menuitem" class:list={[{ active: path === '/about/sacraments/' }]}>
+                <span class="drop-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg>
+                </span>
+                <span class="drop-text">
+                  <span class="drop-title">Holy Sacraments</span>
+                  <span class="drop-desc">Baptism, Eucharist, Confirmation &amp; more</span>
+                </span>
+              </a>
+            </li>
+            <li role="none">
+              <a href="/about/offering-your-mass-intentions/" role="menuitem" class:list={[{ active: path === '/about/offering-your-mass-intentions/' }]}>
+                <span class="drop-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C12 21 4 13.5 4 8.5a8 8 0 0 1 16 0C20 13.5 12 21 12 21z"/></svg>
+                </span>
+                <span class="drop-text">
+                  <span class="drop-title">Offering Your Mass Intentions</span>
+                  <span class="drop-desc">How to request a Mass for your intention</span>
+                </span>
+              </a>
+            </li>
+            <li role="none">
+              <a href="/about/parish-hall-bookings/" role="menuitem" class:list={[{ active: path === '/about/parish-hall-bookings/' }]}>
+                <span class="drop-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <span class="drop-text">
+                  <span class="drop-title">Parish Hall Bookings</span>
+                  <span class="drop-desc">Hire the hall for events &amp; activities</span>
+                </span>
+              </a>
+            </li>
+            <li role="none">
+              <a href="/about/can-you-help/" role="menuitem" class:list={[{ active: path === '/about/can-you-help/' }]}>
+                <span class="drop-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </span>
+                <span class="drop-text">
+                  <span class="drop-title">Can You Help?</span>
+                  <span class="drop-desc">Volunteer opportunities in the parish</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <a href="/news/" class:list={['nav-link', { active: path.startsWith('/news/') }]}>News</a>
+        <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Weekly Word</a>
+        <a href="/calendar/" class:list={['nav-link', { active: path.startsWith('/calendar') }]}>Calendar</a>
         <a href="/contact/" class:list={['nav-link nav-mobile-contact', { active: path.startsWith('/contact') }]}>Contact</a>
       </nav>
 
       <div class="nav-right">
-        <a href="/contact/" class:list={['nav-cta', { active: path.startsWith('/contact') }]}>Contact</a>
+        <a href="/subscribe/" class:list={['nav-cta', { active: path.startsWith('/subscribe') }]}>Subscribe</a>
         <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
       </div>
     </header>
+
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <!-- ── About Us mega panel (desktop only) ── -->
+    <div class="mega-nav" id="mega-nav" aria-hidden="true">
+      <div class="mega-nav__backdrop" id="mega-backdrop"></div>
+
+      <!-- About Us mega panel -->
+      <div class="mega-panel mega-panel--about" data-panel="about">
+        <div class="mega-panel__inner">
+          <div class="mega-section-header">
+            <h2>About Us</h2>
+            <span class="mega-about-sub">Christ the King &amp; St Joachim's, Eastbourne</span>
+          </div>
+          <div class="mega-about-grid">
+            <a href="/about/" class:list={['mega-about-card', { active: path === '/about/' }]}>
+              <span class="mega-about-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V21H3V9.5z"/><rect x="9" y="14" width="6" height="7"/></svg>
+              </span>
+              <span class="mega-about-title">Parish Churches</span>
+              <span class="mega-about-desc">CTK Langney &amp; St Joachim Hampden Park</span>
+            </a>
+            <a href="/about/sacraments/" class:list={['mega-about-card', { active: path === '/about/sacraments/' }]}>
+              <span class="mega-about-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg>
+              </span>
+              <span class="mega-about-title">Holy Sacraments</span>
+              <span class="mega-about-desc">Baptism, Eucharist, Confirmation &amp; more</span>
+            </a>
+            <a href="/about/offering-your-mass-intentions/" class:list={['mega-about-card', { active: path === '/about/offering-your-mass-intentions/' }]}>
+              <span class="mega-about-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C12 21 4 13.5 4 8.5a8 8 0 0 1 16 0C20 13.5 12 21 12 21z"/></svg>
+              </span>
+              <span class="mega-about-title">Offering Your Mass Intentions</span>
+              <span class="mega-about-desc">How to request a Mass for your intention</span>
+            </a>
+            <a href="/about/parish-hall-bookings/" class:list={['mega-about-card', { active: path === '/about/parish-hall-bookings/' }]}>
+              <span class="mega-about-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span class="mega-about-title">Parish Hall Bookings</span>
+              <span class="mega-about-desc">Hire the hall for events &amp; activities</span>
+            </a>
+            <a href="/about/can-you-help/" class:list={['mega-about-card', { active: path === '/about/can-you-help/' }]}>
+              <span class="mega-about-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </span>
+              <span class="mega-about-title">Can You Help?</span>
+              <span class="mega-about-desc">Volunteer opportunities in the parish</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ── /Mega nav panels ── -->
 
     <slot name="hero" />
 
@@ -139,7 +253,7 @@ const path = Astro.url.pathname;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
-      html { height: 100%; }
+      html { height: 100%; overflow-x: hidden; }
       body {
         font-family: 'Inter', 'Lato', Georgia, serif;
         color: var(--fg);
@@ -162,17 +276,19 @@ const path = Astro.url.pathname;
         height: 64px;
         padding: 0 28px;
         background: #2C3B2A;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.2);
         position: sticky;
         top: 0;
         z-index: 100;
         isolation: isolate;
+        overflow: visible;
       }
       .brand {
         text-decoration: none;
         display: flex;
         align-items: center;
         gap: 16px;
+        min-width: 0;
+        flex-shrink: 1;
       }
       .brand-divider {
         width: 1px;
@@ -180,28 +296,37 @@ const path = Astro.url.pathname;
         background: #4A6741;
         flex-shrink: 0;
       }
+      .brand-cross { flex-shrink: 0; }
       .brand-text {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .brand-line { display: block; line-height: 1.2; }
+      .brand-type {
+        font-family: 'Poppins', sans-serif;
+        font-size: 7px;
+        font-weight: 500;
+        color: #C8973A;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
       }
       .brand-name {
         font-family: 'Poppins', sans-serif;
-        font-size: 15px;
-        font-weight: 700;
+        font-size: 10.5px;
+        font-weight: 600;
         color: #FAF6EF;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        line-height: 1;
+        letter-spacing: 0.02em;
       }
-      .brand-sub {
+      .brand-loc {
         font-family: 'Poppins', sans-serif;
-        font-size: 9px;
-        font-weight: 500;
-        color: #C8973A;
-        letter-spacing: 0.18em;
+        font-size: 6.5px;
+        font-weight: 400;
+        color: #9B8B7A;
+        letter-spacing: 0.25em;
         text-transform: uppercase;
-        line-height: 1;
       }
 
       /* ── Center nav ── */
@@ -216,12 +341,14 @@ const path = Astro.url.pathname;
       .nav-link {
         position: relative;
         padding: 4px 0;
-        color: #D9CDB8;
+        color: #FAF6EF;
         text-decoration: none;
         font-family: 'Inter', 'Lato', sans-serif;
-        font-size: 14px;
-        font-weight: 400;
-        transition: color 0.15s ease;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transition: color 0.25s ease;
       }
       .nav-link::after {
         content: '';
@@ -235,18 +362,22 @@ const path = Astro.url.pathname;
         transition: transform 0.2s ease;
         border-radius: 1px;
       }
-      .nav-link:hover { color: #FAF6EF; }
+      .nav-link:hover { color: #C8973A; }
       .nav-link.active {
-        color: #FAF6EF;
+        color: #C8973A;
         font-weight: 500;
       }
-      .nav-link.active::after { transform: scaleX(1); }
+      .nav-link.active::after { display: none; }
+      .nav-item.panel-active > .nav-link::after { display: none; }
 
       /* ── Right side ── */
       .nav-right {
         display: flex;
         align-items: center;
         gap: 12px;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 101; /* always above the mobile full-screen nav (z-index: 99) */
       }
 
       /* ── Contact CTA ── */
@@ -255,8 +386,10 @@ const path = Astro.url.pathname;
         color: #3D2B1A;
         text-decoration: none;
         font-family: 'Inter', 'Lato', sans-serif;
-        font-size: 14px;
-        font-weight: 500;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
         border: none;
         border-radius: 8px;
         padding: 9px 20px;
@@ -275,28 +408,266 @@ const path = Astro.url.pathname;
         display: none;
         flex-direction: column;
         justify-content: center;
-        gap: 5px;
-        width: 36px;
-        height: 36px;
-        padding: 6px;
+        align-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
         background: none;
         border: none;
         cursor: pointer;
-        border-radius: 6px;
+        border-radius: 8px;
         transition: background 0.15s;
+        position: relative;
       }
       .nav-toggle:hover { background: rgba(255,255,255,0.08); }
       .nav-toggle span {
         display: block;
+        position: absolute;
+        width: 22px;
         height: 2px;
         background: #FAF6EF;
         border-radius: 2px;
-        transition: transform 0.22s ease, opacity 0.22s ease;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         transform-origin: center;
       }
-      .nav-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+      .nav-toggle span:nth-child(1) { top: 13px; }
+      .nav-toggle span:nth-child(2) { top: 19px; }
+      .nav-toggle span:nth-child(3) { top: 25px; }
+      /* Morph to X */
+      .nav-toggle.open span:nth-child(1) { top: 19px; transform: rotate(45deg); }
       .nav-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-      .nav-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+      .nav-toggle.open span:nth-child(3) { top: 19px; transform: rotate(-45deg); }
+
+      /* ── Mega nav system (desktop only, >900px) ── */
+      .mega-nav {
+        display: none; /* shown by JS when active */
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        z-index: 98;
+        pointer-events: none;
+      }
+      .mega-nav.is-open {
+        display: block;
+        pointer-events: auto;
+      }
+      .mega-nav__backdrop {
+        position: fixed;
+        inset: 0;
+        top: 64px;
+        background: rgba(0,0,0,0.45);
+        z-index: -1;
+        animation: backdropIn 0.2s ease forwards;
+      }
+      @keyframes backdropIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+      }
+
+      .mega-panel {
+        display: none;
+      }
+      .mega-nav.is-open .mega-panel {
+        display: block;
+        animation: panelIn 0.18s ease forwards;
+      }
+      .mega-panel--about {
+        background: #1a2b18;
+        border-bottom: 2px solid var(--gold);
+        box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+      }
+
+      @keyframes panelIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .mega-panel__inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2rem 2.5rem;
+      }
+
+      /* ── About Us mega panel content ── */
+      .mega-section-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .mega-section-header h2 {
+        margin: 0;
+        font-size: 1rem;
+        color: #FAF6EF;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .mega-about-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.85rem;
+      }
+      .mega-about-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 1rem 1.1rem;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 10px;
+        text-decoration: none;
+        transition: background 0.15s, border-color 0.15s, transform 0.15s;
+      }
+      .mega-about-card:hover {
+        background: rgba(200,151,58,0.1);
+        border-color: rgba(200,151,58,0.35);
+        transform: translateY(-2px);
+      }
+      .mega-about-card:hover .mega-about-title { color: var(--gold); }
+      .mega-about-card.active {
+        background: rgba(200,151,58,0.12);
+        border-color: rgba(200,151,58,0.45);
+      }
+      .mega-about-card.active .mega-about-title { color: var(--gold); }
+      .mega-about-card.active .mega-about-icon { background: rgba(200,151,58,0.25); }
+      .mega-about-icon {
+        width: 42px;
+        height: 42px;
+        background: rgba(200,151,58,0.12);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold);
+        margin-bottom: 2px;
+      }
+      .mega-about-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #FAF6EF;
+        font-family: 'Inter', sans-serif;
+        line-height: 1.3;
+        transition: color 0.15s;
+      }
+      .mega-about-desc {
+        font-size: 0.75rem;
+        color: #9B8B7A;
+        font-family: 'Inter', sans-serif;
+        line-height: 1.4;
+      }
+      .mega-about-sub {
+        font-size: 0.8rem;
+        color: #9B8B7A;
+        font-family: 'Inter', sans-serif;
+      }
+
+      .mega-empty {
+        color: #9B8B7A;
+        font-size: 0.9rem;
+        font-style: italic;
+      }
+
+      /* Hide mega nav on mobile */
+      @media (max-width: 900px) {
+        .mega-nav { display: none !important; }
+      }
+
+      /* On desktop, hide the old dropdown (replaced by mega panel) */
+      @media (min-width: 901px) {
+        .nav-dropdown { display: none !important; }
+      }
+
+      /* ── About dropdown (mega-menu style, mobile only) ── */
+      .nav-item { position: relative; display: flex; align-items: center; }
+      .nav-chevron {
+        display: inline-block;
+        vertical-align: middle;
+        margin-left: 3px;
+        transform: rotate(0deg);
+        transition: transform 0.2s ease;
+      }
+      .nav-item.open .nav-chevron,
+      .nav-item.panel-active .nav-chevron { transform: rotate(180deg); }
+
+      .nav-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 280px;
+        background: #1e2d1c;
+        border: 1px solid #4A6741;
+        border-top: 2px solid var(--gold);
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+        list-style: none;
+        padding: 0.35rem 0;
+        margin: 0;
+        z-index: 200;
+      }
+      .nav-item.open .nav-dropdown { display: block; }
+
+      .nav-dropdown li a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0.65rem 1.1rem;
+        color: #D9CDB8;
+        text-decoration: none;
+        transition: background 0.12s, color 0.12s;
+        border-radius: 0;
+      }
+      .nav-dropdown li a:hover {
+        background: rgba(200,151,58,0.1);
+        color: #FAF6EF;
+      }
+      .nav-dropdown li a:hover .drop-title { color: var(--gold); }
+      .nav-dropdown li a.active { color: #FAF6EF; }
+      .nav-dropdown li a.active .drop-title { color: var(--gold); }
+      .nav-dropdown li a.active .drop-icon { background: rgba(200,151,58,0.25); }
+      .nav-dropdown li + li {
+        border-top: 1px solid rgba(255,255,255,0.05);
+      }
+
+      .drop-icon {
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(200,151,58,0.12);
+        border-radius: 6px;
+        color: var(--gold);
+      }
+
+      .drop-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .drop-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: #FAF6EF;
+        line-height: 1.3;
+        transition: color 0.12s;
+      }
+
+      .drop-desc {
+        font-family: 'Inter', sans-serif;
+        font-size: 11px;
+        color: #9B8B7A;
+        line-height: 1.3;
+      }
 
       .site-main {
         flex: 1;
@@ -378,67 +749,154 @@ const path = Astro.url.pathname;
         .footer-bar { padding: 1rem 2.5rem; }
       }
 
-      /* ── Nav collapse ≤900px (computed: prevents logo/nav overlap) ── */
+      /* ── Mobile overlay backdrop ── */
+      .mobile-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 98;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.22s ease, visibility 0.22s ease;
+        pointer-events: none;
+      }
+      .mobile-overlay.visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      /* ── Nav collapse ≤900px ── */
       @media (max-width: 900px) {
         .nav-toggle { display: flex; }
         .nav-right .nav-cta { display: none; }
 
-        /* Dropdown nav — slide in */
+        /* Nav fades in below header — logo always visible */
         .nav-mobile-contact { display: block; }
         .site-nav {
           display: flex;
           flex-direction: column;
-          align-items: center;
-          position: absolute;
-          top: 100%;
+          align-items: stretch;
+          position: fixed;
+          top: 64px;
           left: 0;
           right: 0;
-          background: #243321;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-          padding: 0.5rem 0 1rem;
+          bottom: 0;
+          width: 100%;
+          transform: none;
+          background: #2C3B2A;
+          border-top: 1px solid rgba(255,255,255,0.10);
+          padding: 2rem 0 2rem;
           gap: 0;
-          opacity: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
           pointer-events: none;
-          transform: translateY(-6px);
-          transition: opacity 0.18s ease, transform 0.18s ease;
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.22s ease, visibility 0.22s ease;
           z-index: 99;
+          justify-content: flex-start;
         }
         .site-nav.open {
           opacity: 1;
+          visibility: visible;
           pointer-events: auto;
-          transform: translateY(0);
         }
+
+        /* Nav links — left-aligned drawer style */
         .nav-link {
-          padding: 0.85rem 2rem;
-          font-size: 1rem;
+          display: flex;
+          align-items: center;
+          position: relative;
+          gap: 0;
+          padding: 0.75rem 1.5rem 0.75rem 3rem;
+          font-size: 0.85rem;
+          font-weight: 300;
+          font-family: 'Poppins', sans-serif;
           border-radius: 0;
-          text-align: center;
+          text-align: left;
           width: 100%;
+          color: rgba(250,246,239,0.85);
+          transition: color 0.18s ease;
         }
+        /* Separator line aligned to text (starts at left padding) */
+        .nav-link::before {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 3rem;
+          right: 0;
+          height: 1px;
+          background: rgba(255,255,255,0.08);
+        }
+        .nav-link:hover { color: #C8973A; background: none; }
         .nav-link::after { display: none; }
-        .nav-link.active {
-          border-left: none;
-          padding-left: 2rem;
-        }
+        .nav-link.active { color: #C8973A; font-weight: 400; }
+
+        /* Contact link at bottom */
         .nav-mobile-contact {
-          color: #C8973A;
-          margin-top: 0.5rem;
-          padding-top: 1rem;
-          border-top: 1px solid rgba(255,255,255,0.08);
+          margin-top: 0;
         }
-        .nav-mobile-contact:hover { color: #E0B060; }
+        .nav-mobile-contact::before { display: none; }
         .nav-mobile-contact.active { color: #C8973A; }
+
+        /* Mobile dropdown */
+        .nav-item { width: 100%; flex-direction: column; align-items: stretch; }
+        .nav-item .nav-link {
+          width: 100%;
+          display: flex;
+          justify-content: flex-start;
+          align-items: center;
+        }
+        /* Push chevron to the right */
+        .nav-item .nav-chevron { margin-left: auto; }
+        .nav-dropdown {
+          position: static;
+          transform: none;
+          display: block;
+          width: 100%;
+          background: transparent;
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
+          min-width: 0;
+          max-height: 0;
+          overflow: hidden;
+          padding: 0;
+          transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+        }
+        .nav-item.open .nav-dropdown {
+          max-height: 400px;
+          padding: 0.35rem 0;
+        }
+        .nav-dropdown li a {
+          padding: 0.6rem 1.5rem 0.6rem 3rem;
+          gap: 10px;
+          justify-content: flex-start;
+          font-size: 0.8rem;
+          color: rgba(250,246,239,0.75);
+        }
+        .nav-dropdown li a:hover { color: #C8973A; background: none; }
+        .drop-icon { width: 24px; height: 24px; flex-shrink: 0; }
+        .drop-title { font-size: 12px; color: rgba(250,246,239,0.9); }
+        .drop-desc { display: none; }
+        .nav-dropdown li + li { border-top: 1px solid rgba(255,255,255,0.04); }
       }
 
       /* ── Mobile <768px ── */
       @media (max-width: 767px) {
         /* Header */
-        .site-header { padding: 0 16px; height: 60px; }
+        .site-header { padding: 0 1.25rem; height: 60px; }
+        .site-nav { top: 60px; }
         .brand { gap: 10px; }
         .brand svg { width: 22px; height: 32px; }
         .brand-divider { height: 30px; }
-        .brand-name { font-size: 11px; letter-spacing: 0.04em; }
-        .brand-sub { font-size: 7px; letter-spacing: 0.12em; }
+        .brand-cross { width: 14px; height: 20px; }
+        .brand-type { font-size: 6.5px; letter-spacing: 0.12em; }
+        .brand-name { font-size: 10px; line-height: 1.3; }
+        .brand-name-line2 { display: block; }
+        .brand-loc { display: none; }
+        .brand-churches { display: none; }
 
         /* Main */
         .site-main { margin: 1.5rem auto; padding: 0 1.25rem; }
@@ -467,12 +925,12 @@ const path = Astro.url.pathname;
 
       /* ── Cookie banner ── */
       .cookie-bar {
+        display: none;
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
         z-index: 200;
-        display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1.25rem;
@@ -480,12 +938,9 @@ const path = Astro.url.pathname;
         background: #2C3B2A;
         border-top: 1px solid #4A6741;
         box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
-        transition: transform 0.3s ease, opacity 0.3s ease;
       }
-      .cookie-bar.hidden {
-        transform: translateY(100%);
-        opacity: 0;
-        pointer-events: none;
+      .cookie-bar.visible {
+        display: flex;
       }
       .cookie-bar__text {
         margin: 0;
@@ -516,7 +971,7 @@ const path = Astro.url.pathname;
         white-space: nowrap;
       }
       .cookie-bar__link:hover { color: #E0B060; }
-      @media (max-width: 600px) {
+      @media (max-width: 767px) {
         .cookie-bar {
           flex-direction: column;
           align-items: flex-start;
@@ -527,30 +982,106 @@ const path = Astro.url.pathname;
       }
     </style>
     <script>
+      // ── Hamburger (mobile) ──
       const toggle = document.querySelector('.nav-toggle') as HTMLButtonElement;
       const nav = document.querySelector('#site-nav') as HTMLElement;
+      // ── About Us: mobile dropdown + desktop mega panel ──
+      const megaNav = document.getElementById('mega-nav') as HTMLElement;
+      const aboutTrigger = document.querySelector('.nav-has-dropdown') as HTMLElement;
+      const aboutLink = aboutTrigger?.querySelector('.nav-link') as HTMLAnchorElement;
+
+      const mobileOverlay = document.getElementById('mobile-overlay') as HTMLElement;
+
+      let scrollY = 0;
+
+      function openNav() {
+        scrollY = window.scrollY;
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.width = '100%';
+        nav.classList.add('open');
+        toggle.classList.add('open');
+        mobileOverlay.classList.add('visible');
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeNav() {
+        const wasFixed = document.body.style.position === 'fixed';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        if (wasFixed) window.scrollTo(0, scrollY);
+        nav.classList.remove('open');
+        toggle.classList.remove('open');
+        mobileOverlay.classList.remove('visible');
+        toggle.setAttribute('aria-expanded', 'false');
+        aboutTrigger?.classList.remove('open');
+      }
+
       toggle.addEventListener('click', () => {
-        const open = nav.classList.toggle('open');
-        toggle.classList.toggle('open', open);
-        toggle.setAttribute('aria-expanded', String(open));
+        nav.classList.contains('open') ? closeNav() : openNav();
       });
+
+      mobileOverlay?.addEventListener('click', closeNav);
+
       document.addEventListener('click', e => {
-        if (!(e.target as HTMLElement).closest('.site-header')) {
-          nav.classList.remove('open');
-          toggle.classList.remove('open');
-          toggle.setAttribute('aria-expanded', 'false');
+        const target = e.target as HTMLElement;
+        if (!target.closest('.site-header') && !target.closest('#mobile-overlay')) {
+          closeNav();
         }
       });
+      function openMega() {
+        megaNav.classList.add('is-open');
+        megaNav.removeAttribute('aria-hidden');
+        aboutTrigger.classList.add('panel-active');
+      }
+
+      function closeMega() {
+        megaNav.classList.remove('is-open');
+        megaNav.setAttribute('aria-hidden', 'true');
+        aboutTrigger.classList.remove('panel-active');
+      }
+
+      // Desktop/iPad: click toggles mega panel instead of navigating
+      aboutLink?.addEventListener('click', e => {
+        if (window.innerWidth > 900) {
+          e.preventDefault();
+          if (megaNav.classList.contains('is-open')) {
+            closeMega();
+          } else {
+            openMega();
+          }
+        } else {
+          // Mobile: toggle sub-dropdown
+          e.preventDefault();
+          aboutTrigger.classList.toggle('open');
+        }
+      });
+
+      // Close when clicking outside
+      document.addEventListener('click', e => {
+        if (
+          window.innerWidth > 900 &&
+          megaNav.classList.contains('is-open') &&
+          !(e.target as HTMLElement).closest('.nav-has-dropdown') &&
+          !(e.target as HTMLElement).closest('#mega-nav')
+        ) {
+          closeMega();
+        }
+      });
+
+      document.getElementById('mega-backdrop')?.addEventListener('click', closeMega);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMega(); });
 
       // Cookie banner
       const cookieBar = document.getElementById('cookie-bar') as HTMLElement;
       const cookieBtn = document.getElementById('cookie-accept') as HTMLButtonElement;
-      if (localStorage.getItem('cookie-accepted') === '1') {
-        cookieBar.classList.add('hidden');
+      if (localStorage.getItem('cookie-accepted') !== '1') {
+        cookieBar.classList.add('visible');
       }
       cookieBtn.addEventListener('click', () => {
         localStorage.setItem('cookie-accepted', '1');
-        cookieBar.classList.add('hidden');
+        cookieBar.classList.remove('visible');
       });
     </script>
   </body>

@@ -9,7 +9,7 @@ const posts = allPosts
   .slice(0, 6);
 ---
 
-<Base title="News">
+<Base title="Parish News">
   <h1>Parish News</h1>
   <p>All recent parish news, newest first.</p>
 
@@ -19,5 +19,36 @@ const posts = allPosts
     posts.map((post) => <PostCard post={post} />)
   )}
 
-  <p><a href="/news/archive/">Browse older posts →</a></p>
+  <div class="archive-link">
+    <a href="/news/archive/" class="btn">Browse older posts</a>
+  </div>
 </Base>
+
+<style>
+  .archive-link { margin-top: 2rem; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid #2C3B2A;
+    color: #2C3B2A;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    height: 48px;
+    padding: 0 28px;
+    min-width: 140px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.3s, color 0.3s;
+    user-select: none;
+    touch-action: manipulation;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+  .btn:hover, .btn:focus { border-color: #C8973A; color: #C8973A; outline: 0; }
+</style>

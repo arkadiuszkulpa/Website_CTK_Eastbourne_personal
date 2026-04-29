@@ -10,9 +10,9 @@ const newsletters = allNewsletters
   .slice(0, 6);
 ---
 
-<Base title="Parish Newsletter">
-  <h1>Parish Newsletter</h1>
-  <p>Our weekly newsletter.</p>
+<Base title="Parish Weekly Newsletter">
+  <h1>Parish Weekly Newsletter</h1>
+  <p class="newsletter-desc">Each week we publish our parish newsletter with mass times, notices, and parish news. Click any issue to read it online, or use the <strong>PDF</strong> button to download and print a copy.</p>
 
   {newsletters.length === 0 ? (
     <p>No newsletters published yet.</p>
@@ -20,11 +20,10 @@ const newsletters = allNewsletters
     <ul class="newsletter-list">
       {newsletters.map((post, i) => {
         const pdfUrl = post.data.attachment!;
-        const viewerUrl = `/pdfjs/viewer.html?file=${encodeURIComponent(pdfUrl)}`;
         return (
           <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>
             <a
-              href={viewerUrl}
+              href={pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="newsletter-card__link"
@@ -55,11 +54,34 @@ const newsletters = allNewsletters
   )}
 </Base>
 
+<script is:inline>
+  document.querySelectorAll('.newsletter-card__link').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      window.open(link.getAttribute('href'), '_blank', 'noopener,noreferrer');
+    });
+  });
+</script>
+
 <style>
+  /* widen the page content on tablet+ */
+  @media (min-width: 768px) {
+    :global(.site-main) {
+      max-width: 860px;
+    }
+  }
+
+  .newsletter-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin: 0 0 1.5rem;
+  }
+
   .newsletter-list {
     list-style: none;
     padding: 0;
-    margin: 1.5rem 0;
+    margin: 0 0 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -144,7 +166,7 @@ const newsletters = allNewsletters
     box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 767px) {
     .newsletter-card {
       flex-direction: column;
       align-items: flex-start;
