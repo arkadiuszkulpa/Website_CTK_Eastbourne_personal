@@ -2,7 +2,9 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
-const allNewsletters = await getCollection('newsletters', ({ data }) => !data.draft);
+const allNewsletters = await getCollection('posts', ({ data }) =>
+  data.status === 'published' && data.tags.includes('newsletter') && !!data.attachment
+);
 const newsletters = allNewsletters
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 6);
@@ -17,10 +19,11 @@ const newsletters = allNewsletters
   ) : (
     <ul class="newsletter-list">
       {newsletters.map((post, i) => {
+        const pdfUrl = post.data.attachment!;
         return (
           <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>
             <a
-              href={post.data.pdfUrl}
+              href={pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="newsletter-card__link"
@@ -31,7 +34,7 @@ const newsletters = allNewsletters
               </time>
             </a>
             <a
-              href={post.data.pdfUrl}
+              href={pdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="newsletter-card__download"

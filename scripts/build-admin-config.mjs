@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+// Generates public/admin/config.yml per environment.
+//
+// Inputs:
+//   - myai4-site.json (per-client repo, auth worker URLs, site URL, branchPolicy)
+//   - WORKERS_CI_BRANCH or CF_PAGES_BRANCH env vars (CI build branch)
+//   - --local CLI flag (force local-dev mode)
+//
+// Backend shape: Sveltia uses the standard `github` backend, with OAuth and
+// API requests routed through the MyAI4 Auth Worker:
+//   - base_url       → worker root (handles OAuth-style login at /auth)
+//   - auth_endpoint  → "auth" (relative path joined to base_url)
+//   - api_root       → worker /git/ (proxies GitHub Contents API on the
+//                      editor's behalf; this is where branch policy is enforced)
+//
+// Output modes:
+//   1. CI build, branch listed in branchPolicy → branch: <mapped>
+//   2. CI build, branch NOT in branchPolicy   → branch: main
+//                                               (worker rejects writes from
+//                                                non-prod origins — this config
+//                                                is intentionally inert)
+//   3. Local dev (--local)                    → local_backend: true (Sveltia
+//                                               talks to local proxy if running;
+//                                               otherwise falls through to the
+//                                                worker, which rejects localhost)
+//
+// The generated file is gitignored. Source of truth is this script + myai4-site.json.
+
+import { execSync } from 'node:child_process';
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE_CONFIG_PATH = path.join(ROOT, 'myai4-site.json');
+const OUTPUT_PATH = path.join(ROOT, 'public', 'admin', 'config.yml');
+
+async function main() {
+  const site = JSON.parse(await readFile(SITE_CONFIG_PATH, 'utf8'));
+
+  const useLocalWorker = process.argv.includes('--local-worker');
+  const isLocal = process.argv.includes('--local') || useLocalWorker;
+
+  // CI builds get the branch from Cloudflare's env vars. Local builds derive
+  // it from the current git checkout so editors writing while on `dev`
+  // commit to dev (when the policy allows it), not main.
+  const buildBranch = isLocal
+    ? getCurrentGitBranch() ?? ''
+    : process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH || '';
+
+  // Override auth URLs to a locally-running auth worker (e.g. `wrangler dev`).
+  // Override default is http://127.0.0.1:8787 (wrangler's default port);
+  // set MYAI4_AUTH_LOCAL_URL to use a different host:port.
+  if (useLocalWorker) {
+    const localWorkerUrl =
+      process.env.MYAI4_AUTH_LOCAL_URL || 'http://127.0.0.1:8787';
+    site.auth = {
+      baseUrl: localWorkerUrl,
+      authEndpoint: site.auth?.authEndpoint ?? 'auth',
+      apiRoot: `${localWorkerUrl}/git/`,
+    };
+  }
+
+  // Resolve the target branch from branchPolicy. The same lookup runs for
+  // both local and CI modes — only the source of `buildBranch` differs.
+  const policyHit = buildBranch && site.branchPolicy?.[buildBranch];
+
+  let mode, targetBranch;
+  if (useLocalWorker) {
+    mode = 'local-worker';
+    targetBranch = policyHit || 'main';
+  } else if (isLocal) {
+    mode = 'local';
+    targetBranch = policyHit || 'main';
+  } else if (!buildBranch) {
+    console.error(
+      'build-admin-config: no build branch detected (WORKERS_CI_BRANCH / CF_PAGES_BRANCH unset). ' +
+        'Pass --local for dev mode, or set the env var in CI.'
+    );
+    process.exit(1);
+  } else if (policyHit) {
+    mode = 'remote';
+    targetBranch = policyHit;
+  } else {
+    mode = 'inert';
+    targetBranch = 'main';
+  }
+
+  const yaml = renderConfig({ site, mode, targetBranch, buildBranch });
+  await writeFile(OUTPUT_PATH, yaml, 'utf8');
+
+  const branchTrace = buildBranch
+    ? `${buildBranch} → ${targetBranch}${policyHit ? '' : ' (no branchPolicy entry — falling back)'}`
+    : `(no current branch detected) → ${targetBranch}`;
+  const summary = {
+    'local-worker': `local-worker mode (auth → ${site.auth.baseUrl}, branch ${branchTrace})`,
+    local: `local mode (local_backend + remote fallback, branch ${branchTrace})`,
+    remote: `remote mode (branch ${branchTrace})`,
+    inert: `inert mode (build branch ${buildBranch} not in branchPolicy → CMS branch main, worker will reject)`,
+  }[mode];
+  console.log(`build-admin-config: wrote ${path.relative(ROOT, OUTPUT_PATH)} — ${summary}`);
+}
+
+function getCurrentGitBranch() {
+  try {
+    return execSync('git rev-parse --abbrev-ref HEAD', {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function renderConfig({ site, mode, targetBranch, buildBranch }) {
+  const header = [
+    `# AUTO-GENERATED by scripts/build-admin-config.mjs — do not edit by hand.`,
+    `# Source of truth: myai4-site.json + that script.`,
+    `# Mode: ${mode}${buildBranch ? ` (build branch: ${buildBranch})` : ''}`,
+    ``,
+  ].join('\n');
+
+  // local_backend lets Sveltia fall back to the Decap-compatible local proxy
+  // (or expose "Work with Local Repository"). In local-worker mode we DON'T
+  // want that — we want to exercise the auth worker, so editors should be
+  // pushed toward the Sign-In flow.
+  const localBackend = mode === 'local' ? 'local_backend: true\n\n' : '';
+
+  const siteUrl = (mode === 'local' || mode === 'local-worker')
+    ? 'http://localhost:4321'
+    : site.siteUrl;
+
+  const backend = [
+    `backend:`,
+    `  name: github`,
+    `  repo: ${site.repo}`,
+    `  branch: ${targetBranch}`,
+    `  base_url: ${site.auth.baseUrl}`,
+    `  auth_endpoint: ${site.auth.authEndpoint}`,
+    `  api_root: ${site.auth.apiRoot}`,
+    ``,
+  ].join('\n');
+
+  const meta = [
+    `media_folder: public/uploads`,
+    `public_folder: /uploads`,
+    ``,
+    `site_url: ${siteUrl}`,
+    `display_url: ${siteUrl}`,
+    `locale: en`,
+    `publish_mode: simple`,
+    ``,
+  ].join('\n');
+
+  const collections = renderCollections(site);
+
+  return header + localBackend + backend + meta + collections;
+}
+
+function renderCollections(site) {
+  const tagOptions = site.content?.tagOptions ?? [];
+  const tagsField = tagOptions.length > 0
+    ? `      - label: Tags
+        name: tags
+        widget: select
+        multiple: true
+        required: false
+        default: []
+        options: [${tagOptions.join(', ')}]`
+    : `      - label: Tags
+        name: tags
+        widget: list
+        required: false
+        default: []`;
+
+  return `collections:
+  - name: homepage
+    label: Homepage
+    files:
+      - name: index
+        label: Homepage Settings
+        file: src/content/homepage/index.json
+        fields:
+          - { label: "Hero Background Image", name: heroImage, widget: image, required: false }
+
+  - name: posts
+    label: Posts
+    label_singular: Post
+    folder: src/content/posts
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: Title, name: title, widget: string, required: true }
+      - { label: Date, name: date, widget: datetime, required: true }
+${tagsField}
+      - { label: Summary, name: summary, widget: text, required: false }
+      - { label: Attachment, name: attachment, widget: file, required: false, hint: "Optional file (PDF, image, document, etc.)" }
+      - label: Status
+        name: status
+        widget: select
+        default: published
+        options: [draft, published, archived]
+        hint: "Drafts are hidden from the live site; archived posts only appear on the Archive page."
+      - { label: Body, name: body, widget: markdown, required: true }
+`;
+}
+
+main().catch((err) => {
+  console.error('build-admin-config: FAILED:', err);
+  process.exit(1);
+});
