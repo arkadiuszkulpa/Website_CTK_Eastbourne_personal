@@ -7,7 +7,8 @@
     "apiRoot": "https://myai4-auth-worker.crimson-resonance-b4f5.workers.dev/git/"
   },
   "branchPolicy": {
-    "main": "main"
+    "main": "main",
+    "dev": "dev"
   },
   "content": {
     "tagOptions": ["news", "event", "announcement", "newsletter"]

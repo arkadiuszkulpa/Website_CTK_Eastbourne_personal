@@ -26,6 +26,7 @@
 //
 // The generated file is gitignored. Source of truth is this script + myai4-site.json.
 
+import { execSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -37,23 +38,49 @@ const OUTPUT_PATH = path.join(ROOT, 'public', 'admin', 'config.yml');
 async function main() {
   const site = JSON.parse(await readFile(SITE_CONFIG_PATH, 'utf8'));
 
-  const isLocal = process.argv.includes('--local');
-  const buildBranch =
-    process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH || '';
+  const useLocalWorker = process.argv.includes('--local-worker');
+  const isLocal = process.argv.includes('--local') || useLocalWorker;
+
+  // CI builds get the branch from Cloudflare's env vars. Local builds derive
+  // it from the current git checkout so editors writing while on `dev`
+  // commit to dev (when the policy allows it), not main.
+  const buildBranch = isLocal
+    ? getCurrentGitBranch() ?? ''
+    : process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH || '';
+
+  // Override auth URLs to a locally-running auth worker (e.g. `wrangler dev`).
+  // Override default is http://127.0.0.1:8787 (wrangler's default port);
+  // set MYAI4_AUTH_LOCAL_URL to use a different host:port.
+  if (useLocalWorker) {
+    const localWorkerUrl =
+      process.env.MYAI4_AUTH_LOCAL_URL || 'http://127.0.0.1:8787';
+    site.auth = {
+      baseUrl: localWorkerUrl,
+      authEndpoint: site.auth?.authEndpoint ?? 'auth',
+      apiRoot: `${localWorkerUrl}/git/`,
+    };
+  }
+
+  // Resolve the target branch from branchPolicy. The same lookup runs for
+  // both local and CI modes — only the source of `buildBranch` differs.
+  const policyHit = buildBranch && site.branchPolicy?.[buildBranch];
 
   let mode, targetBranch;
-  if (isLocal) {
+  if (useLocalWorker) {
+    mode = 'local-worker';
+    targetBranch = policyHit || 'main';
+  } else if (isLocal) {
     mode = 'local';
-    targetBranch = 'main';
+    targetBranch = policyHit || 'main';
   } else if (!buildBranch) {
     console.error(
       'build-admin-config: no build branch detected (WORKERS_CI_BRANCH / CF_PAGES_BRANCH unset). ' +
         'Pass --local for dev mode, or set the env var in CI.'
     );
     process.exit(1);
-  } else if (site.branchPolicy && site.branchPolicy[buildBranch]) {
+  } else if (policyHit) {
     mode = 'remote';
-    targetBranch = site.branchPolicy[buildBranch];
+    targetBranch = policyHit;
   } else {
     mode = 'inert';
     targetBranch = 'main';
@@ -62,13 +89,28 @@ async function main() {
   const yaml = renderConfig({ site, mode, targetBranch, buildBranch });
   await writeFile(OUTPUT_PATH, yaml, 'utf8');
 
-  const summary =
-    mode === 'local'
-      ? `local mode (local_backend + remote fallback to ${targetBranch})`
-      : mode === 'remote'
-        ? `remote mode (build branch ${buildBranch} → CMS branch ${targetBranch})`
-        : `inert mode (build branch ${buildBranch} not in branchPolicy → CMS branch main, worker will reject)`;
+  const branchTrace = buildBranch
+    ? `${buildBranch} → ${targetBranch}${policyHit ? '' : ' (no branchPolicy entry — falling back)'}`
+    : `(no current branch detected) → ${targetBranch}`;
+  const summary = {
+    'local-worker': `local-worker mode (auth → ${site.auth.baseUrl}, branch ${branchTrace})`,
+    local: `local mode (local_backend + remote fallback, branch ${branchTrace})`,
+    remote: `remote mode (branch ${branchTrace})`,
+    inert: `inert mode (build branch ${buildBranch} not in branchPolicy → CMS branch main, worker will reject)`,
+  }[mode];
   console.log(`build-admin-config: wrote ${path.relative(ROOT, OUTPUT_PATH)} — ${summary}`);
+}
+
+function getCurrentGitBranch() {
+  try {
+    return execSync('git rev-parse --abbrev-ref HEAD', {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return null;
+  }
 }
 
 function renderConfig({ site, mode, targetBranch, buildBranch }) {
@@ -79,9 +121,15 @@ function renderConfig({ site, mode, targetBranch, buildBranch }) {
     ``,
   ].join('\n');
 
+  // local_backend lets Sveltia fall back to the Decap-compatible local proxy
+  // (or expose "Work with Local Repository"). In local-worker mode we DON'T
+  // want that — we want to exercise the auth worker, so editors should be
+  // pushed toward the Sign-In flow.
   const localBackend = mode === 'local' ? 'local_backend: true\n\n' : '';
 
-  const siteUrl = mode === 'local' ? 'http://localhost:4321' : site.siteUrl;
+  const siteUrl = (mode === 'local' || mode === 'local-worker')
+    ? 'http://localhost:4321'
+    : site.siteUrl;
 
   const backend = [
     `backend:`,
