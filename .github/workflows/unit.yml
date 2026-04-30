@@ -1,0 +1,27 @@
+name: unit
+
+# Fast unit tests for the Astro side of the repo (build-admin-config, content
+# schema, etc.). No secrets needed, no live worker — safe to run on every PR
+# including from forks.
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: unit-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run unit tests
+        run: npm run test:unit
