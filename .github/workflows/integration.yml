@@ -1,0 +1,53 @@
+name: integration
+
+# Hits the deployed auth worker and the real GitHub repo (dev branch).
+# Each run creates a throwaway test post on dev and cleans it up.
+#
+# Required GitHub Actions secrets (Settings → Secrets and variables → Actions):
+#   WORKER_URL          full URL of the deployed auth worker, no trailing slash
+#                       (e.g. https://myai4-auth-worker.<acct>.workers.dev)
+#   TEST_USER_EMAIL     email of a CI test user provisioned in the worker's D1
+#   TEST_USER_PASSWORD  that user's password
+#   TEST_PROJECT_ID     site_id this test user is bound to
+#                       (e.g. website_CTK_Eastbourne)
+#   TEST_REPO           owner/repo of the project under test
+#                       (e.g. MyAI4WebDev/website_CTK_Eastbourne)
+#   TEST_ORIGIN         origin to send (must match a row in the worker's
+#                       client_branch_policy table that maps to the test branch)
+#                       (e.g. https://dev-parish-website.<acct>.workers.dev)
+#
+# Optional:
+#   TEST_BRANCH         branch to write to. Defaults to 'dev'.
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+  workflow_dispatch:   # allows manual run from the Actions tab
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    # Skip on PRs that come from forks — secrets aren't available there.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: integration-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run CMS CRUD integration test
+        run: npm run test:integration
+        env:
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          TEST_PROJECT_ID: ${{ secrets.TEST_PROJECT_ID }}
+          TEST_REPO: ${{ secrets.TEST_REPO }}
+          TEST_ORIGIN: ${{ secrets.TEST_ORIGIN }}
+          TEST_BRANCH: ${{ secrets.TEST_BRANCH || 'dev' }}

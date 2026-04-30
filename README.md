@@ -110,6 +110,19 @@ the CMS comes from `myai4-site.json::content.tagOptions`.
 - The Astro site auto-deploys on push to `main` or `dev`. No manual step.
 - Email worker deploy: see [workers/email-to-post/README.md](workers/email-to-post/README.md).
 
+## Tests
+
+`tests/cms-crud.test.ts` exercises the **client → auth worker → GitHub** path
+on every PR — login, read, create, update, delete, plus security-boundary
+probes. Run locally with the env vars listed at the top of
+[`.github/workflows/integration.yml`](.github/workflows/integration.yml):
+
+```bash
+WORKER_URL=... TEST_USER_EMAIL=... TEST_USER_PASSWORD=... \
+TEST_PROJECT_ID=... TEST_REPO=... TEST_ORIGIN=... \
+npm run test:integration
+```
+
 ## Where things live
 
 - **Content (posts, media):** in this repo, on `main`. Always portable Markdown.
