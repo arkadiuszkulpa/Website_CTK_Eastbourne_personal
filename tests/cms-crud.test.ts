@@ -46,7 +46,7 @@ describe('CMS CRUD via the auth worker (write target: ' + env.branch + ')', () =
     const initial = buildTestPostMarkdown('CI integration test', 'Initial body.');
     const result = await client.commit({
       additions: [{ path: testPath, contentsUtf8: initial }],
-      message: '[ci] create CRUD test post',
+      message: '[skip ci] CRUD test — create',
     });
     filesToCleanup.push(testPath);
     expect(result.oid).toMatch(/^[a-f0-9]+$/);
@@ -60,7 +60,7 @@ describe('CMS CRUD via the auth worker (write target: ' + env.branch + ')', () =
     const updated = buildTestPostMarkdown('CI integration test (updated)', 'Updated body.');
     await client.commit({
       additions: [{ path: testPath, contentsUtf8: updated }],
-      message: '[ci] update CRUD test post',
+      message: '[skip ci] CRUD test — update',
     });
     const stored = await client.readFile(testPath);
     expect(stored).not.toBeNull();
@@ -70,7 +70,7 @@ describe('CMS CRUD via the auth worker (write target: ' + env.branch + ')', () =
   test('DELETE — file disappears from the branch', async () => {
     await client.commit({
       deletions: [{ path: testPath }],
-      message: '[ci] delete CRUD test post',
+      message: '[skip ci] CRUD test — delete',
     });
     // Successfully deleted — remove from cleanup list.
     filesToCleanup.length = 0;

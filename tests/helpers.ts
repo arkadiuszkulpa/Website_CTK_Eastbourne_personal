@@ -168,7 +168,7 @@ export class WorkerClient {
   }
 
   /** Convenience for the cleanup hook. Tries to delete; ignores 'already gone'. */
-  async deletePathBestEffort(path: string, message = `[ci] cleanup ${path}`): Promise<void> {
+  async deletePathBestEffort(path: string, message = `[skip ci] cleanup ${path}`): Promise<void> {
     try {
       await this.commit({ deletions: [{ path }], message });
     } catch (err) {
