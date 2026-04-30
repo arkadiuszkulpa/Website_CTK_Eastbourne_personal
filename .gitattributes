@@ -1,0 +1,20 @@
+# Force LF line endings for all text files in the working tree, regardless of
+# whether contributors have core.autocrlf set. CRLF in .mjs/.ts files breaks
+# vitest's parser with a misattributed SyntaxError; this prevents that class
+# of "tests pass for me but not on CI" surprise.
+* text=auto eol=lf
+
+# Common binaries — be explicit so Git's heuristic never has to guess.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.svg text eol=lf
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.zip binary

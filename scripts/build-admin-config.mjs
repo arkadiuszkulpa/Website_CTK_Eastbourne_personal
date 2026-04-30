@@ -5,6 +5,7 @@
 //   - myai4-site.json (per-client repo, auth worker URLs, site URL, branchPolicy)
 //   - WORKERS_CI_BRANCH or CF_PAGES_BRANCH env vars (CI build branch)
 //   - --local CLI flag (force local-dev mode)
+//   - --local-worker CLI flag (point CMS at a locally-running auth worker)
 //
 // Backend shape: Sveltia uses the standard `github` backend, with OAuth and
 // API requests routed through the MyAI4 Auth Worker:
@@ -23,82 +24,121 @@
 //                                               talks to local proxy if running;
 //                                               otherwise falls through to the
 //                                                worker, which rejects localhost)
+//   4. Local-worker (--local-worker)          → auth rewritten to a locally-running
+//                                               wrangler dev (default 127.0.0.1:8787)
 //
 // The generated file is gitignored. Source of truth is this script + myai4-site.json.
+//
+// Test hooks (used by tests/build-admin-config.test.ts; not for production use):
+//   - MYAI4_SITE_CONFIG_PATH       override input fixture path
+//   - MYAI4_ADMIN_CONFIG_OUT_PATH  override output path
+// `resolveBuildPlan` and `renderConfig` are also exported for direct unit testing.
 
 import { execSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import process from 'node:process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SITE_CONFIG_PATH = path.join(ROOT, 'myai4-site.json');
-const OUTPUT_PATH = path.join(ROOT, 'public', 'admin', 'config.yml');
+const DEFAULT_SITE_CONFIG_PATH = path.join(ROOT, 'myai4-site.json');
+const DEFAULT_OUTPUT_PATH = path.join(ROOT, 'public', 'admin', 'config.yml');
+const DEFAULT_LOCAL_WORKER_URL = 'http://127.0.0.1:8787';
 
-async function main() {
-  const site = JSON.parse(await readFile(SITE_CONFIG_PATH, 'utf8'));
-
-  const useLocalWorker = process.argv.includes('--local-worker');
-  const isLocal = process.argv.includes('--local') || useLocalWorker;
+/**
+ * Pure mode-resolution. Given the parsed site config, the script's argv, and
+ * environment signals, decide which mode/branch the generated config should
+ * target. Doesn't touch the filesystem or process state — every input is
+ * passed in explicitly so tests can cover all four modes without subprocesses.
+ *
+ * Returns either { site, mode, targetBranch, buildBranch } or { error } where
+ * `mode` ∈ { local, local-worker, remote, inert }. In local-worker mode `site`
+ * is a shallow copy with `auth` rewritten to point at the local wrangler dev.
+ */
+export function resolveBuildPlan({
+  site,
+  argv = [],
+  ciBranch = '',
+  getCurrentGitBranch = () => null,
+  localWorkerUrl,
+}) {
+  const useLocalWorker = argv.includes('--local-worker');
+  const isLocal = argv.includes('--local') || useLocalWorker;
 
   // CI builds get the branch from Cloudflare's env vars. Local builds derive
   // it from the current git checkout so editors writing while on `dev`
   // commit to dev (when the policy allows it), not main.
-  const buildBranch = isLocal
-    ? getCurrentGitBranch() ?? ''
-    : process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH || '';
+  const buildBranch = isLocal ? (getCurrentGitBranch() ?? '') : (ciBranch || '');
 
-  // Override auth URLs to a locally-running auth worker (e.g. `wrangler dev`).
-  // Override default is http://127.0.0.1:8787 (wrangler's default port);
-  // set MYAI4_AUTH_LOCAL_URL to use a different host:port.
-  if (useLocalWorker) {
-    const localWorkerUrl =
-      process.env.MYAI4_AUTH_LOCAL_URL || 'http://127.0.0.1:8787';
-    site.auth = {
-      baseUrl: localWorkerUrl,
-      authEndpoint: site.auth?.authEndpoint ?? 'auth',
-      apiRoot: `${localWorkerUrl}/git/`,
-    };
-  }
+  // Treat empty string the same as undefined — env vars cleared via
+  // process.env.X = '' should still hit the default.
+  const effectiveLocalWorker = localWorkerUrl || DEFAULT_LOCAL_WORKER_URL;
 
-  // Resolve the target branch from branchPolicy. The same lookup runs for
-  // both local and CI modes — only the source of `buildBranch` differs.
+  const resolvedSite = useLocalWorker
+    ? {
+        ...site,
+        auth: {
+          baseUrl: effectiveLocalWorker,
+          authEndpoint: site.auth?.authEndpoint ?? 'auth',
+          apiRoot: `${effectiveLocalWorker}/git/`,
+        },
+      }
+    : site;
+
   const policyHit = buildBranch && site.branchPolicy?.[buildBranch];
 
-  let mode, targetBranch;
   if (useLocalWorker) {
-    mode = 'local-worker';
-    targetBranch = policyHit || 'main';
-  } else if (isLocal) {
-    mode = 'local';
-    targetBranch = policyHit || 'main';
-  } else if (!buildBranch) {
-    console.error(
-      'build-admin-config: no build branch detected (WORKERS_CI_BRANCH / CF_PAGES_BRANCH unset). ' +
-        'Pass --local for dev mode, or set the env var in CI.'
-    );
+    return { site: resolvedSite, mode: 'local-worker', targetBranch: policyHit || 'main', buildBranch };
+  }
+  if (isLocal) {
+    return { site: resolvedSite, mode: 'local', targetBranch: policyHit || 'main', buildBranch };
+  }
+  if (!buildBranch) {
+    return {
+      error:
+        'no build branch detected (WORKERS_CI_BRANCH / CF_PAGES_BRANCH unset). ' +
+        'Pass --local for dev mode, or set the env var in CI.',
+    };
+  }
+  if (policyHit) {
+    return { site: resolvedSite, mode: 'remote', targetBranch: policyHit, buildBranch };
+  }
+  return { site: resolvedSite, mode: 'inert', targetBranch: 'main', buildBranch };
+}
+
+async function main() {
+  const sitePath = process.env.MYAI4_SITE_CONFIG_PATH || DEFAULT_SITE_CONFIG_PATH;
+  const outputPath = process.env.MYAI4_ADMIN_CONFIG_OUT_PATH || DEFAULT_OUTPUT_PATH;
+
+  const site = JSON.parse(await readFile(sitePath, 'utf8'));
+
+  const plan = resolveBuildPlan({
+    site,
+    argv: process.argv,
+    ciBranch: process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH,
+    getCurrentGitBranch,
+    localWorkerUrl: process.env.MYAI4_AUTH_LOCAL_URL,
+  });
+
+  if ('error' in plan) {
+    console.error(`build-admin-config: ${plan.error}`);
     process.exit(1);
-  } else if (policyHit) {
-    mode = 'remote';
-    targetBranch = policyHit;
-  } else {
-    mode = 'inert';
-    targetBranch = 'main';
   }
 
-  const yaml = renderConfig({ site, mode, targetBranch, buildBranch });
-  await writeFile(OUTPUT_PATH, yaml, 'utf8');
+  const yaml = renderConfig(plan);
+  await writeFile(outputPath, yaml, 'utf8');
 
+  const { site: resolvedSite, mode, targetBranch, buildBranch } = plan;
   const branchTrace = buildBranch
-    ? `${buildBranch} → ${targetBranch}${policyHit ? '' : ' (no branchPolicy entry — falling back)'}`
+    ? `${buildBranch} → ${targetBranch}${site.branchPolicy?.[buildBranch] ? '' : ' (no branchPolicy entry — falling back)'}`
     : `(no current branch detected) → ${targetBranch}`;
   const summary = {
-    'local-worker': `local-worker mode (auth → ${site.auth.baseUrl}, branch ${branchTrace})`,
+    'local-worker': `local-worker mode (auth → ${resolvedSite.auth.baseUrl}, branch ${branchTrace})`,
     local: `local mode (local_backend + remote fallback, branch ${branchTrace})`,
     remote: `remote mode (branch ${branchTrace})`,
     inert: `inert mode (build branch ${buildBranch} not in branchPolicy → CMS branch main, worker will reject)`,
   }[mode];
-  console.log(`build-admin-config: wrote ${path.relative(ROOT, OUTPUT_PATH)} — ${summary}`);
+  console.log(`build-admin-config: wrote ${path.relative(ROOT, outputPath)} — ${summary}`);
 }
 
 function getCurrentGitBranch() {
@@ -113,7 +153,7 @@ function getCurrentGitBranch() {
   }
 }
 
-function renderConfig({ site, mode, targetBranch, buildBranch }) {
+export function renderConfig({ site, mode, targetBranch, buildBranch }) {
   const header = [
     `# AUTO-GENERATED by scripts/build-admin-config.mjs — do not edit by hand.`,
     `# Source of truth: myai4-site.json + that script.`,
@@ -158,7 +198,7 @@ function renderConfig({ site, mode, targetBranch, buildBranch }) {
   return header + localBackend + backend + meta + collections;
 }
 
-function renderCollections(site) {
+export function renderCollections(site) {
   const tagOptions = site.content?.tagOptions ?? [];
   const tagsField = tagOptions.length > 0
     ? `      - label: Tags
@@ -209,7 +249,12 @@ ${tagsField}
 `;
 }
 
-main().catch((err) => {
-  console.error('build-admin-config: FAILED:', err);
-  process.exit(1);
-});
+// Only run as a CLI when invoked directly (allows tests to import the module).
+const invokedDirectly =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (invokedDirectly) {
+  main().catch((err) => {
+    console.error('build-admin-config: FAILED:', err);
+    process.exit(1);
+  });
+}
