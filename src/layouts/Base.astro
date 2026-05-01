@@ -23,6 +23,13 @@ const path = Astro.url.pathname;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Poppins:wght@500;700&display=swap" rel="stylesheet" />
     {heroImage && <link rel="preload" as="image" href={heroImage} />}
+    <!-- Prevent flash of wrong theme -->
+    <script is:inline>
+      (function(){
+        var t = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -112,9 +119,21 @@ const path = Astro.url.pathname;
         <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Weekly Word</a>
         <a href="/calendar/" class:list={['nav-link', { active: path.startsWith('/calendar') }]}>Calendar</a>
         <a href="/contact/" class:list={['nav-link nav-mobile-contact', { active: path.startsWith('/contact') }]}>Contact</a>
+        <div class="nav-mobile-theme">
+          <button type="button" class="theme-toggle-mobile" id="theme-toggle-mobile" aria-label="Toggle dark mode">
+            <svg class="theme-icon theme-icon--sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="theme-icon theme-icon--moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
       </nav>
 
       <div class="nav-right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="theme-icon theme-icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="theme-icon theme-icon--moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <a href="/subscribe/" class:list={['nav-cta', { active: path.startsWith('/subscribe') }]}>Subscribe</a>
         <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
           <span></span><span></span><span></span>
@@ -466,6 +485,9 @@ const path = Astro.url.pathname;
 
       /* Mobile-only contact link — hidden on desktop */
       .nav-mobile-contact { display: none; }
+
+      /* Mobile theme toggle row — hidden on desktop */
+      .nav-mobile-theme { display: none; }
 
       /* ── Hamburger ── */
       .nav-toggle {
@@ -834,6 +856,7 @@ const path = Astro.url.pathname;
       @media (max-width: 900px) {
         .nav-toggle { display: flex; }
         .nav-right .nav-cta { display: none; }
+        .nav-right .theme-toggle { display: none; }
 
         /* Nav fades in below header — logo always visible */
         .nav-mobile-contact { display: block; }
@@ -871,7 +894,7 @@ const path = Astro.url.pathname;
         .nav-link {
           display: flex;
           align-items: center;
-          justify-content: center;
+          justify-content: flex-start;
           position: relative;
           gap: 0;
           padding: 1rem 3rem;
@@ -879,7 +902,7 @@ const path = Astro.url.pathname;
           font-weight: 300;
           font-family: 'Poppins', sans-serif;
           border-radius: 0;
-          text-align: center;
+          text-align: left;
           width: 100%;
           color: rgba(250,246,239,0.85);
           transition: color 0.18s ease;
@@ -904,6 +927,36 @@ const path = Astro.url.pathname;
         }
         .nav-mobile-contact::before { display: none; }
         .nav-mobile-contact.active { color: #C8973A; }
+
+        /* Mobile theme toggle row */
+        .nav-mobile-theme {
+          display: flex;
+          justify-content: flex-end;
+          padding: 1rem 1.5rem;
+          border-top: 1px solid rgba(255,255,255,0.08);
+          margin-top: 0.5rem;
+        }
+        .theme-toggle-mobile {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          height: 34px;
+          background: rgba(255,255,255,0.07);
+          border: 1px solid rgba(255,255,255,0.12);
+          border-radius: 8px;
+          color: rgba(250,246,239,0.7);
+          cursor: pointer;
+          padding: 0;
+          transition: background 0.2s, color 0.2s;
+        }
+        .theme-toggle-mobile:hover { background: rgba(255,255,255,0.14); color: #FAF6EF; }
+        [data-theme="light"] .theme-toggle-mobile {
+          background: rgba(44,59,42,0.07);
+          border-color: rgba(44,59,42,0.15);
+          color: rgba(44,59,42,0.6);
+        }
+        [data-theme="light"] .theme-toggle-mobile:hover { background: rgba(44,59,42,0.13); }
 
         /* Mobile dropdown */
         .nav-item { width: 100%; flex-direction: column; align-items: stretch; }
@@ -1137,6 +1190,33 @@ const path = Astro.url.pathname;
 
       document.getElementById('mega-backdrop')?.addEventListener('click', closeMega);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMega(); });
+
+      // ── Theme toggle ──
+      const html = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement | null;
+      const themeToggleMobile = document.getElementById('theme-toggle-mobile') as HTMLButtonElement | null;
+
+      function applyTheme(theme: string) {
+        html.dataset.theme = theme;
+        localStorage.setItem('theme', theme);
+      }
+
+      // Init from localStorage or system preference
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(saved ?? (prefersDark ? 'dark' : 'light'));
+
+      themeToggle?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        applyTheme(html.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      themeToggleMobile?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        applyTheme(html.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
 
       // Cookie banner
       const cookieBar = document.getElementById('cookie-bar') as HTMLElement;
