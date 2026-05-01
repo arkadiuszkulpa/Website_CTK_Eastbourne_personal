@@ -131,7 +131,7 @@ const newsletters = allNewsletters
   }
 
   .newsletter-card__date {
-    font-size: 0.8rem;
+    font-size: 0.55rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -161,6 +161,21 @@ const newsletters = allNewsletters
     background: var(--accent);
     color: #fff;
     box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  :global([data-theme="dark"]) .newsletter-card__link {
+    color: #8FA88A;
+  }
+
+  :global([data-theme="dark"]) .newsletter-card__download {
+    border-color: #8FA88A;
+    color: #8FA88A;
+  }
+
+  :global([data-theme="dark"]) .newsletter-card__download:hover {
+    border-color: #8FA88A;
+    background: #8FA88A;
+    color: #1a1a1a;
   }
 
   @media (max-width: 767px) {

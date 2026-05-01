@@ -6,7 +6,7 @@ const allPosts = await getCollection('posts', ({ data }) => data.status === 'pub
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
   arr.slice().sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const latestPosts = sortByDate(allPosts).slice(0, 3);
+const latestPosts = sortByDate(allPosts).slice(0, 4);
 
 const homepageEntry = await getEntry('homepage', 'index');
 const heroImage = homepageEntry?.data.heroImage ?? '';
@@ -49,63 +49,67 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   </section>
 
   <section class="snap-section" id="latest-posts" aria-label="Latest parish posts">
-    <h2 class="section-heading">Latest News</h2>
-    <div class="snap-track" id="snap-track" role="list">
-      {slides.length === 0 ? (
-        <article class="snap-slide news-card" role="listitem">
-          <div class="card-link">
-            <span class="card-tag">Coming soon</span>
-            <h3>New content on its way</h3>
-            <p class="card-body">
-              Fresh news and newsletters will be appearing here shortly.
-              Visit the <a href="/news/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
-            </p>
-          </div>
-        </article>
-      ) : slides.map((slide, i) => (
-        slide.type === 'newsletter' ? (
-          <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
-            <a href="/newsletter/" class="card-link">
-              <span class="card-tag newsletter-tag">Newsletter</span>
-              <h3>This week's newsletter is out</h3>
-              <time datetime={slide.item.data.date.toISOString()}>
-                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </time>
-              <span class="card-btn">More</span>
-            </a>
-          </article>
-        ) : (
-          <article class="snap-slide news-card" id={`snap-slide-${i}`} role="listitem">
-            <a href={`/news/${slide.item.slug}`} class="card-link">
-              {slide.item.data.tags.length > 0 && (
-                <span class="card-tag">{slide.item.data.tags[0]}</span>
-              )}
-              <h3>{slide.item.data.title}</h3>
-              <time datetime={slide.item.data.date.toISOString()}>
-                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </time>
-              <span class="card-btn">More</span>
-            </a>
-          </article>
-        )
-      ))}
-    </div>
-
-    {slides.length > 1 && (
-      <div class="snap-dots" id="snap-dots" role="tablist" aria-label="Slide navigation">
-        {slides.map((_, i) => (
-          <button
-            class={`snap-dot${i === 0 ? ' active' : ''}`}
-            role="tab"
-            aria-label={`Go to slide ${i + 1}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-          ></button>
-        ))}
+    <div class="snap-inner">
+      <h2 class="section-heading">Latest News</h2>
+      <div class="slider-wrapper">
+        <div class="snap-track" id="snap-track" role="list">
+          {slides.length === 0 ? (
+            <article class="snap-slide news-card" role="listitem">
+              <div class="card-link">
+                <span class="card-tag">Coming soon</span>
+                <h3>New content on its way</h3>
+                <p class="card-body">
+                  Fresh news and newsletters will be appearing here shortly.
+                  Visit the <a href="/news/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
+                </p>
+              </div>
+            </article>
+          ) : slides.map((slide, i) => (
+            slide.type === 'newsletter' ? (
+              <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
+                <a href="/newsletter/" class="card-link">
+                  <span class="card-tag newsletter-tag">Newsletter</span>
+                  <h3>This week's newsletter is out</h3>
+                  <time datetime={slide.item.data.date.toISOString()}>
+                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  </time>
+                  <span class="card-btn">More</span>
+                </a>
+              </article>
+            ) : (
+              <article class="snap-slide news-card" id={`snap-slide-${i}`} role="listitem">
+                <a href={`/news/${slide.item.slug}`} class="card-link">
+                  {slide.item.data.tags.length > 0 && (
+                    <span class="card-tag">{slide.item.data.tags[0]}</span>
+                  )}
+                  <h3>{slide.item.data.title}</h3>
+                  <time datetime={slide.item.data.date.toISOString()}>
+                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  </time>
+                  <span class="card-btn">More</span>
+                </a>
+              </article>
+            )
+          ))}
+        </div>
+        {slides.length > 1 && (
+          <>
+            <button class="snap-arrow snap-arrow--prev" id="snap-prev" aria-label="Previous slide" aria-disabled="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="snap-arrow snap-arrow--next" id="snap-next" aria-label="Next slide">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </>
+        )}
       </div>
-    )}
-
-    <div class="snap-footer">
-      <a href="/news/" class="btn btn--sm">All posts</a>
+      {slides.length > 1 && (
+        <div class="snap-dots" id="snap-dots" aria-hidden="true">
+          {slides.map((_, i) => (
+            <span class={`snap-dot${i === 0 ? ' active' : ''}`}></span>
+          ))}
+        </div>
+      )}
     </div>
   </section>
 </Base>
@@ -114,110 +118,63 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   const track = document.getElementById('snap-track') as HTMLElement | null;
   const slides = track?.querySelectorAll<HTMLElement>('.snap-slide');
   const dots = document.querySelectorAll<HTMLElement>('#snap-dots .snap-dot');
+  const prevBtn = document.getElementById('snap-prev') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('snap-next') as HTMLButtonElement | null;
   const section = track?.closest<HTMLElement>('.snap-section');
 
   if (track && slides?.length && section) {
     const total = slides.length;
     let current = 0;
-    let autoplayInterval: ReturnType<typeof setInterval> | null = null;
-    let resumeTimeout: ReturnType<typeof setTimeout> | null = null;
-    let interacting = false;
-    let navigating = false;  // true when goTo triggered scroll (not a swipe)
+    let navigating = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktopFull = window.matchMedia('(min-width: 1024px)');
 
     function isFullDesktop() { return desktopFull.matches; }
 
-    // Scroll to slide + immediately set active state
     function goTo(i: number) {
-      const idx = (i + total) % total;
+      const idx = Math.max(0, Math.min(total - 1, i));
       setActive(idx);
-      navigating = true;  // block scroll listener from overriding
-      track.scrollTo({ left: slides[idx].offsetLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
+      navigating = true;
+      // Scroll so the target slide aligns with the track's scroll-padding
+      track.scrollTo({ left: slides[idx].offsetLeft - track.offsetLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
     }
 
-    function startAutoplay() {
-      if (reducedMotion || isFullDesktop()) return;
-      if (autoplayInterval) clearInterval(autoplayInterval);
-      autoplayInterval = setInterval(() => goTo(current + 1), 5000);
-    }
-
-    function stopAutoplay() {
-      if (autoplayInterval) { clearInterval(autoplayInterval); autoplayInterval = null; }
-    }
-
-    function scheduleResume() {
-      if (reducedMotion || isFullDesktop()) return;
-      if (resumeTimeout) clearTimeout(resumeTimeout);
-      resumeTimeout = setTimeout(() => { interacting = false; startAutoplay(); }, 15000);
-    }
-
-    // Activate a slide + its dot explicitly
     function setActive(i: number) {
       current = i;
-      slides.forEach((s, j) => {
-        s.classList.toggle('is-focused', j === i);
-      });
-      dots.forEach((d, j) => {
-        d.classList.toggle('active', j === i);
-        d.setAttribute('aria-selected', String(j === i));
-      });
+      // Dots
+      dots.forEach((d, j) => d.classList.toggle('active', j === i));
+      // Arrows: hide when at edges
+      prevBtn?.setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
+      nextBtn?.setAttribute('aria-disabled', i === total - 1 ? 'true' : 'false');
     }
 
-    // Stage/focus effect — only active in scroll mode
     function syncFocusMode() {
       if (isFullDesktop()) {
         section.classList.remove('has-focus-effect');
-        slides.forEach(s => s.classList.remove('is-focused'));
       } else {
         section.classList.add('has-focus-effect');
-        // Always start from first slide when entering slider mode
         setActive(0);
         track.scrollTo({ left: 0, behavior: 'instant' });
       }
     }
 
-    // Dot clicks
-    dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => {
-        interacting = true;
-        stopAutoplay();
-        goTo(i);
-        scheduleResume();
-      });
-    });
+    prevBtn?.addEventListener('click', () => { if (current > 0) goTo(current - 1); });
+    nextBtn?.addEventListener('click', () => { if (current < total - 1) goTo(current + 1); });
 
-    // Pause on hover (desktop)
-    track.addEventListener('mouseenter', () => { interacting = true; stopAutoplay(); });
-    track.addEventListener('mouseleave', () => { scheduleResume(); });
-
-    // Pause on touch (mobile) — also clear navigating so swipe detection works
-    track.addEventListener('touchstart', () => { navigating = false; interacting = true; stopAutoplay(); }, { passive: true });
-    track.addEventListener('touchend', () => { scheduleResume(); }, { passive: true });
-
-    // Keyboard navigation
     track.setAttribute('tabindex', '0');
     track.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') { interacting = true; stopAutoplay(); goTo(current + 1); scheduleResume(); }
-      if (e.key === 'ArrowLeft')  { interacting = true; stopAutoplay(); goTo(current - 1); scheduleResume(); }
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      if (e.key === 'ArrowLeft')  goTo(current - 1);
     });
 
-    // Scroll-end detection for swipe — debounced 120ms
-    // Skipped when goTo triggered the scroll (navigating = true)
+    // Swipe detection — debounced scroll end
     let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
     track.addEventListener('scroll', () => {
       if (isFullDesktop()) return;
       if (scrollEndTimer) clearTimeout(scrollEndTimer);
       scrollEndTimer = setTimeout(() => {
-        if (navigating) {
-          // goTo already called setActive correctly; scroll may not have reached
-          // the target (last cards already visible) — don't override active state
-          navigating = false;
-          return;
-        }
-        // Swipe: find which slide is most aligned to left edge of track
-        let closest = 0;
-        let minDist = Infinity;
+        if (navigating) { navigating = false; return; }
+        let closest = 0, minDist = Infinity;
         slides.forEach((s, i) => {
           const dist = Math.abs(s.offsetLeft - track.scrollLeft);
           if (dist < minDist) { minDist = dist; closest = i; }
@@ -226,18 +183,9 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       }, 120);
     }, { passive: true });
 
-    // Adapt when viewport crosses 1200px breakpoint
-    desktopFull.addEventListener('change', () => {
-      syncFocusMode();
-      if (isFullDesktop()) stopAutoplay();
-      else startAutoplay();
-    });
-
-    const resizeObserver = new ResizeObserver(() => { syncFocusMode(); });
-    resizeObserver.observe(section);
-
+    desktopFull.addEventListener('change', () => syncFocusMode());
+    new ResizeObserver(() => syncFocusMode()).observe(section);
     syncFocusMode();
-    startAutoplay();
   }
 </script>
 
@@ -260,16 +208,24 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 <style>
   /* ── Scroll-aware header (home page only) ── */
   :global(.site-header) {
+    background: var(--bg);
     transition: background 0.4s ease, box-shadow 0.4s ease;
   }
+  :global(html[data-theme="dark"] .site-header) {
+    background: var(--bg);
+  }
   :global(.site-header.header--scrolled) {
-    background: #1a2518;
-    box-shadow: 0 2px 20px rgba(0,0,0,0.35);
+    background: var(--bg-tag);
+    box-shadow: 0 2px 16px rgba(44,59,42,0.12);
+  }
+  :global(html[data-theme="dark"] .site-header.header--scrolled) {
+    background: var(--dark-bg);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.5);
   }
 
   /* ── Hero ── */
   .hero {
-    background: #2C3B2A;
+    background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -291,7 +247,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #9B8B7A;
+    color: var(--brown);
     margin: 0 0 16px;
   }
 
@@ -299,7 +255,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-family: 'Poppins', sans-serif;
     font-size: clamp(28px, 4vw, 52px);
     font-weight: 700;
-    color: #FAF6EF;
+    color: var(--fg);
     line-height: 1.15;
     letter-spacing: -0.01em;
     margin: 0 0 12px;
@@ -311,14 +267,14 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #C8973A;
+    color: var(--gold);
     margin: 0 0 24px;
   }
 
   .hero__divider {
     width: 48px;
     height: 2px;
-    background: #C8973A;
+    background: var(--gold);
     border-radius: 2px;
     margin: 0 0 24px;
   }
@@ -328,7 +284,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-size: clamp(16px, 1.4vw, 20px);
     font-weight: 400;
     font-style: italic;
-    color: #D9CDB8;
+    color: var(--muted);
     line-height: 1.7;
     margin: 0 0 36px;
   }
@@ -341,10 +297,10 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     gap: 8px;
     text-decoration: none;
     margin-top: 2.5rem;
-    color: rgba(250,246,239,0.6);
+    color: rgba(44,59,42,0.45);
     transition: color 0.2s ease;
   }
-  .hero__scroll:hover { color: #C8973A; }
+  .hero__scroll:hover { color: var(--gold); }
   .hero__scroll-label {
     font-family: 'Poppins', sans-serif;
     font-size: 10px;
@@ -366,8 +322,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     align-items: center;
     justify-content: center;
     background: transparent;
-    border: 2px solid #2C3B2A;
-    color: #2C3B2A;
+    border: 2px solid var(--fg);
+    color: var(--fg);
     font-family: 'Poppins', sans-serif;
     font-size: 11px;
     font-weight: 600;
@@ -384,7 +340,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     box-sizing: border-box;
     white-space: nowrap;
   }
-  .btn:hover, .btn:focus { border-color: #C8973A; color: #C8973A; outline: 0; }
+  .btn:hover, .btn:focus { border-color: var(--gold); color: var(--gold); outline: 0; }
   .btn--sm { height: 38px; padding: 0 20px; min-width: auto; }
 
   /* ── mobile <768px ── */
@@ -393,17 +349,43 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     .hero__buttons { flex-direction: column; align-items: center; }
   }
 
+  /* ── Slider CSS variables — swap for dark mode ── */
+  .snap-section {
+    --sl-bg:                var(--bg-tag);
+    --sl-card-bg:           var(--bg-surface);
+    --sl-card-border:       rgba(44,59,42,0.10);
+    --sl-card-shadow:       0 2px 12px rgba(44,59,42,0.07);
+    --sl-card-hover-bg:     var(--bg-section);
+    --sl-card-hover-shadow: 0 6px 24px rgba(44,59,42,0.12);
+    --sl-heading:           var(--fg);
+    --sl-title:             var(--fg);
+    --sl-time:              var(--brown);
+    --sl-tag-color:         var(--brown);
+    --sl-tag-bg:            var(--bg-tag);
+    --sl-text:              var(--muted);
+    --sl-btn-border:        rgba(44,59,42,0.3);
+    --sl-btn-color:         var(--fg);
+    --sl-arrow-border:      rgba(44,59,42,0.18);
+    --sl-arrow-color:       var(--fg);
+    --sl-arrow-bg:          rgba(44,59,42,0.04);
+    --sl-accent:            var(--gold);
+    --sl-nl-bg:             rgba(200,151,58,0.07);
+    --sl-nl-border:         rgba(200,151,58,0.22);
+    --sl-nl-tag-bg:         rgba(200,151,58,0.12);
+    --sl-nl-tag-color:      var(--brown);
+  }
+
   /* ── Section heading ── */
   .section-heading {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #2C3B2A;
-    margin: 0 0 2.5rem;
+    color: var(--sl-heading);
+    margin: 0 0 2rem;
     text-align: center;
   }
 
-  /* ── News carousel ── */
+  /* ── Carousel layout ── */
   :global(.site-main) {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
@@ -411,27 +393,32 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     padding-right: 0 !important;
     max-width: 100% !important;
   }
-  :global(.site-footer) {
-    margin-top: 0 !important;
-  }
+  :global(.site-footer) { margin-top: 0 !important; background: var(--bg-tag); color: var(--fg); }
+  :global(html[data-theme="dark"] .site-footer) { background: var(--dark-bg); color: var(--text-footer); }
 
   .snap-section {
     margin: 0;
     width: 100%;
-    padding: 2.5rem 1.5rem;
-    background: #EDE3D4;
+    background: var(--sl-bg);
+    padding: 2.5rem 0;
   }
 
-  @media (min-width: 768px) {
-    .snap-section { padding: 2.5rem 2.5rem; }
-  }
-  @media (min-width: 1024px) {
-    .snap-section { padding: 3rem; }
+  /* Max-width centred container */
+  .snap-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 0;
   }
 
+  /* Relative wrapper — clips peeking cards + anchors arrows */
+  .slider-wrapper {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Track: padding creates symmetric peek space on both sides */
   .snap-track {
     display: flex;
-    width: 100%;
     overflow-x: scroll;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
@@ -439,223 +426,237 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     scrollbar-width: none;
     -ms-overflow-style: none;
     outline: none;
+    gap: 14px;
+    padding: 8px 40px 8px;       /* 40px peek on each side, 8px vertical for shadow */
+    scroll-padding-left: 40px;
   }
-
   .snap-track::-webkit-scrollbar { display: none; }
 
-  /* Mobile default: 1 card, left-snapped — dot 1 = card 1 on left */
+  /* Card: fills track minus 2× peek */
   .snap-slide {
-    flex: 0 0 88%;
+    flex: 0 0 calc(100% - 80px);
     scroll-snap-align: start;
     scroll-snap-stop: always;
-    overflow: hidden;
-    transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    flex-shrink: 0;
+    transition: opacity 0.28s ease, transform 0.28s ease;
   }
 
-  /* Stage effect: dim cards not in focus */
-  .snap-section.has-focus-effect .snap-slide {
-    opacity: 0.45;
-    transform: scale(0.95);
-  }
-  /* Focused card: full opacity, gold border, elevated shadow */
-  .snap-section.has-focus-effect .snap-slide.is-focused {
-    opacity: 1;
-    transform: scale(1);
-  }
-  .snap-section.has-focus-effect .snap-slide.is-focused .news-card {
-    border-left-color: #C8973A;
-    border-left-width: 4px;
-    background: #FAF6EF;
-    box-shadow: 0 8px 32px rgba(44,59,42,0.18);
-  }
-
-  /* md 768px+ (iPad): 3 cards + peek, 4 dots visible */
-  @media (min-width: 768px) {
-    .snap-track { gap: 16px; }
-    .snap-slide { flex: 0 0 calc(33.333% - 14px); }
-  }
-
-  /* lg 1024px+: all 4 cards, no scroll, no dots */
+  /* Desktop 1024px+: static 3-col grid, no scroll */
   @media (min-width: 1024px) {
-    .snap-dots { display: none !important; }
-    .snap-section { padding: 3rem; }
     .snap-track {
       overflow-x: visible;
       scroll-snap-type: none;
-      gap: 20px;
+      gap: 18px;
       justify-content: center;
+      padding: 8px 3rem;
     }
     .snap-slide {
-      flex: 0 0 calc(25% - 15px);
+      flex: 0 0 calc(33.333% - 14px);
+      max-width: 360px;
       opacity: 1 !important;
       transform: none !important;
       scroll-snap-align: none;
     }
   }
 
-  /* Active card = same as hover state */
-  .snap-section.has-focus-effect .snap-slide.is-focused .news-card {
-    background: #F0E9D8;
-    border-left-color: #8C6B3E;
-    box-shadow: 0 4px 20px rgba(44,59,42,0.13);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .snap-track { scroll-behavior: auto; }
-    .snap-dot { transition: none; }
     .snap-slide { transition: none; }
   }
 
+  /* ── Cards ── */
   .news-card {
-    background: #FAF6EF;
-    border-left: 3px solid #C8973A;
-    border-radius: 0 8px 8px 0;
+    background: var(--sl-card-bg);
+    border: 1px solid var(--sl-card-border);
+    border-left: 3px solid var(--sl-accent);
+    border-radius: 12px;
     min-height: 220px;
-    box-shadow: 0 2px 12px rgba(44,59,42,0.07);
-    transition: box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    box-shadow: var(--sl-card-shadow);
+    transition: background 0.2s, box-shadow 0.2s, border-color 0.2s, transform 0.2s;
   }
-
   .news-card:hover {
-    background: #F0E9D8;
-    border-left-color: #8C6B3E;
-    box-shadow: 0 4px 20px rgba(44,59,42,0.13);
+    background: var(--sl-card-hover-bg);
+    box-shadow: var(--sl-card-hover-shadow);
+    transform: translateY(-2px);
   }
 
   .card-link {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 1.5rem 1.5rem 1.5rem 1.75rem;
+    padding: 1.4rem 1.4rem 1.4rem 1.6rem;
     text-decoration: none;
-    color: #3D2B1A;
+    color: var(--sl-text);
     outline: none;
+    border-radius: 12px;
   }
-
-  .card-link:focus-visible {
-    outline: 2px solid #C8973A;
-    outline-offset: 2px;
-    border-radius: 0 6px 6px 0;
-  }
+  .card-link:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; border-radius: 12px; }
 
   .card-tag {
     display: inline-block;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.65rem;
-    font-weight: 500;
+    font-size: 0.6rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: #8C6B3E;
-    background: #EDE3D4;
-    border-radius: 3px;
+    color: var(--sl-tag-color);
+    background: var(--sl-tag-bg);
+    border-radius: 4px;
     padding: 0.2rem 0.55rem;
     margin-bottom: 0.75rem;
     width: fit-content;
   }
 
   .news-card h3 {
-    margin: 0 0 0.4rem;
+    margin: 0 0 0.45rem;
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.1rem;
-    line-height: 1.3;
-    color: #2C3B2A;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--sl-title);
   }
 
   .news-card time {
     font-family: 'Poppins', sans-serif;
-    font-size: 0.72rem;
+    font-size: 0.67rem;
     font-weight: 500;
-    color: #8C6B3E;
+    color: var(--sl-time);
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.75rem;
   }
 
-  .card-body {
-    font-size: 0.9rem;
-    color: #6B5744;
-    line-height: 1.6;
-    margin: 0.25rem 0 0;
-  }
-
-  .card-body a { color: #C8973A; }
+  .card-body { font-size: 0.88rem; color: var(--sl-text); line-height: 1.6; margin: 0.2rem 0 0; }
+  .card-body a { color: var(--sl-accent); }
 
   .card-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     margin-top: auto;
-    padding: 0 16px;
-    height: 34px;
+    padding: 0 14px;
+    height: 32px;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #2C3B2A;
+    color: var(--sl-btn-color);
     background: transparent;
-    border: 1.5px solid #2C3B2A;
-    transition: border-color 0.3s, color 0.3s;
+    border: 1.5px solid var(--sl-btn-border);
+    transition: border-color 0.25s, color 0.25s;
     align-self: flex-start;
     white-space: nowrap;
-    user-select: none;
   }
-  .card-link:hover .card-btn {
-    border-color: #C8973A;
-    color: #C8973A;
-  }
+  .card-link:hover .card-btn { border-color: var(--sl-accent); color: var(--sl-accent); }
 
-  .newsletter-tag {
-    color: #2C3B2A;
-    background: #D9CDB8;
-  }
+  /* Newsletter card — warm gold tint, distinct */
+  .newsletter-card { background: var(--sl-nl-bg); border-color: var(--sl-nl-border); border-left-color: var(--sl-accent); }
+  .newsletter-card:hover { background: rgba(200,151,58,0.12); }
+  .newsletter-tag { color: var(--sl-nl-tag-color); background: var(--sl-nl-tag-bg); }
 
-  .snap-dots {
+  /* ── Arrows — circle, positioned on the card ── */
+  .snap-arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    margin-top: 1.25rem;
-  }
-
-  .snap-dot {
-    display: block;
-    width: 8px;
-    height: 8px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    /* Sits inside the card: 40px peek + 16px inset from card edge */
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    border: 1.5px solid #C8973A;
-    background: transparent;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(44,59,42,0.12);
+    color: var(--sl-arrow-color);
+    box-shadow: 0 2px 8px rgba(44,59,42,0.14);
     cursor: pointer;
     padding: 0;
-    margin: 0;
-    flex-shrink: 0;
-    appearance: none;
-    -webkit-appearance: none;
-    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    z-index: 3;
+    transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
   }
-
-  /* Active dot: filled dark green — clearly distinct from inactive gold ring */
-  .snap-dot.active {
-    background: #2C3B2A;
-    border-color: #2C3B2A;
-    transform: scale(1.5);
+  .snap-arrow--prev { left: calc(40px + 14px); }
+  .snap-arrow--next { right: calc(40px + 14px); }
+  .snap-arrow:hover {
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(44,59,42,0.2);
   }
-
-  .snap-dot:focus-visible {
-    outline: 2px solid #C8973A;
-    outline-offset: 3px;
+  .snap-arrow[aria-disabled="true"] {
+    opacity: 0;
+    pointer-events: none;
   }
+  .snap-arrow:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
 
-  .snap-footer {
+  /* ── Dots ── */
+  .snap-dots {
     display: flex;
     justify-content: center;
-    margin-top: 2.5rem;
+    align-items: center;
+    gap: 7px;
+    margin-top: 1.25rem;
+    padding: 0 1.5rem;
+  }
+  .snap-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(44,59,42,0.18);
+    transition: background 0.25s, transform 0.25s, width 0.25s;
+    flex-shrink: 0;
+  }
+  .snap-dot.active {
+    background: var(--sl-accent);
+    transform: scale(1.45);
+  }
+  @media (min-width: 1024px) {
+    .snap-dots { display: none; }
+    .snap-arrow { display: none; }
   }
 
   .snap-section { scroll-margin-top: 64px; }
+  @media (max-width: 767px) { .snap-section { scroll-margin-top: 60px; } }
 
-  @media (max-width: 767px) {
-    .snap-section { scroll-margin-top: 60px; }
+  /* ── Dark mode overrides ── */
+  :global(html[data-theme="dark"]) .hero          { background: var(--bg); }
+  :global(html[data-theme="dark"]) .hero__diocese { color: var(--text-copyright); }
+  :global(html[data-theme="dark"]) .hero__title   { color: var(--fg); }
+  :global(html[data-theme="dark"]) .hero__location { color: var(--gold); }
+  :global(html[data-theme="dark"]) .hero__divider  { background: var(--gold); }
+  :global(html[data-theme="dark"]) .hero__desc     { color: var(--muted); }
+  :global(html[data-theme="dark"]) .hero__scroll   { color: rgba(200,212,194,0.45); }
+  :global(html[data-theme="dark"]) .hero__scroll:hover { color: var(--gold); }
+
+  [data-theme="dark"] .snap-section {
+    --sl-bg:                var(--bg-tag);
+    --sl-card-bg:           var(--dark-bg);
+    --sl-card-border:       rgba(61,80,64,0.5);
+    --sl-card-shadow:       0 2px 12px rgba(0,0,0,0.25);
+    --sl-card-hover-bg:     var(--bg-section);
+    --sl-card-hover-shadow: 0 6px 24px rgba(0,0,0,0.35);
+    --sl-heading:           var(--fg);
+    --sl-title:             var(--fg);
+    --sl-time:              var(--text-copyright);
+    --sl-tag-color:         var(--muted);
+    --sl-tag-bg:            rgba(61,80,64,0.4);
+    --sl-text:              var(--muted);
+    --sl-btn-border:        rgba(61,80,64,0.6);
+    --sl-btn-color:         var(--muted);
+    --sl-arrow-border:      rgba(61,80,64,0.6);
+    --sl-arrow-color:       var(--muted);
+    --sl-arrow-bg:          rgba(255,255,255,0.04);
+    --sl-accent:            var(--gold);
+    --sl-nl-bg:             rgba(232,168,74,0.07);
+    --sl-nl-border:         rgba(232,168,74,0.18);
+    --sl-nl-tag-bg:         rgba(232,168,74,0.10);
+    --sl-nl-tag-color:      var(--text-footer-link);
   }
+
+  [data-theme="dark"] .snap-dot { background: rgba(200,212,194,0.15); }
+  [data-theme="dark"] .snap-arrow { background: rgba(34,45,34,0.9); border-color: rgba(61,80,64,0.6); color: #8A9E84; }
+  [data-theme="dark"] .snap-arrow:hover { background: rgba(42,58,42,0.95); }
+
 </style>
 
 <script>

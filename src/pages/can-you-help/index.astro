@@ -42,7 +42,16 @@ import Base from '../../layouts/Base.astro';
     justify-content: flex-end;
     margin-top: 2.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
   }
   .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
+  [data-theme="dark"] .diocese-logo {
+    background: rgba(255,255,255,0.08);
+    padding: 1rem;
+    border-radius: 8px;
+  }
+  [data-theme="dark"] .diocese-logo img {
+    mix-blend-mode: normal;
+    opacity: 0.85;
+    filter: brightness(0) invert(1);
+  }
 </style>

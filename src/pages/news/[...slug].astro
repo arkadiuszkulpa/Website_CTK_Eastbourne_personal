@@ -21,14 +21,15 @@ const { Content } = await post.render();
 <Base title={post.data.title} description={post.data.summary}>
   <article>
     <h1>{post.data.title}</h1>
+
+    <Content />
+
     <p class="meta">
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
       {post.data.tags.filter(t => t !== 'newsletter').length > 0 && <span> · {post.data.tags.filter(t => t !== 'newsletter').join(', ')}</span>}
     </p>
-
-    <Content />
   </article>
 
   <p><a href="/news/">← Back to all news</a></p>
