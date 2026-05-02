@@ -33,9 +33,39 @@ const { Content } = await post.render();
     </p>
   </article>
 
-  <p><a href="/latest/">← Back to all news</a></p>
+  <a href="/latest/" class="back-btn">← Back to all news</a>
 
   <style>
     .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+    a.back-btn {
+      display: inline-flex;
+      align-items: center;
+      background: #2A3A2A;
+      color: #C8D4C2 !important;
+      text-decoration: none;
+      font-family: 'Inter', 'Lato', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+      white-space: nowrap;
+      margin-top: 1.5rem;
+    }
+    a.back-btn:hover { background: #1A2A1A; color: #C8D4C2 !important; }
+
+    :global([data-theme="dark"]) .back-btn {
+      background: #C8973A;
+      color: #3D2B1A !important;
+    }
+    :global([data-theme="dark"]) .back-btn:hover {
+      background: #B8872A;
+      color: #3D2B1A !important;
+    }
   </style>
 </Base>

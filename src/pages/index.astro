@@ -667,6 +667,14 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   let ticking = false;
 
   function updateHeader() {
+    // Skip when mega nav is open or scroll is locked (body fixed)
+    if (
+      document.getElementById('mega-nav')?.classList.contains('is-open') ||
+      document.body.style.position === 'fixed'
+    ) {
+      ticking = false;
+      return;
+    }
     header.classList.toggle('header--scrolled', window.scrollY > 60);
     ticking = false;
   }

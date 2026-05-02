@@ -1167,23 +1167,37 @@ const path = Astro.url.pathname;
 
       function openMega() {
         const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        const scrollY = window.scrollY;
         megaNav.classList.add('is-open');
         megaNav.removeAttribute('aria-hidden');
         aboutTrigger.classList.add('panel-active');
-        document.documentElement.style.overflow = 'hidden';
-        document.body.style.overflow = 'hidden';
-        document.body.style.paddingRight = scrollbarWidth + 'px';
         siteHeader?.classList.add('header--scrolled');
+
+        // Lock scroll while keeping header visible (iOS Safari friendly)
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.paddingRight = scrollbarWidth + 'px';
+        document.body.dataset.scrollY = String(scrollY);
       }
 
       function closeMega() {
         megaNav.classList.remove('is-open');
         megaNav.setAttribute('aria-hidden', 'true');
         aboutTrigger.classList.remove('panel-active');
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
+
+        // Restore scroll position
+        const scrollY = parseInt(document.body.dataset.scrollY || '0', 10);
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
         document.body.style.paddingRight = '';
-        if (window.scrollY <= 60) siteHeader?.classList.remove('header--scrolled');
+        delete document.body.dataset.scrollY;
+        window.scrollTo(0, scrollY);
+
+        if (scrollY <= 60) siteHeader?.classList.remove('header--scrolled');
       }
 
       // Desktop/iPad: click toggles mega panel instead of navigating
