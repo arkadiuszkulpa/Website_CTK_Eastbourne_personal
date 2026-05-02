@@ -1008,9 +1008,15 @@ const path = Astro.url.pathname;
           transition: color 0.18s ease;
         }
         .nav-dropdown li a:hover { color: #C8973A; background: none; }
-        .drop-icon { width: 24px; height: 24px; flex-shrink: 0; }
-        .drop-title { font-size: 12px; color: #2A3A2A; }
+        .drop-icon { width: 24px; height: 24px; flex-shrink: 0; transition: color 0.18s ease; }
+        .drop-title { font-size: 12px; color: #2A3A2A; transition: color 0.18s ease; }
         [data-theme="dark"] .nav-dropdown li a { color: rgba(250,246,239,0.75); }
+        [data-theme="dark"] .nav-dropdown li a:hover,
+        [data-theme="dark"] .nav-dropdown li a:active { color: #C8973A !important; }
+        [data-theme="dark"] .nav-dropdown li a:hover .drop-title,
+        [data-theme="dark"] .nav-dropdown li a:active .drop-title { color: #C8973A !important; }
+        [data-theme="dark"] .nav-dropdown li a:hover .drop-icon,
+        [data-theme="dark"] .nav-dropdown li a:active .drop-icon { color: #C8973A !important; }
         [data-theme="dark"] .drop-title { color: rgba(250,246,239,0.9); }
         .drop-desc { display: none; }
         .nav-dropdown li + li { border-top: 1px solid rgba(255,255,255,0.04); }
