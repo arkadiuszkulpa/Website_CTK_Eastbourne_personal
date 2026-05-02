@@ -68,6 +68,14 @@ import Base from '../../layouts/Base.astro';
     background: #dce8d4;
   }
 
+  [data-theme="dark"] .church-card--ctk {
+    background: #2E2610;
+  }
+
+  [data-theme="dark"] .church-card--sj {
+    background: #162216;
+  }
+
   .church-card h2 {
     font-size: 1.15rem;
     margin: 0 0 0.4rem;
@@ -109,7 +117,16 @@ import Base from '../../layouts/Base.astro';
     justify-content: flex-end;
     margin-top: 2.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
   }
   .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
+  [data-theme="dark"] .diocese-logo {
+    background: rgba(255,255,255,0.08);
+    padding: 1rem;
+    border-radius: 8px;
+  }
+  [data-theme="dark"] .diocese-logo img {
+    mix-blend-mode: normal;
+    opacity: 0.85;
+    filter: brightness(0) invert(1);
+  }
 </style>

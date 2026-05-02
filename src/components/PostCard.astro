@@ -6,11 +6,12 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const href = `/news/${post.slug}`;
+const href = `/latest/${post.slug}`;
 ---
 
 <article class="post-card">
   <h2><a href={href}>{post.data.title}</a></h2>
+  {post.data.summary && <p>{post.data.summary}</p>}
   <p class="meta">
     <time datetime={post.data.date.toISOString()}>
       {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -19,7 +20,6 @@ const href = `/news/${post.slug}`;
       <span class="tags">· {post.data.tags.filter(t => t !== 'newsletter').join(', ')}</span>
     )}
   </p>
-  {post.data.summary && <p>{post.data.summary}</p>}
 </article>
 
 <style>
@@ -27,8 +27,29 @@ const href = `/news/${post.slug}`;
     padding: 1rem 0;
     border-bottom: 1px solid var(--border);
   }
-  .post-card h2 { margin: 0 0 0.25rem; font-size: 1.25rem; }
-  .post-card h2 a { text-decoration: none; }
+  .post-card h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+  .post-card h2 a { text-decoration: none; color: #222D22; }
   .post-card h2 a:hover { text-decoration: underline; }
-  .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.5rem; }
+  .meta { color: var(--text-copyright); font-size: 0.55rem; margin: 0 0 15px; text-align: left; }
+  .post-card > p { color: var(--fg); }
+
+  /* Dark mode: improve news card visibility */
+  :global([data-theme="dark"]) .post-card {
+    border-bottom-color: #222D22;
+  }
+  :global([data-theme="dark"]) .meta {
+    color: var(--gold);
+  }
+  :global([data-theme="dark"]) .post-card h2 a {
+    color: var(--muted);
+    transition: filter 0.2s ease;
+  }
+  :global([data-theme="dark"]) .post-card h2 a:hover {
+    color: var(--muted);
+    filter: brightness(1.2);
+    text-decoration: none;
+  }
+  :global([data-theme="dark"]) .post-card > p {
+    color: var(--fg);
+  }
 </style>

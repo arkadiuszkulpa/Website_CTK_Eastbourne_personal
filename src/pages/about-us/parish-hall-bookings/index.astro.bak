@@ -105,4 +105,5 @@ import Base from '../../../layouts/Base.astro';
     border-top: 1px solid var(--border);
   }
   .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
+  [data-theme="dark"] .diocese-logo img { mix-blend-mode: normal; opacity: 0.7; filter: brightness(0.85) invert(1); }
 </style>
