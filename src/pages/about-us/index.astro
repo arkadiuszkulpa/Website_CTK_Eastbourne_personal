@@ -124,5 +124,9 @@ import Base from '../../layouts/Base.astro';
     padding: 1rem;
     border-radius: 8px;
   }
-  [data-theme="dark"] .diocese-logo img { mix-blend-mode: normal; opacity: 1; }
+  [data-theme="dark"] .diocese-logo img {
+    mix-blend-mode: normal;
+    opacity: 0.85;
+    filter: brightness(0) invert(1);
+  }
 </style>
