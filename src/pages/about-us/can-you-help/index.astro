@@ -55,29 +55,45 @@ import Base from '../../../layouts/Base.astro';
   .cta {
     margin-top: 2.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
   }
 
   .cta-btn {
-    display: inline-block;
-    background: var(--gold);
-    color: #3D2B1A;
+    display: inline-flex;
+    align-items: center;
+    background: #2A3A2A;
+    color: #C8D4C2;
     text-decoration: none;
+    font-family: 'Inter', 'Lato', sans-serif;
+    font-size: 10px;
     font-weight: 600;
-    font-size: 0.95rem;
-    padding: 0.7rem 1.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
     border-radius: 8px;
+    padding: 9px 20px;
+    cursor: pointer;
     transition: background 0.18s ease;
+    white-space: nowrap;
   }
 
-  .cta-btn:hover { background: #B8872A; }
+  .cta-btn:hover { background: #1A2A1A; color: #C8D4C2; }
+
+  :global([data-theme="dark"]) .cta-btn {
+    background: #C8973A;
+    color: #3D2B1A !important;
+  }
+  :global([data-theme="dark"]) .cta-btn:hover {
+    background: #B8872A;
+    color: #3D2B1A !important;
+  }
 
   .diocese-logo {
     display: flex;
     justify-content: flex-end;
     margin-top: 2.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
   }
   .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
 </style>
