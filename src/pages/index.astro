@@ -60,7 +60,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
                 <h3>New content on its way</h3>
                 <p class="card-body">
                   Fresh news and newsletters will be appearing here shortly.
-                  Visit the <a href="/news/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
+                  Visit the <a href="/latest/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
                 </p>
               </div>
             </article>
@@ -78,7 +78,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
               </article>
             ) : (
               <article class="snap-slide news-card" id={`snap-slide-${i}`} role="listitem">
-                <a href={`/news/${slide.item.slug}`} class="card-link">
+                <a href={`/latest/${slide.item.slug}`} class="card-link">
                   {slide.item.data.tags.length > 0 && (
                     <span class="card-tag">{slide.item.data.tags[0]}</span>
                   )}
