@@ -115,7 +115,7 @@ const path = Astro.url.pathname;
             </li>
           </ul>
         </div>
-        <a href="/news/" class:list={['nav-link', { active: path.startsWith('/news/') }]}>News</a>
+        <a href="/latest/" class:list={['nav-link', { active: path.startsWith('/latest/') }]}>Latest</a>
         <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Weekly Word</a>
         <a href="/calendar/" class:list={['nav-link', { active: path.startsWith('/calendar') }]}>Calendar</a>
         <a href="/contact/" class:list={['nav-link nav-mobile-contact', { active: path.startsWith('/contact') }]}>Contact</a>
@@ -331,13 +331,15 @@ const path = Astro.url.pathname;
         justify-content: space-between;
         height: 64px;
         padding: 0 28px;
-        background: #2C3B2A;
+        background: var(--bg-tag);
         position: sticky;
         top: 0;
         z-index: 100;
         isolation: isolate;
         overflow: visible;
       }
+      [data-theme="dark"] .site-header { background: var(--dark-bg); }
+
       .brand {
         text-decoration: none;
         display: flex;
@@ -869,8 +871,8 @@ const path = Astro.url.pathname;
           bottom: 0;
           width: 100%;
           transform: none;
-          background: #2C3B2A;
-          border-top: 1px solid rgba(255,255,255,0.10);
+          background: var(--bg-tag);
+          border-top: 1px solid rgba(44,59,42,0.10);
           padding: 2rem 0 2rem;
           gap: 0;
           overflow-y: auto;
@@ -882,6 +884,7 @@ const path = Astro.url.pathname;
           z-index: 99;
           justify-content: flex-start;
         }
+        [data-theme="dark"] .site-nav { background: var(--dark-bg); border-top-color: rgba(255,255,255,0.10); }
         .site-nav.open {
           opacity: 1;
           visibility: visible;
