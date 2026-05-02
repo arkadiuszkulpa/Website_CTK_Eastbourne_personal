@@ -120,6 +120,7 @@ const path = Astro.url.pathname;
         <a href="/calendar/" class:list={['nav-link', { active: path.startsWith('/calendar') }]}>Calendar</a>
         <a href="/contact/" class:list={['nav-link nav-mobile-contact', { active: path.startsWith('/contact') }]}>Contact</a>
         <div class="nav-mobile-theme">
+          <a href="/subscribe/" class="nav-cta nav-cta-mobile">Stay Updated</a>
           <button type="button" class="theme-toggle-mobile" id="theme-toggle-mobile" aria-label="Toggle dark mode">
             <svg class="theme-icon theme-icon--sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             <svg class="theme-icon theme-icon--moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -947,7 +948,8 @@ const path = Astro.url.pathname;
         /* Mobile theme toggle row */
         .nav-mobile-theme {
           display: flex;
-          justify-content: flex-end;
+          justify-content: space-between;
+          align-items: center;
           padding: 1rem 1.5rem;
           border-top: 1px solid var(--border);
           margin-top: 0.5rem;
@@ -1002,11 +1004,14 @@ const path = Astro.url.pathname;
           gap: 10px;
           justify-content: flex-start;
           font-size: 0.8rem;
-          color: rgba(250,246,239,0.75);
+          color: #2A3A2A;
+          transition: color 0.18s ease;
         }
         .nav-dropdown li a:hover { color: #C8973A; background: none; }
         .drop-icon { width: 24px; height: 24px; flex-shrink: 0; }
-        .drop-title { font-size: 12px; color: rgba(250,246,239,0.9); }
+        .drop-title { font-size: 12px; color: #2A3A2A; }
+        [data-theme="dark"] .nav-dropdown li a { color: rgba(250,246,239,0.75); }
+        [data-theme="dark"] .drop-title { color: rgba(250,246,239,0.9); }
         .drop-desc { display: none; }
         .nav-dropdown li + li { border-top: 1px solid rgba(255,255,255,0.04); }
       }
