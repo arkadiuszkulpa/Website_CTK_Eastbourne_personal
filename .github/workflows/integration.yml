@@ -24,6 +24,16 @@ on:
     branches: [dev, main]
   push:
     branches: [dev]
+    # Content-only pushes (CMS edits, media uploads) don't change auth or
+    # proxy behaviour — skip the integration test for them. Anything else
+    # (workflows, scripts, src/, tests/, package.json, configs) still
+    # triggers, plus the test always runs on PRs and via workflow_dispatch.
+    #
+    # GitHub evaluates paths-ignore against the *push event's file set*: a
+    # push containing both content and code files still triggers the run.
+    paths-ignore:
+      - 'src/content/**'
+      - 'public/uploads/**'
   workflow_dispatch:   # allows manual run from the Actions tab
 
 jobs:
