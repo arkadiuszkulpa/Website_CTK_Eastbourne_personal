@@ -351,9 +351,9 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   /* ── Slider CSS variables — swap for dark mode ── */
   .snap-section {
-    --sl-bg:                var(--bg-tag);
-    --sl-card-bg:           var(--bg-surface);
-    --sl-card-border:       rgba(44,59,42,0.10);
+    --sl-bg:                var(--bg);
+    --sl-card-bg:           rgba(200,151,58,0.1);
+    --sl-card-border:       rgba(200,151,58,0.35);
     --sl-card-shadow:       0 2px 12px rgba(44,59,42,0.07);
     --sl-card-hover-bg:     var(--bg-section);
     --sl-card-hover-shadow: 0 6px 24px rgba(44,59,42,0.12);
@@ -466,18 +466,17 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   /* ── Cards ── */
   .news-card {
-    background: var(--sl-card-bg);
-    border: 1px solid var(--sl-card-border);
-    border-left: 3px solid var(--sl-accent);
-    border-radius: 12px;
+    background: rgba(200,151,58,0.1);
+    border: 1px solid rgba(200,151,58,0.35);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
     min-height: 220px;
-    box-shadow: var(--sl-card-shadow);
-    transition: background 0.2s, box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+    box-shadow: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
   }
-  .news-card:hover {
-    background: var(--sl-card-hover-bg);
-    box-shadow: var(--sl-card-hover-shadow);
-    transform: translateY(-2px);
+  [data-theme="dark"] .news-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
   }
 
   .card-link {
@@ -547,11 +546,10 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     align-self: flex-start;
     white-space: nowrap;
   }
-  .card-link:hover .card-btn { border-color: var(--sl-accent); color: var(--sl-accent); }
 
   /* Newsletter card — warm gold tint, distinct */
-  .newsletter-card { background: var(--sl-nl-bg); border-color: var(--sl-nl-border); border-left-color: var(--sl-accent); }
-  .newsletter-card:hover { background: rgba(200,151,58,0.12); }
+  .newsletter-card { background: rgba(200,151,58,0.1); border-color: rgba(200,151,58,0.35); }
+  [data-theme="dark"] .news-card.newsletter-card { background: rgba(255,255,255,0.04) !important; border-color: rgba(255,255,255,0.07) !important; }
   .newsletter-tag { color: var(--sl-nl-tag-color); background: var(--sl-nl-tag-bg); }
 
   /* ── Arrows — circle, positioned on the card ── */
@@ -629,27 +627,27 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   :global(html[data-theme="dark"]) .hero__scroll:hover { color: var(--gold); }
 
   [data-theme="dark"] .snap-section {
-    --sl-bg:                var(--bg-tag);
-    --sl-card-bg:           var(--dark-bg);
-    --sl-card-border:       rgba(61,80,64,0.5);
-    --sl-card-shadow:       0 2px 12px rgba(0,0,0,0.25);
-    --sl-card-hover-bg:     var(--bg-section);
-    --sl-card-hover-shadow: 0 6px 24px rgba(0,0,0,0.35);
+    --sl-bg:                var(--bg);
+    --sl-card-bg:           #222D22;
+    --sl-card-border:       rgba(255,255,255,0.07);
+    --sl-card-shadow:       none;
+    --sl-card-hover-bg:     rgba(255,255,255,0.04);
+    --sl-card-hover-shadow: none;
     --sl-heading:           var(--fg);
     --sl-title:             var(--fg);
     --sl-time:              var(--text-copyright);
     --sl-tag-color:         var(--muted);
     --sl-tag-bg:            rgba(61,80,64,0.4);
-    --sl-text:              var(--muted);
+    --sl-text:              #F6F0E9;
     --sl-btn-border:        rgba(61,80,64,0.6);
     --sl-btn-color:         var(--muted);
     --sl-arrow-border:      rgba(61,80,64,0.6);
     --sl-arrow-color:       var(--muted);
     --sl-arrow-bg:          rgba(255,255,255,0.04);
     --sl-accent:            var(--gold);
-    --sl-nl-bg:             rgba(232,168,74,0.07);
-    --sl-nl-border:         rgba(232,168,74,0.18);
-    --sl-nl-tag-bg:         rgba(232,168,74,0.10);
+    --sl-nl-bg:             rgba(255,255,255,0.04);
+    --sl-nl-border:         rgba(255,255,255,0.07);
+    --sl-nl-tag-bg:         rgba(255,255,255,0.04);
     --sl-nl-tag-color:      var(--text-footer-link);
   }
 
