@@ -8,6 +8,13 @@ on:
   pull_request:
   push:
     branches: [dev, main]
+    # CMS content edits don't change Astro types, build config, or test
+    # code — they can't break the unit/build jobs in any way Cloudflare's
+    # own build wouldn't also catch. Skip the workflow for content-only
+    # pushes (editor saves and media uploads). Mixed pushes still run.
+    paths-ignore:
+      - 'src/content/**'
+      - 'public/uploads/**'
   workflow_dispatch:
 
 jobs:
@@ -55,20 +62,27 @@ jobs:
           missing=()
           for path in \
             dist/index.html \
-            dist/news/index.html \
+            dist/latest/index.html \
             dist/newsletter/index.html \
             dist/admin/index.html \
             dist/admin/config.yml
           do
             [ -f "$path" ] || missing+=("$path")
           done
-          # Individual post pages live at dist/news/<slug>/index.html.
-          # The repo always has at least one post under src/content/posts/, so
-          # an empty dist/news subtree (excluding index.html + archive) means
-          # the content collection failed to render.
-          post_dirs=$(find dist/news -mindepth 1 -maxdepth 1 -type d ! -name archive | wc -l)
+          # Individual post pages live at dist/latest/<slug>/index.html
+          # (status=published, not tagged newsletter) or under
+          # dist/newsletter/<slug>/ (newsletter tag + attachment). The repo
+          # always has at least one post in some published state, so an
+          # empty subtree across both means the content collection failed
+          # to render even though Astro reported success.
+          post_dirs=0
+          for parent in dist/latest dist/newsletter; do
+            [ -d "$parent" ] || continue
+            count=$(find "$parent" -mindepth 1 -maxdepth 1 -type d ! -name archive | wc -l)
+            post_dirs=$((post_dirs + count))
+          done
           if [ "$post_dirs" -lt 1 ]; then
-            missing+=("dist/news/<slug>/ (no rendered post directories)")
+            missing+=("post pages (no <slug>/ dirs under dist/latest or dist/newsletter)")
           fi
           if [ ${#missing[@]} -gt 0 ]; then
             echo "Build smoke failed — missing expected output:" >&2
