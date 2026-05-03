@@ -2,8 +2,9 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
+import { forArchive } from '../../content/filters';
 
-const allPosts = await getCollection('posts', ({ data }) => data.status === 'archived');
+const allPosts = await getCollection('posts', forArchive);
 const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 

@@ -1,10 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { forNewsletterListing } from '../../content/filters';
 
-const allNewsletters = await getCollection('posts', ({ data }) =>
-  data.status === 'published' && data.tags.includes('newsletter') && !!data.attachment
-);
+const allNewsletters = await getCollection('posts', forNewsletterListing);
 const newsletters = allNewsletters
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 6);
