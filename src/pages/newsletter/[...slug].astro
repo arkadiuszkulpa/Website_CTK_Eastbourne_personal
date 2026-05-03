@@ -1,11 +1,10 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { forNewsletterDetail } from '../../content/filters';
 
 export async function getStaticPaths() {
-  const newsletters = await getCollection('posts', ({ data }) =>
-    data.status !== 'draft' && data.tags.includes('newsletter') && !!data.attachment
-  );
+  const newsletters = await getCollection('posts', forNewsletterDetail);
   return newsletters.map((post) => ({
     params: { slug: post.slug },
     props: { post },
