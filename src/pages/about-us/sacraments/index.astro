@@ -111,10 +111,10 @@ import Base from '../../../layouts/Base.astro';
   }
 
   /* Dark mode: improve link visibility in cards */
-  :global([data-theme="dark"]) .sacrament-card a {
+  [data-theme="dark"] .sacrament-card a {
     color: var(--gold);
   }
-  :global([data-theme="dark"]) .sacrament-card a:hover {
+  [data-theme="dark"] .sacrament-card a:hover {
     color: var(--gold);
     filter: brightness(0.85);
   }
@@ -127,7 +127,7 @@ import Base from '../../../layouts/Base.astro';
   }
   .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
   [data-theme="dark"] .diocese-logo {
-    background: rgba(255,255,255,0.08);
+    background: var(--overlay-soft);
     padding: 1rem;
     border-radius: 8px;
   }

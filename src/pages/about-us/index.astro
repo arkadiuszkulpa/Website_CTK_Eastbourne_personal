@@ -36,6 +36,13 @@ import Base from '../../layouts/Base.astro';
 
 <style>
   .about-page {
+    --church-ctk-bg: #eedba4;
+    --church-sj-bg: #dce8d4;
+    --church-ctk-bg-dark: #2E2610;
+    --church-sj-bg-dark: #162216;
+  }
+
+  .about-page {
     padding-bottom: 2rem;
   }
 
@@ -61,19 +68,19 @@ import Base from '../../layouts/Base.astro';
   }
 
   .church-card--ctk {
-    background: #eedba4;
+    background: var(--church-ctk-bg);
   }
 
   .church-card--sj {
-    background: #dce8d4;
+    background: var(--church-sj-bg);
   }
 
   [data-theme="dark"] .church-card--ctk {
-    background: #2E2610;
+    background: var(--church-ctk-bg-dark);
   }
 
   [data-theme="dark"] .church-card--sj {
-    background: #162216;
+    background: var(--church-sj-bg-dark);
   }
 
   .church-card h2 {
@@ -120,7 +127,7 @@ import Base from '../../layouts/Base.astro';
   }
   .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
   [data-theme="dark"] .diocese-logo {
-    background: rgba(255,255,255,0.08);
+    background: var(--overlay-soft);
     padding: 1rem;
     border-radius: 8px;
   }

@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Button from '../../../components/Button.astro';
 ---
 
 <Base title="Can You Help?" description="Find out how you can volunteer and support the parish community at Christ the King and St Joachim's, Eastbourne.">
@@ -23,7 +24,7 @@ import Base from '../../../layouts/Base.astro';
   <p>Your parish priest and deacon cannot do all this on their own, but will offer guidance and support to those who do — for the love of God and the community — step forward.</p>
 
   <div class="cta">
-    <a href="/contact/" class="cta-btn">Get in touch</a>
+    <Button href="/contact/" variant="cta">Get in touch</Button>
   </div>
 
   <div class="diocese-logo">
@@ -57,36 +58,6 @@ import Base from '../../../layouts/Base.astro';
     padding-top: 1.5rem;
     display: flex;
     justify-content: flex-end;
-  }
-
-  .cta-btn {
-    display: inline-flex;
-    align-items: center;
-    background: #2A3A2A;
-    color: #C8D4C2;
-    text-decoration: none;
-    font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 20px;
-    cursor: pointer;
-    transition: background 0.18s ease;
-    white-space: nowrap;
-  }
-
-  .cta-btn:hover { background: #1A2A1A; color: #C8D4C2; }
-
-  :global([data-theme="dark"]) .cta-btn {
-    background: #C8973A;
-    color: #3D2B1A !important;
-  }
-  :global([data-theme="dark"]) .cta-btn:hover {
-    background: #B8872A;
-    color: #3D2B1A !important;
   }
 
   .diocese-logo {

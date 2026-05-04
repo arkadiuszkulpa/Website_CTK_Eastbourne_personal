@@ -85,7 +85,7 @@ const href = `/latest/${post.slug}`;
 
 .post-card h2 a {
   text-decoration: none;
-  color: #222D22;
+  color: var(--accent);
   display: inline; /* Text wraps naturally */
   transition: color 0.2s ease;
 }
@@ -103,7 +103,7 @@ const href = `/latest/${post.slug}`;
   vertical-align: middle;
   margin-left: 0.4rem; /* Space from the last word */
   transition: transform 0.2s ease;
-  color: #222D22;
+  color: var(--accent);
 }
 
 /* DESIGN REFINEMENT: Hover Effects */
@@ -121,7 +121,7 @@ const href = `/latest/${post.slug}`;
 
 .post-card .summary {
   margin: 0.5rem 0;
-  color: #555;
+  color: var(--muted);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -134,16 +134,16 @@ const href = `/latest/${post.slug}`;
 
 /* Accessibility: Clear focus state */
 .post-card:has(a:focus) {
-  outline: 2px solid #var(--bg);
+  outline: 2px solid var(--bg);
   outline-offset: 8px;
 }
 
-  .meta { color: var(--text-copyright); font-size: 0.55rem; margin: 0 0 15px; text-align: left; }
+  .post-card .meta { color: var(--text-copyright); font-size: 0.55rem; margin: 0 0 15px; text-align: left; }
   .post-card > p { color: var(--fg); }
 
   /* Dark mode: improve news card visibility */
  
-  :global([data-theme="dark"]) .meta {
+  :global([data-theme="dark"]) .post-card .meta {
     color: var(--gold);
   }
   :global([data-theme="dark"]) .post-card h2 a {
