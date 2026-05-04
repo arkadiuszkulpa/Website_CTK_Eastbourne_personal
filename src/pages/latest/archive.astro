@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
+import Button from '../../components/Button.astro';
 import { forArchive } from '../../content/filters';
 
 const allPosts = await getCollection('posts', forArchive);
@@ -19,7 +20,7 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
   )}
 
   <div class="back-link">
-    <a href="/latest/" class="btn">← Back to latest posts</a>
+    <Button variant="cta" href="/latest/">← Back to latest posts</Button>
   </div>
 </Base>
 
@@ -34,34 +35,5 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
     margin-top: 2rem;
     display: flex;
     justify-content: flex-end;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    background: #2A3A2A;
-    color: #C8D4C2;
-    text-decoration: none;
-    font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 20px;
-    cursor: pointer;
-    transition: background 0.18s ease;
-    white-space: nowrap;
-  }
-  .btn:hover { background: #1A2A1A; color: #C8D4C2; }
-
-  :global([data-theme="dark"]) .btn {
-    background: #C8973A;
-    color: #3D2B1A !important;
-  }
-  :global([data-theme="dark"]) .btn:hover {
-    background: #B8872A;
-    color: #3D2B1A !important;
   }
 </style>

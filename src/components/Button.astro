@@ -1,0 +1,130 @@
+---
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'primary' | 'secondary' | 'cta';
+  size?: 'sm' | 'md';
+  disabled?: boolean;
+  [x: string]: any;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  size = 'md',
+  disabled = false,
+  ...rest
+} = Astro.props;
+---
+
+{href ? (
+  <a
+    href={href}
+    class:list={['btn', `btn--${variant}`, size === 'sm' && 'btn--sm']}
+    {...rest}
+  >
+    <slot />
+  </a>
+) : (
+  <button
+    type={type}
+    disabled={disabled}
+    class:list={['btn', `btn--${variant}`, size === 'sm' && 'btn--sm']}
+    {...rest}
+  >
+    <slot />
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 2px solid var(--fg);
+    color: var(--fg);
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    height: 48px;
+    padding: 0 28px;
+    min-width: 140px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.3s, color 0.3s;
+    user-select: none;
+    touch-action: manipulation;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+
+  .btn:hover,
+  .btn:focus {
+    border-color: var(--gold);
+    color: var(--gold);
+    outline: 0;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--sm {
+    height: 38px;
+    padding: 0 20px;
+    min-width: auto;
+  }
+
+  /* CTA variant - matches navigation "Stay Updated" style */
+  .btn--cta {
+    background: #2A3A2A;
+    color: #C8D4C2;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', 'Lato', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 9px 20px;
+    height: auto;
+    min-width: auto;
+    transition: background 0.18s ease;
+  }
+
+  .btn--cta:hover,
+  .btn--cta:focus {
+    background: #1A2A1A;
+    color: #C8D4C2;
+    border: none;
+    outline: 0;
+  }
+
+  /* Dark mode support */
+  :global([data-theme="dark"]) .btn {
+    border-color: var(--text);
+    color: var(--text);
+  }
+
+  :global([data-theme="dark"]) .btn:hover,
+  :global([data-theme="dark"]) .btn:focus {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  :global([data-theme="dark"]) .btn--cta {
+    background: #C8973A;
+    color: #3D2B1A;
+  }
+
+  :global([data-theme="dark"]) .btn--cta:hover,
+  :global([data-theme="dark"]) .btn--cta:focus {
+    background: #B8872A;
+    color: #3D2B1A;
+  }
+</style>

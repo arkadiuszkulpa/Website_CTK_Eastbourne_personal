@@ -92,22 +92,20 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
             )
           ))}
         </div>
-        {slides.length > 1 && (
-          <>
-            <button class="snap-arrow snap-arrow--prev" id="snap-prev" aria-label="Previous slide" aria-disabled="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button class="snap-arrow snap-arrow--next" id="snap-next" aria-label="Next slide">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </>
-        )}
       </div>
       {slides.length > 1 && (
-        <div class="snap-dots" id="snap-dots" aria-hidden="true">
-          {slides.map((_, i) => (
-            <span class={`snap-dot${i === 0 ? ' active' : ''}`}></span>
-          ))}
+        <div class="snap-controls" id="snap-controls">
+          <button class="snap-arrow snap-arrow--prev" id="snap-prev" aria-label="Previous slide" aria-disabled="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="snap-dots" id="snap-dots" aria-hidden="true">
+            {slides.map((_, i) => (
+              <span class={`snap-dot${i === 0 ? ' active' : ''}`}></span>
+            ))}
+          </div>
+          <button class="snap-arrow snap-arrow--next" id="snap-next" aria-label="Next slide">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
       )}
     </div>
@@ -400,12 +398,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     margin: 0;
     width: 100%;
     background: var(--sl-bg);
-    padding: 2.5rem 0;
+    padding: 4.5rem 0;
   }
 
   /* Max-width centred container */
   .snap-inner {
-    max-width: 1140px;
+    max-width: 1140px
     margin: 0 auto;
     padding: 0 0;
   }
@@ -546,6 +544,34 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     align-self: flex-start;
     white-space: nowrap;
   }
+  .card-btn  {
+    display: inline-flex;
+    align-items: center;
+    background: #2A3A2A;
+    color: #C8D4C2;
+    text-decoration: none;
+    font-family: 'Inter', 'Lato', sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    transition: background 0.18s ease;
+    white-space: nowrap;
+  }
+  .card-btn:hover { background: #1A2A1A; color: #C8D4C2; }
+
+  :global([data-theme="dark"]) .card-btn {
+    background: #C8973A;
+    color: #3D2B1A !important;
+  }
+  :global([data-theme="dark"]) .card-btn:hover {
+    background: #B8872A;
+    color: #3D2B1A !important;
+  }
 
   /* Newsletter card — warm gold tint, distinct */
   .newsletter-card { background: rgba(200,151,58,0.1); border-color: rgba(200,151,58,0.35); }
@@ -553,33 +579,49 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .newsletter-tag { color: var(--sl-nl-tag-color); background: var(--sl-nl-tag-bg); }
 
   /* ── Arrows — circle, positioned on the card ── */
+  .snap-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 2rem auto 0;
+    max-width: 150px;
+  }
+
   .snap-arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    /* Sits inside the card: 40px peek + 16px inset from card edge */
+    position: static;
+    transform: none;
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(44,59,42,0.12);
-    color: var(--sl-arrow-color);
-    box-shadow: 0 2px 8px rgba(44,59,42,0.14);
+    background: #2A3A2A;
+    border: 1px solid rgba(44,59,42,0.3);
+    color: #F6F0E9;
     cursor: pointer;
     padding: 0;
     z-index: 3;
-    transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    flex-shrink: 0;
   }
-  .snap-arrow--prev { left: calc(40px + 14px); }
-  .snap-arrow--next { right: calc(40px + 14px); }
+  :global([data-theme="dark"]) .snap-arrow {
+    background: #C8D4C2 !important;
+    border-color: #C8D4C2 !important;
+    color: #222D22 !important;
+  }
+  .snap-arrow--prev { }
+  .snap-arrow--next { }
   .snap-arrow:hover {
-    background: #fff;
-    box-shadow: 0 4px 16px rgba(44,59,42,0.2);
+    background: #C8973A;
+    border-color: #C8973A;
+    color: #3D2B1A;
+  }
+  :global([data-theme="dark"]) .snap-arrow:hover {
+    background: #C8973A !important;
+    border-color: #C8973A !important;
+    color: #3D2B1A !important;
   }
   .snap-arrow[aria-disabled="true"] {
     opacity: 0;
@@ -593,20 +635,28 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     justify-content: center;
     align-items: center;
     gap: 7px;
-    margin-top: 1.25rem;
-    padding: 0 1.5rem;
+    flex: 1;
   }
   .snap-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(44,59,42,0.18);
+    background: #2A3A2A;
     transition: background 0.25s, transform 0.25s, width 0.25s;
     flex-shrink: 0;
   }
   .snap-dot.active {
-    background: var(--sl-accent);
+    background: #2A3A2A;
     transform: scale(1.45);
+  }
+  :global([data-theme="dark"]) .snap-dot {
+    background: #C8D4C2 !important;
+  }
+  :global([data-theme="dark"]) .snap-dot.active {
+    background: #C8D4C2 !important;
+  }
+  :global([data-theme="dark"]) .snap-dot:hover {
+    background: #C8973A !important;
   }
   @media (min-width: 1024px) {
     .snap-dots { display: none; }
@@ -651,9 +701,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     --sl-nl-tag-color:      var(--text-footer-link);
   }
 
-  [data-theme="dark"] .snap-dot { background: rgba(200,212,194,0.15); }
-  [data-theme="dark"] .snap-arrow { background: rgba(34,45,34,0.9); border-color: rgba(61,80,64,0.6); color: #8A9E84; }
-  [data-theme="dark"] .snap-arrow:hover { background: rgba(42,58,42,0.95); }
 
 </style>
 
