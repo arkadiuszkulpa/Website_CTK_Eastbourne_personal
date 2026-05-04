@@ -7,14 +7,14 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
 ---
 
 <Base title="Contact Us">
-  <h1>Contact Us</h1>
+  <h1 class="t-h1">Contact Us</h1>
 
   <div class="contact-layout">
 
     <div class="churches-row">
       <section class="card">
-        <h2 class="card__name">Christ the King</h2>
-        <p class="card__address">
+        <h2 class="t-h2 card__name">Christ the King</h2>
+        <p class="t-body card__address">
           Catholic Church of Christ the King<br />
           3 Princes Rd, Langney<br />
           Eastbourne BN23 6HT
@@ -23,8 +23,8 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
       </section>
 
       <section class="card">
-        <h2 class="card__name">St. Joachim's</h2>
-        <p class="card__address">
+        <h2 class="t-h2 card__name">St. Joachim's</h2>
+        <p class="t-body card__address">
           St. Joachim's<br />
           106 Brodrick Road, Hampden Park<br />
           Eastbourne BN22 9NY
@@ -34,8 +34,8 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
     </div>
 
     <section class="card card--touch">
-      <h2 class="card__name">Get in Touch</h2>
-      <p class="card__address">
+      <h2 class="t-h2 card__name">Get in Touch</h2>
+      <p class="t-body card__address">
         Phone: <a href="tel:01323760048">01323 760048</a><br />
         Email: <a href="mailto:priest.ctk@icloud.com">priest.ctk@icloud.com</a>
       </p>
@@ -61,7 +61,7 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
   }
 
   /* All cards stacked on mobile */
-  @media (max-width: 767px) {
+  @media (max-width: 47.9375em) {
     .churches-row {
       grid-template-columns: 1fr;
     }
@@ -78,15 +78,12 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
 
   .card__name {
     font-family: 'Poppins', sans-serif;
-    font-size: 1rem;
     font-weight: 600;
     color: var(--gold);
     margin: 0;
   }
 
   .card__address {
-    font-size: 0.9rem;
-    line-height: 1.7;
     color: var(--muted);
     margin: 0;
     flex: 1;

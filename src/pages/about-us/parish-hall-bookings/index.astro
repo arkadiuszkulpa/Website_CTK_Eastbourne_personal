@@ -3,19 +3,19 @@ import Base from '../../../layouts/Base.astro';
 ---
 
 <Base title="Parish Hall Bookings" description="Book the parish hall at Christ the King, Eastbourne. Contact us for availability and pricing.">
-  <h1>Parish Hall Bookings</h1>
+  <h1 class="t-h1">Parish Hall Bookings</h1>
 
-  <p>The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
+  <p class="t-body">The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
 
   <div class="booking-info">
     <div class="info-card">
-      <h2>Contact</h2>
-      <p>For enquiries and bookings, please call:</p>
+      <h2 class="t-h2">Contact</h2>
+      <p class="t-body">For enquiries and bookings, please call:</p>
       <p class="phone"><a href="tel:01323760257">01323 760257</a></p>
     </div>
 
     <div class="info-card">
-      <h2>Pricing</h2>
+      <h2 class="t-h2">Pricing</h2>
       <ul>
         <li><strong>£20 per hour</strong></li>
         <li>+ £1.50 per hour for insurance (unless you have your own public liability cover)</li>
@@ -24,14 +24,14 @@ import Base from '../../../layouts/Base.astro';
     </div>
   </div>
 
-  <h2>Conditions of Hire</h2>
-  <p>Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
+  <h2 class="t-h2">Conditions of Hire</h2>
+  <p class="t-body">Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
 
-  <p>If you have any other questions, please <a href="/contact/">contact us</a>.</p>
+  <p class="t-body">If you have any other questions, please <a href="/contact/">contact us</a>.</p>
 
   <div class="diocese-logo">
     <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
+      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" height="82" loading="lazy" decoding="async" />
     </a>
   </div>
 </Base>
@@ -52,17 +52,15 @@ import Base from '../../../layouts/Base.astro';
   }
 
   .info-card h2 {
-    font-size: 1.1rem;
     margin: 0 0 0.75rem;
   }
 
   .info-card p {
     margin: 0 0 0.5rem;
-    line-height: 1.6;
   }
 
   .phone {
-    font-size: 1.5rem;
+    font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.5rem);
     font-weight: 700;
     font-family: 'Playfair Display', Georgia, serif;
   }
@@ -101,16 +99,14 @@ import Base from '../../../layouts/Base.astro';
   .info-card ul li {
     margin-bottom: 0.5rem;
     line-height: 1.55;
-    font-size: 0.95rem;
   }
 
   h2 {
     margin-top: 2rem;
     margin-bottom: 0.5rem;
-    font-size: 1.2rem;
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 47.9375em) {
     .booking-info {
       grid-template-columns: 1fr;
     }

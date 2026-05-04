@@ -12,11 +12,11 @@ const posts = allPosts
 ---
 
 <Base title="Parish News">
-  <h1>Parish News</h1>
-  <p>All recent parish news, newest first.</p>
+  <h1 class="t-h1">Parish News</h1>
+  <p class="t-body">All recent parish news, newest first.</p>
 
   {posts.length === 0 ? (
-    <p>No posts yet.</p>
+    <p class="t-body">No posts yet.</p>
   ) : (
     posts.map((post) => <PostCard post={post} />)
   )}

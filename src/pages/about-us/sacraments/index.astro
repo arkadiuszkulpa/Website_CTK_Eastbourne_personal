@@ -3,46 +3,46 @@ import Base from '../../../layouts/Base.astro';
 ---
 
 <Base title="Holy Sacraments" description="Learn about the seven sacraments of the Catholic Church celebrated at Christ the King and St Joachim's, Eastbourne.">
-  <h1>Holy Sacraments</h1>
+  <h1 class="t-h1">Holy Sacraments</h1>
 
-  <p class="intro">Sacraments are ceremonies pointing to what is sacred, significant and important for Christians. They are celebrations of Christian tradition, life and hope — with dimensions of past, present and future.</p>
+  <p class="t-lead intro">Sacraments are ceremonies pointing to what is sacred, significant and important for Christians. They are celebrations of Christian tradition, life and hope — with dimensions of past, present and future.</p>
 
   <div class="sacraments-grid">
 
     <div class="sacrament-card">
-      <h2>Baptism</h2>
-      <p>Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/">contact the Parish Priest or Parish Deacon</a> to arrange this.</p>
+      <h2 class="t-h2">Baptism</h2>
+      <p class="t-body">Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/">contact the Parish Priest or Parish Deacon</a> to arrange this.</p>
     </div>
 
     <div class="sacrament-card">
-      <h2>Eucharist</h2>
-      <p>The Eucharist is at the heart of the Church's life. Believers receive the body, blood, soul and divinity of Christ. First Communion programmes for children aged 7+ run from September through to Summer, and include parent meetings, children's sessions, communal celebrations and family activities.</p>
+      <h2 class="t-h2">Eucharist</h2>
+      <p class="t-body">The Eucharist is at the heart of the Church's life. Believers receive the body, blood, soul and divinity of Christ. First Communion programmes for children aged 7+ run from September through to Summer, and include parent meetings, children's sessions, communal celebrations and family activities.</p>
     </div>
 
     <div class="sacrament-card">
-      <h2>Confirmation</h2>
-      <p>Confirmation perfects the grace received at Baptism. The programme is for those aged 14+ (Year 10) and involves a series of meetings and a weekend retreat.</p>
+      <h2 class="t-h2">Confirmation</h2>
+      <p class="t-body">Confirmation perfects the grace received at Baptism. The programme is for those aged 14+ (Year 10) and involves a series of meetings and a weekend retreat.</p>
     </div>
 
     <div class="sacrament-card">
-      <h2>Marriage</h2>
-      <p>Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact us</a> well in advance of your intended date.</p>
+      <h2 class="t-h2">Marriage</h2>
+      <p class="t-body">Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact us</a> well in advance of your intended date.</p>
     </div>
 
     <div class="sacrament-card">
-      <h2>Reconciliation</h2>
-      <p>Also known as Confession, Reconciliation is a healing sacrament through which God's forgiveness is given to those who are truly sorry for their sins. Times for Confession are available before weekend Masses — please see the weekly newsletter for details.</p>
+      <h2 class="t-h2">Reconciliation</h2>
+      <p class="t-body">Also known as Confession, Reconciliation is a healing sacrament through which God's forgiveness is given to those who are truly sorry for their sins. Times for Confession are available before weekend Masses — please see the weekly newsletter for details.</p>
     </div>
 
     <div class="sacrament-card">
-      <h2>Anointing of the Sick</h2>
-      <p>The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact the parish</a> if you or a loved one would benefit from this sacrament.</p>
+      <h2 class="t-h2">Anointing of the Sick</h2>
+      <p class="t-body">The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact the parish</a> if you or a loved one would benefit from this sacrament.</p>
     </div>
 
     <div class="sacrament-card">
-      <h2>Holy Orders</h2>
-      <p>Holy Orders is the sacrament of ordained ministry — priesthood and diaconate. Those who feel called to explore a vocation are encouraged to speak with the Parish Priest or contact the Diocesan Vocations Director:</p>
-      <p><strong>Rev Con Foley</strong><br>
+      <h2 class="t-h2">Holy Orders</h2>
+      <p class="t-body">Holy Orders is the sacrament of ordained ministry — priesthood and diaconate. Those who feel called to explore a vocation are encouraged to speak with the Parish Priest or contact the Diocesan Vocations Director:</p>
+      <p class="t-body"><strong>Rev Con Foley</strong><br>
       Tel: 01932 842643<br>
       Email: <a href="mailto:vocations@dabnet.org">vocations@dabnet.org</a><br>
       <a href="https://www.abdiocese.org.uk/faith/vocations" target="_blank" rel="noopener noreferrer">Diocese of Arundel &amp; Brighton — Vocations</a></p>
@@ -50,19 +50,17 @@ import Base from '../../../layouts/Base.astro';
 
   </div>
 
-  <p class="footnote">The Latin word <em>sacramentum</em> means "a sign of the sacred." Catholics and Orthodox Christians recognise seven sacraments.</p>
+  <p class="t-meta footnote">The Latin word <em>sacramentum</em> means "a sign of the sacred." Catholics and Orthodox Christians recognise seven sacraments.</p>
 
   <div class="diocese-logo">
     <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
+      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" height="82" loading="lazy" decoding="async" />
     </a>
   </div>
 </Base>
 
 <style>
   .intro {
-    font-size: 1.05rem;
-    line-height: 1.75;
     margin-bottom: 2.5rem;
     color: var(--muted);
   }
@@ -83,28 +81,24 @@ import Base from '../../../layouts/Base.astro';
   }
 
   .sacrament-card h2 {
-    font-size: 1.1rem;
     margin: 0 0 0.6rem;
     color: var(--fg);
   }
 
   .sacrament-card p {
     margin: 0 0 0.5rem;
-    font-size: 0.95rem;
-    line-height: 1.65;
   }
 
   .sacrament-card p:last-child { margin-bottom: 0; }
 
   .footnote {
-    font-size: 0.875rem;
     color: var(--muted);
     border-top: 1px solid var(--border);
     padding-top: 1.25rem;
     font-style: italic;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 47.9375em) {
     .sacraments-grid {
       grid-template-columns: 1fr;
     }

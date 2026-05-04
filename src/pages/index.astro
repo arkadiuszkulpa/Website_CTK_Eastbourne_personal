@@ -55,15 +55,15 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   <section class="snap-section" id="latest-posts" aria-label="Latest parish posts">
     <div class="snap-inner">
-      <h2 class="section-heading">Latest News</h2>
+      <h2 class="t-h2 section-heading">Latest News</h2>
       <div class="slider-wrapper">
         <div class="snap-track" id="snap-track" role="list">
           {slides.length === 0 ? (
             <article class="snap-slide news-card" role="listitem">
               <div class="card-link">
                 <span class="card-tag">Coming soon</span>
-                <h3>New content on its way</h3>
-                <p class="card-body">
+                <h3 class="t-h3">New content on its way</h3>
+                <p class="t-body card-body">
                   Fresh news and newsletters will be appearing here shortly.
                   Visit the <a href="/latest/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
                 </p>
@@ -74,7 +74,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
               <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
                 <a href="/newsletter/" class="card-link">
                   <span class="card-tag newsletter-tag">Newsletter</span>
-                  <h3>This week's newsletter is out</h3>
+                  <h3 class="t-h3">This week's newsletter is out</h3>
                   <time datetime={slide.item.data.date.toISOString()}>
                     {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </time>
@@ -87,7 +87,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
                   {slide.item.data.tags.length > 0 && (
                     <span class="card-tag">{slide.item.data.tags[0]}</span>
                   )}
-                  <h3>{slide.item.data.title}</h3>
+                  <h3 class="t-h3">{slide.item.data.title}</h3>
                   <time datetime={slide.item.data.date.toISOString()}>
                     {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </time>
@@ -130,7 +130,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     let current = 0;
     let navigating = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const desktopFull = window.matchMedia('(min-width: 1024px)');
+    const desktopFull = window.matchMedia('(min-width: 64em)');
 
     function isFullDesktop() { return desktopFull.matches; }
 
@@ -201,7 +201,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       const target = document.querySelector(href);
       if (!target) return;
       e.preventDefault();
-      const navHeight = document.querySelector('.site-header')?.offsetHeight ?? 64;
+      const navHeight = document.querySelector('.site-header')?.offsetHeight ?? 56;
       const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
       window.scrollTo({ top: top, behavior: 'smooth' });
     });
@@ -226,15 +226,22 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     box-shadow: 0 2px 20px rgba(0,0,0,0.5);
   }
 
-  /* ── Hero ── */
+  /* ── Hero — min-height tracks sticky header (56 tablet / 64 desktop / 60 phone) ── */
   .hero {
     background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 64px);
+    min-height: calc(100vh - 56px);
+    min-height: calc(100dvh - 56px);
     padding: clamp(48px, 6vw, 96px) clamp(24px, 5vw, 64px);
     text-align: center;
+  }
+  @media (min-width: 64em) {
+    .hero {
+      min-height: calc(100vh - 64px);
+      min-height: calc(100dvh - 64px);
+    }
   }
 
   .hero__inner {
@@ -306,7 +313,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .hero__scroll:hover { color: var(--gold); }
   .hero__scroll-label {
     font-family: 'Poppins', sans-serif;
-    font-size: 10px;
+    font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -320,8 +327,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   /* ── mobile <768px ── */
-  @media (max-width: 767px) {
-    .hero { min-height: calc(100vh - 60px); }
+  @media (max-width: 47.9375em) {
+    .hero { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }
     .hero__buttons { flex-direction: column; align-items: center; }
   }
 
@@ -363,7 +370,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   /* ── Section heading ── */
   .section-heading {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.5rem;
     font-weight: 700;
     color: var(--sl-heading);
     margin: 0 0 2rem;
@@ -426,7 +432,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   /* Desktop 1024px+: static 3-col grid, no scroll */
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .snap-track {
       overflow-x: visible;
       scroll-snap-type: none;
@@ -478,7 +484,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .card-tag {
     display: inline-block;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -493,14 +499,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .news-card h3 {
     margin: 0 0 0.45rem;
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.05rem;
-    line-height: 1.35;
     color: var(--sl-title);
   }
 
   .news-card time {
     font-family: 'Poppins', sans-serif;
-    font-size: 0.67rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--sl-time);
     letter-spacing: 0.06em;
@@ -508,7 +512,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     margin-bottom: 0.75rem;
   }
 
-  .card-body { font-size: 0.88rem; color: var(--sl-text); line-height: 1.6; margin: 0.2rem 0 0; }
+  .card-body { color: var(--sl-text); margin: 0.2rem 0 0; }
   .card-body a { color: var(--sl-accent); }
 
   .btn-more {
@@ -520,16 +524,24 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     background: var(--sl-btn-bg);
     color: var(--sl-btn-text);
     font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 8px;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     border: none;
     border-radius: 8px;
-    padding: 10px;
+    padding: 0.5rem 0.75rem;
+    min-height: 38px;
     cursor: pointer;
     transition: background 0.18s ease;
     white-space: nowrap;
+  }
+  @media (min-width: 64em) {
+    .btn-more {
+      min-height: 44px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.8125rem;
+    }
   }
   .btn-more:hover { background: var(--sl-btn-bg-hover); color: var(--sl-btn-text); }
 
@@ -563,8 +575,8 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     justify-content: center;
     position: static;
     transform: none;
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: var(--sl-arrow-bg-solid);
     border: 1px solid var(--sl-btn-border);
@@ -627,13 +639,20 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   [data-theme="dark"] .snap-dot:hover {
     background: var(--sl-accent);
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .snap-dots { display: none; }
     .snap-arrow { display: none; }
   }
 
-  .snap-section { scroll-margin-top: 64px; }
-  @media (max-width: 767px) { .snap-section { scroll-margin-top: 60px; } }
+  /* Mobile-first base (44px) is now in the main rules. Desktop ≥64em hides snap-arrow entirely. */
+
+  .snap-section { scroll-margin-top: 56px; }
+  @media (min-width: 64em) {
+    .snap-section { scroll-margin-top: 64px; }
+  }
+  @media (max-width: 47.9375em) {
+    .snap-section { scroll-margin-top: 60px; }
+  }
 
   /* ── Dark mode overrides ── */
   html[data-theme="dark"] .hero          { background: var(--bg); }

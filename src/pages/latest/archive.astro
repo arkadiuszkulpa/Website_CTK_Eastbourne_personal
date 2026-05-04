@@ -10,11 +10,11 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
 ---
 
 <Base title="News Archive">
-  <h1>News Archive</h1>
-  <p class="archive-desc">Older parish news, sorted by date.</p>
+  <h1 class="t-h1">News Archive</h1>
+  <p class="t-lead archive-desc">Older parish news, sorted by date.</p>
 
   {posts.length === 0 ? (
-    <p>No archived posts yet.</p>
+    <p class="t-body">No archived posts yet.</p>
   ) : (
     posts.map((post) => <PostCard post={post} />)
   )}
@@ -27,8 +27,6 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
 <style>
   .archive-desc {
     color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.7;
   }
 
   .back-link {

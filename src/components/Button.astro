@@ -38,6 +38,7 @@ const {
 )}
 
 <style>
+  /* Mobile-first base: smaller. Desktop ≥64em scales up for visual presence on big screens. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -46,13 +47,13 @@ const {
     border: 2px solid var(--fg);
     color: var(--fg);
     font-family: 'Poppins', sans-serif;
-    font-size: 11px;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    height: 48px;
-    padding: 0 28px;
-    min-width: 140px;
+    height: 40px;
+    padding: 0 0.95rem;
+    min-width: 116px;
     text-decoration: none;
     cursor: pointer;
     transition: border-color 0.3s, color 0.3s;
@@ -61,12 +62,24 @@ const {
     box-sizing: border-box;
     white-space: nowrap;
   }
+  @media (min-width: 64em) {
+    .btn {
+      height: 44px;
+      padding: 0 1.1rem;
+      font-size: 0.8125rem;
+      min-width: 124px;
+    }
+  }
 
-  .btn:hover,
-  .btn:focus {
+  .btn:hover {
     border-color: var(--gold);
     color: var(--gold);
-    outline: 0;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-color: var(--gold);
+    color: var(--gold);
   }
 
   .btn:disabled {
@@ -75,9 +88,12 @@ const {
   }
 
   .btn--sm {
-    height: 38px;
-    padding: 0 20px;
+    height: 36px;
+    padding: 0 0.7rem;
     min-width: auto;
+  }
+  @media (min-width: 64em) {
+    .btn--sm { height: 40px; padding: 0 0.85rem; }
   }
 
   /* CTA variant - matches navigation "Stay Updated" style */
@@ -87,22 +103,32 @@ const {
     border: none;
     border-radius: 8px;
     font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 10px;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 9px 20px;
-    height: auto;
+    padding: 0.45rem 0.85rem;
+    min-height: 38px;
     min-width: auto;
     transition: background 0.18s ease;
   }
+  @media (min-width: 64em) {
+    .btn--cta {
+      min-height: 44px;
+      padding: 0.625rem 1rem;
+      font-size: 0.8125rem;
+    }
+  }
 
-  .btn--cta:hover,
-  .btn--cta:focus {
+  .btn--cta:hover {
     background: #1A2A1A;
     color: #C8D4C2;
-    border: none;
-    outline: 0;
+  }
+  .btn--cta:focus-visible {
+    background: #1A2A1A;
+    color: #C8D4C2;
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
 
   .btn--compact {
@@ -116,32 +142,42 @@ const {
     border: none;
     border-radius: 8px;
     font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 8px;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 10px;
+    padding: 0.45rem 0.75rem;
     min-width: auto;
-    height: auto;
+    min-height: 38px;
     transition: background 0.18s ease;
   }
+  @media (min-width: 64em) {
+    .btn--compact {
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.8125rem;
+    }
+  }
 
-  .btn--compact:hover,
-  .btn--compact:focus {
+  .btn--compact:hover {
     background: #1A2A1A;
     color: #C8D4C2;
-    border: none;
-    outline: 0;
+  }
+  .btn--compact:focus-visible {
+    background: #1A2A1A;
+    color: #C8D4C2;
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
 
   /* Dark mode support */
   :global([data-theme="dark"]) .btn {
-    border-color: var(--text);
-    color: var(--text);
+    border-color: var(--text-light);
+    color: var(--text-light);
   }
 
   :global([data-theme="dark"]) .btn:hover,
-  :global([data-theme="dark"]) .btn:focus {
+  :global([data-theme="dark"]) .btn:focus-visible {
     border-color: var(--gold);
     color: var(--gold);
   }
@@ -152,7 +188,7 @@ const {
   }
 
   :global([data-theme="dark"]) .btn--cta:hover,
-  :global([data-theme="dark"]) .btn--cta:focus {
+  :global([data-theme="dark"]) .btn--cta:focus-visible {
     background: #B8872A;
     color: #3D2B1A;
   }
@@ -163,7 +199,7 @@ const {
   }
 
   :global([data-theme="dark"]) .btn--compact:hover,
-  :global([data-theme="dark"]) .btn--compact:focus {
+  :global([data-theme="dark"]) .btn--compact:focus-visible {
     background: #B8872A;
     color: #3D2B1A;
   }

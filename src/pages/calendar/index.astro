@@ -3,15 +3,14 @@ import Base from '../../layouts/Base.astro';
 ---
 
 <Base title="Parish Calendar" description="The live parish calendar for Christ the King & St Joachim's, Eastbourne — Mass times, intentions and events.">
-  <h1>Parish Calendar</h1>
-  <p class="calendar-desc">Our live parish calendar, managed by Fr Neil with the latest Mass times, intentions and events.</p>
+  <h1 class="t-h1">Parish Calendar</h1>
+  <p class="t-lead calendar-desc">Our live parish calendar, managed by Fr Neil with the latest Mass times, intentions and events.</p>
 
   <div class="calendar-wrapper">
     <iframe
       src="https://calendar.google.com/calendar/embed?src=bca411d32a18610a66b1c02d234e474da3442a4c010effca2d56f0e785c8b76c%40group.calendar.google.com&ctz=Europe%2FLondon&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=1&showTabs=1&showCalendars=1&hl=en"
       style="border: 0"
       width="100%"
-      height="640"
       frameborder="0"
       scrolling="no"
       title="Parish Calendar"
@@ -22,9 +21,7 @@ import Base from '../../layouts/Base.astro';
 
 <style>
   .calendar-desc {
-    font-size: 0.95rem;
     color: var(--muted);
-    line-height: 1.7;
     margin-bottom: 2rem;
   }
 
@@ -35,13 +32,10 @@ import Base from '../../layouts/Base.astro';
     box-shadow: 0 4px 20px rgba(44,59,42,0.08);
   }
 
-  .calendar-wrapper iframe { display: block; }
-
-  @media (max-width: 767px) {
-    .calendar-wrapper iframe { height: 480px; }
-  }
-
-  @media (max-width: 479px) {
-    .calendar-wrapper iframe { height: 380px; }
+  .calendar-wrapper iframe {
+    display: block;
+    width: 100%;
+    height: clamp(420px, 70vh, 720px);
+    height: clamp(420px, 70dvh, 720px);
   }
 </style>

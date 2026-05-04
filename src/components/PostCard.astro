@@ -25,7 +25,7 @@ const href = `/latest/${post.slug}`;
 
 <article class="post-card">
   <div class="post-content">
-    <h2>
+    <h2 class="t-h2">
       <a href={href} class="main-link">
         {post.data.title}
         <svg 
@@ -47,9 +47,9 @@ const href = `/latest/${post.slug}`;
       </a>
     </h2>
     
-    {post.data.summary && <p class="summary">{post.data.summary}</p>}
+    {post.data.summary && <p class="t-body summary">{post.data.summary}</p>}
     
-    <p class="meta">
+    <p class="t-meta meta">
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
@@ -79,7 +79,6 @@ const href = `/latest/${post.slug}`;
 
 .post-card h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.25rem;
   line-height: 1.4; /* Slightly more height looks better for inline icons */
 }
 
@@ -122,12 +121,9 @@ const href = `/latest/${post.slug}`;
 .post-card .summary {
   margin: 0.5rem 0;
   color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.6;
 }
 
 .post-card .meta {
-  font-size: 0.65rem;
   color: var(--fg);
   margin-top: 0.5rem;
 }
@@ -138,7 +134,7 @@ const href = `/latest/${post.slug}`;
   outline-offset: 8px;
 }
 
-  .post-card .meta { color: var(--text-copyright); font-size: 0.55rem; margin: 0 0 15px; text-align: left; }
+  .post-card .meta { color: var(--text-copyright); margin: 0 0 15px; text-align: left; }
   .post-card > p { color: var(--fg); }
 
   /* Dark mode: improve news card visibility */

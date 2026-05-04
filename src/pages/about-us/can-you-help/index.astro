@@ -4,11 +4,11 @@ import Button from '../../../components/Button.astro';
 ---
 
 <Base title="Can You Help?" description="Find out how you can volunteer and support the parish community at Christ the King and St Joachim's, Eastbourne.">
-  <h1>Can You Help?</h1>
+  <h1 class="t-h1">Can You Help?</h1>
 
-  <p class="lead">We need to remember that the parish is our community of faith to which I belong — not just a service I access.</p>
+  <p class="t-lead lead">We need to remember that the parish is our community of faith to which I belong — not just a service I access.</p>
 
-  <p>The parish can only run effectively if parishioners offer help where it is needed. We are currently looking for volunteers to assist with the following:</p>
+  <p class="t-body">The parish can only run effectively if parishioners offer help where it is needed. We are currently looking for volunteers to assist with the following:</p>
 
   <ul class="help-list">
     <li>Parents to volunteer to help support and lead children's liturgy in both churches</li>
@@ -21,7 +21,7 @@ import Button from '../../../components/Button.astro';
     <li>Catechists to help re-establish sacramental programmes in both churches</li>
   </ul>
 
-  <p>Your parish priest and deacon cannot do all this on their own, but will offer guidance and support to those who do — for the love of God and the community — step forward.</p>
+  <p class="t-body">Your parish priest and deacon cannot do all this on their own, but will offer guidance and support to those who do — for the love of God and the community — step forward.</p>
 
   <div class="cta">
     <Button href="/contact/" variant="cta">Get in touch</Button>
@@ -29,16 +29,14 @@ import Button from '../../../components/Button.astro';
 
   <div class="diocese-logo">
     <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
+      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" height="82" loading="lazy" decoding="async" />
     </a>
   </div>
 </Base>
 
 <style>
   .lead {
-    font-size: 1.1rem;
     font-style: italic;
-    line-height: 1.75;
     color: var(--muted);
     margin-bottom: 1.25rem;
   }
