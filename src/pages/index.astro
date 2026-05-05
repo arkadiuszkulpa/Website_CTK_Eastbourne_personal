@@ -45,12 +45,10 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       <h1 class="hero__title">The parish of Christ the King<br />with St. Joachim's</h1>
       <p class="hero__location">Eastbourne</p>
       <div class="hero__divider"></div>
-      <p class="hero__desc">You are most welcome here</p>
     </div>
-  </section>
 
-  {/* ── Get Involved: Parish Groups ── */}
-  <section class="groups-section">
+    {/* ── Get Involved: Parish Groups ── */}
+    <div class="hero__groups">
     <div class="groups-inner">
       <h2 class="groups-heading t-h2">Get Involved</h2>
       <p class="groups-sub t-body">Join one of our parish groups and deepen your faith</p>
@@ -80,6 +78,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
           contactLabel="Join us"
         />
       </div>
+    </div>
     </div>
   </section>
 
@@ -401,14 +400,10 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     margin: 0 0 24px;
   }
 
-  .hero__desc {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(1rem, 1.4vw, 1.25rem);
-    font-weight: 400;
-    font-style: italic;
-    color: var(--muted);
-    line-height: 1.7;
-    margin: 0 0 36px;
+  /* ── Hero Groups Container ── */
+  .hero__groups {
+    width: 100%;
+    margin-top: clamp(2rem, 4vw, 3rem);
   }
 
   /* ── mobile <768px ── */
@@ -916,7 +911,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   html[data-theme="dark"] .hero__title   { color: var(--fg); }
   html[data-theme="dark"] .hero__location { color: var(--gold); }
   html[data-theme="dark"] .hero__divider  { background: var(--gold); }
-  html[data-theme="dark"] .hero__desc     { color: var(--muted); }
 
   html[data-theme="dark"] .snap-section {
     --sl-bg:                var(--bg);
@@ -963,12 +957,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: var(--news-card-meta);
   }
 
-  /* ── Groups Section ── */
-  .groups-section {
-    padding: clamp(1.5rem, 4vw, 2.5rem) 0;
-    background: var(--bg);
-  }
-
+  /* ── Groups Section (now inside hero) ── */
   .groups-inner {
     max-width: 72rem;
     margin: 0 auto;
