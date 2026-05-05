@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { homepageSchema, postSchema } from './schemas';
+import { homepageSchema, postSchema, siteSettingsSchema } from './schemas';
 
 const homepage = defineCollection({
   type: 'data',
@@ -11,4 +11,9 @@ const posts = defineCollection({
   schema: postSchema,
 });
 
-export const collections = { posts, homepage };
+const siteSettings = defineCollection({
+  type: 'data',
+  schema: siteSettingsSchema,
+});
+
+export const collections = { posts, homepage, siteSettings };

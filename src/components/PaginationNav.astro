@@ -1,0 +1,83 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  prevUrl: string | undefined;
+  nextUrl: string | undefined;
+}
+
+const { currentPage, lastPage, prevUrl, nextUrl } = Astro.props;
+---
+
+<nav class="pagination-nav" aria-label="Pagination navigation">
+  <div class="pagination-nav__controls">
+    {prevUrl ? (
+      <Button href={prevUrl} variant="primary" size="sm" rel="prev" class="pagination-nav__btn" style="border-radius: 8px;">
+        ← Prev
+      </Button>
+    ) : (
+      <Button variant="primary" size="sm" disabled aria-disabled="true" class="pagination-nav__btn" style="border-radius: 8px;">
+        ← Prev
+      </Button>
+    )}
+
+    <span class="pagination-nav__info">
+      Page {currentPage} of {lastPage}
+    </span>
+
+    {nextUrl ? (
+      <Button href={nextUrl} variant="primary" size="sm" rel="next" class="pagination-nav__btn" style="border-radius: 8px;">
+        Next →
+      </Button>
+    ) : (
+      <Button variant="primary" size="sm" disabled aria-disabled="true" class="pagination-nav__btn" style="border-radius: 8px;">
+        Next →
+      </Button>
+    )}
+  </div>
+</nav>
+
+<style>
+  .pagination-nav {
+    display: flex;
+    justify-content: center;
+    margin: 2.5rem 0 0;
+  }
+
+  .pagination-nav__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    flex-wrap: wrap;
+  }
+
+  .pagination-nav__info {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(0.875rem, 1.5vw, 1rem);
+    line-height: 1.4;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  :global([data-theme='dark']) .pagination-nav__info {
+    color: var(--text-light);
+  }
+
+  /* Mobile: tighter spacing */
+  @media (max-width: 47.9375em) {
+    .pagination-nav__controls {
+      gap: 0.75rem;
+    }
+
+    .pagination-nav__info {
+      font-size: 0.8rem;
+      order: 3;
+      width: 100%;
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+  }
+</style>

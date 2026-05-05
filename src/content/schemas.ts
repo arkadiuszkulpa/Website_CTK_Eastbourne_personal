@@ -7,6 +7,10 @@ export const homepageSchema = z.object({
   heroImage: z.string().optional(),
 });
 
+export const siteSettingsSchema = z.object({
+  postsPerPage: z.number().int().min(1).max(20).default(5),
+});
+
 export const postSchema = z.object({
   title: z.string(),
   date: z.coerce.date(),
@@ -18,3 +22,4 @@ export const postSchema = z.object({
 
 export type Post = z.infer<typeof postSchema>;
 export type Homepage = z.infer<typeof homepageSchema>;
+export type SiteSettings = z.infer<typeof siteSettingsSchema>;

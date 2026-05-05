@@ -224,6 +224,22 @@ export function renderCollections(site) {
         fields:
           - { label: "Hero Background Image", name: heroImage, widget: image, required: false }
 
+  - name: siteSettings
+    label: Site Settings
+    files:
+      - name: index
+        label: Site Settings
+        file: src/content/site-settings/index.json
+        fields:
+          - label: Posts Per Page
+            name: postsPerPage
+            widget: number
+            value_type: int
+            min: 1
+            max: 20
+            default: 5
+            hint: "Controls how many posts are shown per page on the Latest page. Admins can change this at any time."
+
   - name: posts
     label: Posts
     label_singular: Post
@@ -244,7 +260,7 @@ ${tagsField}
         widget: select
         default: published
         options: [draft, published, archived]
-        hint: "Drafts are hidden. The Latest page lists the 6 newest published items; older published items and anything set to Archived appear on the Archive page."
+        hint: "Drafts are hidden. Published and archived non-newsletter posts are shown on the Latest page with pagination."
       - { label: Body, name: body, widget: markdown, required: true }
 `;
 }
