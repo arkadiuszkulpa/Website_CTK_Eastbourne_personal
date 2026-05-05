@@ -40,15 +40,13 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   footerClass="home-footer"
 >
   <section slot="hero" class="hero">
-    <div class="hero__inner">
-      <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
-      <h1 class="hero__title">The parish of Christ the King<br />with St. Joachim's</h1>
-      <p class="hero__location">Eastbourne</p>
-      <div class="hero__divider"></div>
-    </div>
+    <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
+    <h1 class="hero__title">The parish of Christ the King<br />with St. Joachim's</h1>
+    <p class="hero__location">Eastbourne</p>
+  </section>
 
-    {/* ── Get Involved: Parish Groups ── */}
-    <div class="hero__groups">
+  {/* ── Get Involved: Parish Groups ── */}
+  <section class="groups-section">
     <div class="groups-inner">
       <h2 class="groups-heading t-h2">Get Involved</h2>
       <p class="groups-sub t-body">Join one of our parish groups and deepen your faith</p>
@@ -78,7 +76,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
           contactLabel="Join us"
         />
       </div>
-    </div>
     </div>
   </section>
 
@@ -114,7 +111,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
                   <time datetime={slide.item.data.date.toISOString()}>
                     {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </time>
-                  <span class="btn-more">More</span>
+                  <span class="card-more">More<span aria-hidden="true"> →</span></span>
                 </a>
               </article>
             ) : (
@@ -127,7 +124,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
                   <time datetime={slide.item.data.date.toISOString()}>
                     {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </time>
-                  <span class="btn-more">More</span>
+                  <span class="card-more">More<span aria-hidden="true"> →</span></span>
                 </a>
               </article>
             )
@@ -348,18 +345,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .hero {
     background: var(--bg);
     display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 5vw, 4rem);
-    padding-top: clamp(2rem, 5vw, 3rem);
-    text-align: center;
-  }
-
-  .hero__inner {
-    display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
+    text-align: center;
     max-width: 680px;
+    margin: clamp(2rem, 6vw, 5rem) auto 0;
   }
 
   .hero__diocese {
@@ -389,7 +380,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--gold);
-    margin: 0 0 24px;
+    margin: 0;
   }
 
   .hero__divider {
@@ -398,12 +389,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     background: var(--gold);
     border-radius: 2px;
     margin: 0 0 24px;
-  }
-
-  /* ── Hero Groups Container ── */
-  .hero__groups {
-    width: 100%;
-    margin-top: clamp(2rem, 4vw, 3rem);
   }
 
   /* ── mobile <768px ── */
@@ -470,9 +455,13 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .section-heading {
     font-family: 'Playfair Display', Georgia, serif;
     font-weight: 700;
-    color: var(--sl-heading);
-    margin: 0 0 2rem;
+    color: var(--accent);
+    margin: clamp(2rem, 5vw, 3.5rem) 0 2rem;
     text-align: center;
+  }
+
+  html[data-theme="dark"] .section-heading {
+    color: var(--gold);
   }
 
   /* ── Carousel layout ── */
@@ -692,43 +681,21 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .card-body { color: var(--sl-text); margin: 0.2rem 0 0; }
   .card-body a { color: var(--sl-accent); }
 
-  .btn-more {
+  .card-more {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 0.3rem;
     margin-top: auto;
     align-self: flex-end;
-    background: var(--sl-btn-bg);
-    color: var(--sl-btn-text);
     font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    border: none;
-    border-radius: 8px;
-    padding: 0.5rem 0.75rem;
-    min-height: 38px;
-    cursor: pointer;
-    transition: background 0.18s ease;
+    color: var(--accent);
+    transition: color 0.2s ease;
     white-space: nowrap;
   }
-  @media (min-width: 64em) {
-    .btn-more {
-      min-height: 44px;
-      padding: 0.6rem 0.85rem;
-      font-size: 0.8125rem;
-    }
-  }
-  .btn-more:hover { background: var(--sl-btn-bg-hover); color: var(--sl-btn-text); }
-
-  html[data-theme="dark"] .btn-more {
-    background: var(--sl-btn-bg);
-    color: var(--sl-btn-text);
-  }
-  html[data-theme="dark"] .btn-more:hover {
-    background: var(--sl-btn-bg-hover);
-    color: var(--sl-btn-text);
+  .card-link:hover .card-more {
+    color: var(--gold);
   }
 
   /* Newsletter: ta sama powierzchnia i tag co karty postów (.card-tag / --sl-tag-*) */
@@ -956,12 +923,22 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   html[data-theme="dark"] .snap-section .news-card time {
     color: var(--news-card-meta);
   }
+  html[data-theme="dark"] .snap-section .card-more {
+    color: var(--gold);
+  }
+  html[data-theme="dark"] .snap-section .card-link:hover .card-more {
+    color: var(--text-light);
+  }
 
-  /* ── Groups Section (now inside hero) ── */
+  /* ── Groups Section ── */
+  .groups-section {
+    padding: clamp(1.5rem, 4vw, 2.5rem) 0;
+    background: var(--bg);
+  }
+
   .groups-inner {
     max-width: 72rem;
     margin: 0 auto;
-    padding-inline: clamp(1rem, 3vw, 2.5rem);
   }
 
   .groups-heading {
