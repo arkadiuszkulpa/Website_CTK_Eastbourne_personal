@@ -1,5 +1,5 @@
 ---
-title: PROFESSION OF FAITH and OATH OF FIDELITY
+title: Profgession of Faith and Oath of Fidelity by Neil Taylor
 date: 2026-05-05T12:29:00
 tags:
   - news
