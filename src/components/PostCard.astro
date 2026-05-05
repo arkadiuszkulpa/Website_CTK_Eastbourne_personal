@@ -17,6 +17,14 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
 <article class="post-card">
   <a href={href} class="post-card__link">
     <div class="post-content">
+      {post.data.tags.length > 0 && (
+        <div class="post-tags" aria-label="Post tags">
+          {post.data.tags.map((tag) => (
+            <span class="post-tag">{tag}</span>
+          ))}
+        </div>
+      )}
+
       <h2 class="t-h2 post-card__title">
         {post.data.title}
         <svg
@@ -73,6 +81,9 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
     transition: transform 0.2s ease;
     color: var(--news-card-title);
   }
+  :global(html[data-theme="dark"]) .arrow-icon {
+    color: var(--gold);
+  }
 
   .post-card__link:hover .arrow-icon {
     transform: translateX(5px);
@@ -80,12 +91,40 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
 
   .post-card .summary {
     margin: 0.5rem 0;
-    color: var(--news-card-body);
+    color: var(--muted);
   }
 
   .post-card .meta {
     color: var(--news-card-meta);
     margin: 0 0 15px;
     text-align: left;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 0.65rem;
+  }
+
+  .post-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #5c4a3a;
+    background: rgba(180, 145, 70, 0.22);
+    border-radius: 4px;
+    padding: 0.2rem 0.55rem;
+    line-height: 1.2;
+  }
+  :global(html[data-theme="dark"]) .post-tag {
+    color: var(--text-light);
+    background: rgba(255, 255, 255, 0.12);
   }
 </style>

@@ -365,12 +365,17 @@ const path = Astro.url.pathname;
         --news-card-meta: rgba(245, 240, 232, 0.78);
       }
       [data-theme="dark"] body { color: var(--fg); background: var(--bg); }
+      [data-theme="dark"] p { color: var(--muted); }
       [data-theme="dark"] h1 {
         color: var(--gold);
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
-      html { height: 100%; }
+      html {
+        height: 100%;
+        overflow-x: clip;
+        overscroll-behavior-x: none;
+      }
       body {
         font-family: 'Inter', 'Lato', Georgia, serif;
         color: var(--fg);
@@ -380,7 +385,8 @@ const path = Astro.url.pathname;
         display: flex;
         flex-direction: column;
         /* Poziomy overflow z karuzeli / 100vw — na html psuje czasem sticky; body jest bezpieczniejsze. */
-        overflow-x: hidden;
+        overflow-x: clip;
+        overscroll-behavior-x: none;
       }
       h1, h2, h3, h4 {
         font-family: 'Playfair Display', Georgia, serif;
@@ -390,6 +396,12 @@ const path = Astro.url.pathname;
         color: var(--accent);
         line-height: 1.2;
         margin: 0 0 1rem;
+      }
+      /* Subpages: center all H1 headings with larger vertical rhythm (home uses .home-main and is excluded). */
+      .site-main:not(.home-main) h1 {
+        text-align: center;
+        margin-top: clamp(1.75rem, 4.5vw, 3.5rem);
+        margin-bottom: clamp(1.75rem, 4.8vw, 3.25rem);
       }
       h2 {
         line-height: 1.3;
@@ -1067,6 +1079,9 @@ const path = Astro.url.pathname;
         justify-content: center;
         width: 100%;
         box-sizing: border-box;
+      }
+      .site-main:not(.home-main) .diocese-logo {
+        margin-top: clamp(2rem, 5vw, 4rem);
       }
       .site-main:has(.diocese-logo) + .site-footer {
         margin-top: clamp(1rem, 2vw, 1.5rem);

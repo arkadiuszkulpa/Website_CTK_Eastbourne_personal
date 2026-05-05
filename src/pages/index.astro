@@ -420,6 +420,15 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   @media (max-width: 47.9375em) {
     .hero { min-height: calc(100vh - 60px); min-height: calc(100dvh - 60px); }
     .hero__buttons { flex-direction: column; align-items: center; }
+    .home-main,
+    .hero,
+    .snap-section,
+    .snap-inner,
+    .slider-wrapper,
+    .snap-track {
+      max-width: 100%;
+      overflow-x: clip;
+    }
   }
 
   /* ── Slider CSS variables — te same co mega nav (.mega-about-card w Base.astro) ── */
@@ -496,16 +505,13 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     box-sizing: border-box;
   }
 
-  /* Phone: full-bleed width */
+  /* Phone: keep natural flow to avoid horizontal page drift */
   @media (max-width: 47.9375em) {
     .snap-section {
-      position: relative;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(100vw, 100dvw);
-      max-width: min(100vw, 100dvw);
-      margin-left: 0;
-      margin-right: 0;
+      position: static;
+      transform: none;
+      width: 100%;
+      max-width: 100%;
     }
   }
 
@@ -702,7 +708,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     align-items: center;
     justify-content: center;
     margin-top: auto;
-    align-self: flex-start;
+    align-self: flex-end;
     background: var(--sl-btn-bg);
     color: var(--sl-btn-text);
     font-family: 'Inter', 'Lato', sans-serif;
@@ -785,6 +791,10 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     z-index: 3;
     transition: background 0.2s, border-color 0.2s, color 0.2s;
     flex-shrink: 0;
+  }
+  .snap-arrow svg {
+    width: 14px;
+    height: 14px;
   }
   html[data-theme="dark"] .snap-arrow {
     background: var(--sl-arrow-bg-solid);
@@ -888,6 +898,23 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
   @media (max-width: 47.9375em) {
     .snap-section { scroll-margin-top: 60px; }
+    .snap-controls {
+      margin-top: 1rem;
+      gap: 4px;
+      padding-inline: 4px;
+    }
+    .snap-arrow {
+      width: 36px;
+      height: 36px;
+    }
+    .snap-arrow svg {
+      width: 12px;
+      height: 12px;
+    }
+    .snap-dot {
+      width: 24px;
+      height: 24px;
+    }
   }
 
   /* ── Dark mode overrides ── */

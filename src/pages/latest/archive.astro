@@ -11,7 +11,7 @@ const posts = buildArchiveListing(published, archived);
 ---
 
 <Base title="News Archive">
-  <h1 class="t-h1">News Archive</h1>
+  <h1 class="t-h1">Archive</h1>
   <p class="t-lead archive-desc">Older parish news, sorted by date.</p>
 
   {posts.length === 0 ? (
@@ -21,7 +21,7 @@ const posts = buildArchiveListing(published, archived);
   )}
 
   <div class="back-link">
-    <Button variant="cta" href="/latest/">← Back to latest posts</Button>
+    <Button variant="cta" href="/latest/">← Latest</Button>
   </div>
 </Base>
 

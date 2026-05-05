@@ -37,11 +37,17 @@ const { Content } = await post.render();
   </article>
 
   <div class="back-row">
-    <Button href={back.href} variant="cta" class="back-btn">{back.label}</Button>
+    <Button href={back.href} variant="cta" class="back-btn">← Latest</Button>
   </div>
 
   <style>
-    .meta { color: var(--muted); margin-bottom: 1.5rem; }
+    .meta {
+      color: var(--news-card-meta);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-align: left;
+      margin: 0 0 1.5rem;
+    }
 
     .back-row {
       margin-top: 1.5rem;

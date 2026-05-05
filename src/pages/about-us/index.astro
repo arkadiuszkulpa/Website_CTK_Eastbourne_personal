@@ -26,6 +26,7 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
         </div>
       </div>
     </div>
+    <p class="t-body contact-note">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
   </div>
 
   <DioceseLogo />
@@ -42,6 +43,28 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
 
   .about-intro {
     margin-bottom: 2.5rem;
+  }
+
+  .contact-note {
+    margin: 2rem 0 0;
+    color: var(--muted);
+  }
+  .contact-note a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+    transition: filter 0.2s ease;
+  }
+  .contact-note a:hover,
+  .contact-note a:focus-visible {
+    filter: brightness(0.85);
+  }
+
+  :global([data-theme="dark"]) .contact-note {
+    color: var(--muted);
+  }
+  :global([data-theme="dark"]) .contact-note a {
+    color: var(--gold);
   }
 
   .churches-grid {

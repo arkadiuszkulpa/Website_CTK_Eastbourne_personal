@@ -12,7 +12,7 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
     <div class="sacrament-card">
       <h2 class="t-h2">Baptism</h2>
-      <p class="t-body">Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/">contact the Parish Priest or Parish Deacon</a> to arrange this.</p>
+      <p class="t-body">Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/" class="contact-link">contact</a> the Parish Priest or Parish Deacon to arrange this.</p>
     </div>
 
     <div class="sacrament-card">
@@ -27,7 +27,7 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
     <div class="sacrament-card">
       <h2 class="t-h2">Marriage</h2>
-      <p class="t-body">Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact us</a> well in advance of your intended date.</p>
+      <p class="t-body">Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact</a> us well in advance of your intended date.</p>
     </div>
 
     <div class="sacrament-card">
@@ -37,7 +37,7 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
     <div class="sacrament-card">
       <h2 class="t-h2">Anointing of the Sick</h2>
-      <p class="t-body">The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact the parish</a> if you or a loved one would benefit from this sacrament.</p>
+      <p class="t-body">The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact</a> the parish if you or a loved one would benefit from this sacrament.</p>
     </div>
 
     <div class="sacrament-card">
@@ -84,9 +84,26 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   .sacrament-card p {
     margin: 0 0 0.5rem;
+    color: var(--muted);
   }
 
   .sacrament-card p:last-child { margin-bottom: 0; }
+
+  .sacrament-card p a {
+    color: inherit;
+  }
+
+  .sacrament-card p .contact-link {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+    transition: filter 0.2s ease;
+  }
+
+  .sacrament-card p .contact-link:hover,
+  .sacrament-card p .contact-link:focus-visible {
+    filter: brightness(0.85);
+  }
 
   .footnote {
     color: var(--muted);
@@ -102,11 +119,11 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
   }
 
   /* Dark mode: improve link visibility in cards */
-  [data-theme="dark"] .sacrament-card a {
+  [data-theme="dark"] .sacrament-card p .contact-link {
     color: var(--gold);
   }
-  [data-theme="dark"] .sacrament-card a:hover {
-    color: var(--gold);
+  [data-theme="dark"] .sacrament-card p .contact-link:hover,
+  [data-theme="dark"] .sacrament-card p .contact-link:focus-visible {
     filter: brightness(0.85);
   }
 

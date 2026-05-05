@@ -1,6 +1,5 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Button from '../../../components/Button.astro';
 import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
@@ -24,9 +23,7 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   <p class="t-body">Your parish priest and deacon cannot do all this on their own, but will offer guidance and support to those who do — for the love of God and the community — step forward.</p>
 
-  <div class="cta">
-    <Button href="/contact/" variant="cta">Get in touch</Button>
-  </div>
+  <p class="t-body contact-note">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
   <DioceseLogo />
 </Base>
@@ -48,11 +45,22 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     line-height: 1.6;
   }
 
-  .cta {
+  .contact-note {
     margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    display: flex;
-    justify-content: flex-end;
+    color: var(--muted);
+  }
+  .contact-note a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+    transition: filter 0.2s ease;
+  }
+  .contact-note a:hover,
+  .contact-note a:focus-visible {
+    filter: brightness(0.85);
+  }
+  :global([data-theme="dark"]) .contact-note a {
+    color: var(--gold);
   }
 
 </style>
