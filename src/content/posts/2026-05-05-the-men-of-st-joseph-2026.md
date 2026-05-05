@@ -6,7 +6,7 @@ tags:
   - announcement
 summary: Rooted in the example of St Joseph, we invite men to grow in faith and discover true strength in faithfulness, responsibility, and quiet courage.
 attachment: ''
-status: draft
+status: published
 ---
 
 _The Men of St Joseph group has been established in Eastbourne for a number of years, offering a space for men to grow in faith, fellowship, and service._
