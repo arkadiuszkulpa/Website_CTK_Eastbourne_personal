@@ -11,7 +11,8 @@
     "astro": "astro",
     "postinstall": "node scripts/setup-pdfjs.mjs",
     "test:unit": "vitest run --config tests/vitest.unit.config.ts",
-    "test:integration": "vitest run --config tests/vitest.config.ts"
+    "test:integration": "vitest run --config tests/vitest.config.ts",
+    "generate:diocese-dark": "node scripts/generate-diocese-dark-logo.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
@@ -24,6 +25,7 @@
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.0.0",
     "js-yaml": "^4.1.0",
+    "sharp": "^0.33.5",
     "typescript": "^5.4.0",
     "vitest": "^2.1.8"
   }

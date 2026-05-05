@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Button from '../../../components/Button.astro';
+import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
 <Base title="Can You Help?" description="Find out how you can volunteer and support the parish community at Christ the King and St Joachim's, Eastbourne.">
@@ -27,11 +28,7 @@ import Button from '../../../components/Button.astro';
     <Button href="/contact/" variant="cta">Get in touch</Button>
   </div>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" height="82" loading="lazy" decoding="async" />
-    </a>
-  </div>
+  <DioceseLogo />
 </Base>
 
 <style>
@@ -58,11 +55,4 @@ import Button from '../../../components/Button.astro';
     justify-content: flex-end;
   }
 
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-  }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
 </style>

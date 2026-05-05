@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import DioceseLogo from '../../components/DioceseLogo.astro';
 ---
 
 <Base title="Parish Safeguarding Policy">
@@ -20,32 +21,11 @@ import Base from '../../layouts/Base.astro';
 
   <p class="t-body">The Catholic Church in England and Wales provides a wide range of services for children and adults, and members of the Church have an important role in safeguarding and supporting adults, children and families. The duties and responsibilities of the Church are underpinned by legislation and government guidance. Working Together to Safeguard Children (2018) refers to Faith Organisations and sets out the responsibilities and expectations of churches and faith communities in safeguarding children; these expectations are reflected in the national safeguarding policies and procedures. More information about safeguarding structures within the Church and key roles can be found using the following links to the Catholic Safeguarding Standards Agency.</p>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" height="82" loading="lazy" decoding="async" />
-    </a>
-  </div>
+  <DioceseLogo />
 </Base>
 
 <style>
   ul { padding-left: 1.25rem; }
   ul li { margin-bottom: 0.5rem; }
   h2 { margin-bottom: 1rem; }
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-  }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
-  [data-theme="dark"] .diocese-logo {
-    background: var(--overlay-soft);
-    padding: 1rem;
-    border-radius: 8px;
-  }
-  [data-theme="dark"] .diocese-logo img {
-    mix-blend-mode: normal;
-    opacity: 0.85;
-    filter: brightness(0) invert(1);
-  }
 </style>

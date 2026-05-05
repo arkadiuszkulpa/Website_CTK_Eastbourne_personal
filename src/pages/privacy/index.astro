@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import DioceseLogo from '../../components/DioceseLogo.astro';
 ---
 
 <Base title="Privacy Policy">
@@ -32,32 +33,11 @@ import Base from '../../layouts/Base.astro';
 
   <p class="t-meta updated">Updated – 25/10/2016</p>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" height="82" loading="lazy" decoding="async" />
-    </a>
-  </div>
+  <DioceseLogo />
 </Base>
 
 <style>
   ol { padding-left: 1.25rem; }
   ol li { margin-bottom: 0.75rem; }
   .updated { color: var(--muted); margin-top: 2rem; }
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-  }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
-  [data-theme="dark"] .diocese-logo {
-    background: var(--overlay-soft);
-    padding: 1rem;
-    border-radius: 8px;
-  }
-  [data-theme="dark"] .diocese-logo img {
-    mix-blend-mode: normal;
-    opacity: 0.85;
-    filter: brightness(0) invert(1);
-  }
 </style>

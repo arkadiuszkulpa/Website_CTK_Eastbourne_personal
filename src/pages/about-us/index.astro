@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import DioceseLogo from '../../components/DioceseLogo.astro';
 ---
 
 <Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne.">
@@ -27,21 +28,10 @@ import Base from '../../layouts/Base.astro';
     </div>
   </div>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" height="82" loading="lazy" decoding="async" />
-    </a>
-  </div>
+  <DioceseLogo />
 </Base>
 
 <style>
-  .about-page {
-    --church-ctk-bg: #eedba4;
-    --church-sj-bg: #dce8d4;
-    --church-ctk-bg-dark: #2E2610;
-    --church-sj-bg-dark: #162216;
-  }
-
   .about-page {
     padding-bottom: 2rem;
   }
@@ -60,25 +50,24 @@ import Base from '../../layouts/Base.astro';
     gap: 1.5rem;
   }
 
+  /*
+    Ta sama powierzchnia co karty „Latest News” na stronie głównej (.news-card / .snap-section).
+    Light: złoty tint + obramowanie + lekki cień; dark: rgba fill jak mega nav, bez cienia.
+  */
   .church-card {
     border-radius: 10px;
     padding: 1.5rem;
+    background: rgba(200, 151, 58, 0.1);
+    border: 1px solid rgba(200, 151, 58, 0.35);
+    box-shadow:
+      0 6px 22px rgba(44, 59, 42, 0.09),
+      0 2px 8px rgba(160, 120, 50, 0.06);
   }
 
-  .church-card--ctk {
-    background: var(--church-ctk-bg);
-  }
-
-  .church-card--sj {
-    background: var(--church-sj-bg);
-  }
-
-  [data-theme="dark"] .church-card--ctk {
-    background: var(--church-ctk-bg-dark);
-  }
-
-  [data-theme="dark"] .church-card--sj {
-    background: var(--church-sj-bg-dark);
+  :global([data-theme="dark"]) .church-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: none;
   }
 
   .church-card h2 {
@@ -87,11 +76,19 @@ import Base from '../../layouts/Base.astro';
     color: var(--fg);
   }
 
+  :global([data-theme="dark"]) .church-card h2 {
+    color: var(--text-light);
+  }
+
   .church-area {
     text-align: center;
     margin: 0 0 1.25rem;
     color: var(--muted);
     font-style: italic;
+  }
+
+  :global([data-theme="dark"]) .church-area {
+    color: rgba(245, 240, 232, 0.78);
   }
 
   .church-images {
@@ -112,23 +109,5 @@ import Base from '../../layouts/Base.astro';
     .churches-grid {
       grid-template-columns: 1fr;
     }
-  }
-
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-  }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
-  [data-theme="dark"] .diocese-logo {
-    background: var(--overlay-soft);
-    padding: 1rem;
-    border-radius: 8px;
-  }
-  [data-theme="dark"] .diocese-logo img {
-    mix-blend-mode: normal;
-    opacity: 0.85;
-    filter: brightness(0) invert(1);
   }
 </style>

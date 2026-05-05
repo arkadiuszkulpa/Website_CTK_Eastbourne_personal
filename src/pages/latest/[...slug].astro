@@ -2,21 +2,23 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
-import { forLatestDetail } from '../../content/filters';
+import { forLatestDetail, forLatestListing, newsDetailBackLink } from '../../content/filters';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', forLatestDetail);
+  const published = await getCollection('posts', forLatestListing);
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: { post },
+    props: { post, back: newsDetailBackLink(post, published) },
   }));
 }
 
 interface Props {
   post: CollectionEntry<'posts'>;
+  back: { href: string; label: string };
 }
 
-const { post } = Astro.props;
+const { post, back } = Astro.props;
 const { Content } = await post.render();
 ---
 
@@ -34,13 +36,17 @@ const { Content } = await post.render();
     </p>
   </article>
 
-  <Button href="/latest/" variant="cta" class="back-btn">← Back to all news</Button>
+  <div class="back-row">
+    <Button href={back.href} variant="cta" class="back-btn">{back.label}</Button>
+  </div>
 
   <style>
     .meta { color: var(--muted); margin-bottom: 1.5rem; }
 
-    .back-btn {
+    .back-row {
       margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
     }
   </style>
 </Base>

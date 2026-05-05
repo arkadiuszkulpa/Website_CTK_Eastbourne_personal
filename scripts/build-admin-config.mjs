@@ -244,7 +244,7 @@ ${tagsField}
         widget: select
         default: published
         options: [draft, published, archived]
-        hint: "Drafts are hidden from the live site; archived posts only appear on the Archive page."
+        hint: "Drafts are hidden. The Latest page lists the 6 newest published items; older published items and anything set to Archived appear on the Archive page."
       - { label: Body, name: body, widget: markdown, required: true }
 `;
 }

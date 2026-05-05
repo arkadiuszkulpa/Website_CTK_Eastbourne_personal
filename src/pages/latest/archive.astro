@@ -1,12 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PostCard from '../../components/PostCard.astro';
+import LatestPostList from '../../components/LatestPostList.astro';
 import Button from '../../components/Button.astro';
-import { forArchive } from '../../content/filters';
+import { buildArchiveListing, forLatestListing } from '../../content/filters';
 
-const allPosts = await getCollection('posts', forArchive);
-const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const published = await getCollection('posts', forLatestListing);
+const archived = await getCollection('posts', (e) => e.data.status === 'archived');
+const posts = buildArchiveListing(published, archived);
 ---
 
 <Base title="News Archive">
@@ -16,7 +17,7 @@ const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueO
   {posts.length === 0 ? (
     <p class="t-body">No archived posts yet.</p>
   ) : (
-    posts.map((post) => <PostCard post={post} />)
+    <LatestPostList posts={posts} />
   )}
 
   <div class="back-link">
