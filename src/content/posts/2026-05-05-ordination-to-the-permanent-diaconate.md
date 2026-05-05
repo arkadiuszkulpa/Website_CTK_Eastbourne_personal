@@ -6,7 +6,7 @@ tags:
   - news
   - event
 summary: Called to serve with quiet faithfulness, courage, and love.
-attachment: /uploads/THE PERSONAL ORDINARIATE OF OUR LADY OF WALSINGHAM.docx
+attachment: /uploads/THE PERSONAL ORDINARIATE OF OUR LADY OF WALSINGHAM-1.jpg
 status: published
 ---
 
