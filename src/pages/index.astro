@@ -46,12 +46,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       <p class="hero__location">Eastbourne</p>
       <div class="hero__divider"></div>
       <p class="hero__desc">You are most welcome here</p>
-      <a href="#latest-posts" class="hero__scroll js-smooth-scroll" aria-label="See latest news">
-        <span class="hero__scroll-label">See latest news</span>
-        <svg class="hero__scroll-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </a>
     </div>
   </section>
 
@@ -423,33 +417,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: var(--muted);
     line-height: 1.7;
     margin: 0 0 36px;
-  }
-
-  /* ── Hero scroll CTA ── */
-  .hero__scroll {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    margin-top: 2.5rem;
-    color: var(--sl-hero-scroll);
-    transition: color 0.2s ease;
-  }
-  .hero__scroll:hover { color: var(--gold); }
-  .hero__scroll-label {
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-  .hero__scroll-arrow {
-    animation: bounce 1.8s ease-in-out infinite;
-  }
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(6px); }
   }
 
   /* ── mobile <768px ── */
@@ -959,8 +926,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   html[data-theme="dark"] .hero__location { color: var(--gold); }
   html[data-theme="dark"] .hero__divider  { background: var(--gold); }
   html[data-theme="dark"] .hero__desc     { color: var(--muted); }
-  html[data-theme="dark"] .hero__scroll   { color: var(--sl-hero-scroll); }
-  html[data-theme="dark"] .hero__scroll:hover { color: var(--gold); }
 
   html[data-theme="dark"] .snap-section {
     --sl-bg:                var(--bg);
