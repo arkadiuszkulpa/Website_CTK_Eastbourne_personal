@@ -10,4 +10,21 @@ attachment: /uploads/THE PERSONAL ORDINARIATE OF OUR LADY OF WALSINGHAM.docx
 status: published
 ---
 
-![](/uploads/THE%20PERSONAL%20ORDINARIATE%20OF%20OUR%20LADY%20OF%20WALSINGHAM.docx)
+**ORDINATION TO THE PERMANENT DIACONATE**
+
+The Personal Ordinariate of Our Lady of Walsingham
+invites you to the Ordination of
+
+**Neil David Taylor**
+
+to the Permanent Diaconate
+by the Right Reverend David Waller
+
+on
+**Saturday 13 June 2026**
+
+at
+Our Lady of the Assumption & St Gregory
+Warwick Street, London
+
+**Of your charity, please pray for him as he prepares for ordination.**
