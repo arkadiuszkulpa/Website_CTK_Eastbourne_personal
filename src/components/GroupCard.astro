@@ -1,0 +1,114 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  icon: 'prayer' | 'charity' | 'ordinariate' | 'youth';
+  contact?: string;
+  contactLabel?: string;
+}
+
+const { title, description, icon, contact, contactLabel } = Astro.props;
+
+const iconMap = {
+  prayer: { emoji: '✝️', bg: 'linear-gradient(135deg, #4A6741 0%, #2C3B2A 100%)' },
+  charity: { emoji: '🤝', bg: 'linear-gradient(135deg, #C8973A 0%, #8C6B3E 100%)' },
+  ordinariate: { emoji: '⛪', bg: 'linear-gradient(135deg, #6B5744 0%, #3D2B1A 100%)' },
+  youth: { emoji: '👥', bg: 'linear-gradient(135deg, #2C3B2A 0%, #1A2A1A 100%)' },
+};
+
+const style = iconMap[icon];
+---
+
+<article class="group-card">
+  <div class="group-card__image" style={`background: ${style.bg}`} aria-hidden="true">
+    <span class="group-card__icon">{style.emoji}</span>
+  </div>
+  <div class="group-card__content">
+    <h3 class="group-card__title">{title}</h3>
+    <p class="group-card__desc">{description}</p>
+    {contact && (
+      <a href={`mailto:${contact}`} class="group-card__link">
+        {contactLabel || contact}
+        <span aria-hidden="true"> →</span>
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  .group-card {
+    border-radius: 10px;
+    border: 1px solid rgba(200, 151, 58, 0.35);
+    box-shadow: 0 4px 16px rgba(44, 59, 42, 0.08);
+    background: var(--bg-section);
+    overflow: hidden;
+  }
+
+  .group-card__image {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .group-card__icon {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+  }
+
+  .group-card__content {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .group-card__title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 0.5rem;
+    line-height: 1.3;
+  }
+
+  .group-card__desc {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0 0 0.75rem;
+  }
+
+  .group-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .group-card__link:hover {
+    color: var(--gold);
+  }
+
+  /* Dark mode */
+  :global([data-theme='dark']) .group-card {
+    background: var(--dark-bg);
+    border-color: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  :global([data-theme='dark']) .group-card__title {
+    color: var(--text-light);
+  }
+
+  :global([data-theme='dark']) .group-card__desc {
+    color: var(--text-light);
+    opacity: 0.8;
+  }
+
+  :global([data-theme='dark']) .group-card__link {
+    color: var(--gold);
+  }
+</style>

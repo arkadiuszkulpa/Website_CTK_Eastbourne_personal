@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import GroupCard from '../components/GroupCard.astro';
 
 const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
@@ -51,6 +52,40 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
           <polyline points="6 9 12 15 18 9"/>
         </svg>
       </a>
+    </div>
+  </section>
+
+  {/* ── Get Involved: Parish Groups ── */}
+  <section class="groups-section">
+    <div class="groups-inner">
+      <h2 class="groups-heading t-h2">Get Involved</h2>
+      <p class="groups-sub t-body">Join one of our parish groups and deepen your faith</p>
+      <div class="groups-grid">
+        <GroupCard
+          title="Prayer Group"
+          icon="prayer"
+          description="Weekly Rosary & Adoration every Sunday at 10:45, followed by Mass at 11:30. First Sunday of each month at 10:30."
+        />
+        <GroupCard
+          title="200 Club"
+          icon="charity"
+          description="A charity lottery supporting The Sisters of Mercy at Mutomo Hospital (Kenya) and The Infant Jesus Sisters School (Nigeria). New members welcome."
+          contact="club200church@gmail.com"
+          contactLabel="Get involved"
+        />
+        <GroupCard
+          title="Eastbourne Ordinariate"
+          icon="ordinariate"
+          description="The Ordinariate of Our Lady of Walsingham — serving Eastbourne and East Sussex with a vibrant Anglican Catholic community."
+        />
+        <GroupCard
+          title="Young Adults Group"
+          icon="youth"
+          description="A group for Young Adults (18–35) looking to deepen their faith and meet like-minded friends. Meets fortnightly."
+          contact="ruth.gerun@abdiocese.org.uk"
+          contactLabel="Join us"
+        />
+      </div>
     </div>
   </section>
 
@@ -320,11 +355,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .hero {
     background: var(--bg);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     min-height: calc(100vh - 56px);
     min-height: calc(100dvh - 56px);
-    padding: clamp(48px, 6vw, 96px) clamp(24px, 5vw, 64px);
+    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(24px, 5vw, 64px);
+    padding-top: clamp(2.5rem, 5vh, 3.5rem);
     text-align: center;
   }
   @media (min-width: 64em) {
@@ -343,7 +379,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .hero__diocese {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(10px, 0.9vw, 12px);
+    font-size: clamp(0.6875rem, 0.9vw, 0.75rem);
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -353,7 +389,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .hero__title {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(28px, 4vw, 52px);
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
     font-weight: 700;
     color: var(--sl-hero-title);
     line-height: 1.15;
@@ -363,7 +399,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .hero__location {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(11px, 1vw, 14px);
+    font-size: clamp(0.6875rem, 1vw, 0.875rem);
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -381,7 +417,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .hero__desc {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(16px, 1.4vw, 20px);
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
     font-weight: 400;
     font-style: italic;
     color: var(--muted);
@@ -552,7 +588,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     outline: none;
     gap: var(--snap-gap);
     /* Ten sam gutter co mobile: cień karty nie jest obcinany; lewy odstęp spójny na każdym device */
-    padding: 36px var(--sl-track-gutter, clamp(14px, 4.5vw, 22px)) 36px;
+    padding: 2.25rem var(--sl-track-gutter, clamp(14px, 4.5vw, 22px)) 2.25rem;
     scroll-padding-inline: var(--sl-track-gutter, clamp(14px, 4.5vw, 22px));
   }
   .snap-track__scroller::-webkit-scrollbar { display: none; }
@@ -904,16 +940,16 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       padding-inline: 4px;
     }
     .snap-arrow {
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
     }
     .snap-arrow svg {
       width: 12px;
       height: 12px;
     }
     .snap-dot {
-      width: 24px;
-      height: 24px;
+      width: 44px;
+      height: 44px;
     }
   }
 
@@ -969,6 +1005,57 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
   html[data-theme="dark"] .snap-section .news-card time {
     color: var(--news-card-meta);
+  }
+
+  /* ── Groups Section ── */
+  .groups-section {
+    padding: clamp(3rem, 8vw, 5rem) 0;
+    background: var(--bg);
+  }
+
+  .groups-inner {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .groups-heading {
+    text-align: center;
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+  }
+
+  html[data-theme="dark"] .groups-heading {
+    color: var(--gold);
+  }
+
+  .groups-sub {
+    text-align: center;
+    margin: 0 0 2.5rem;
+    color: var(--muted);
+  }
+
+  html[data-theme="dark"] .groups-sub {
+    color: var(--text-light);
+  }
+
+  .groups-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 48em) {
+    .groups-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .groups-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
   }
 
 </style>

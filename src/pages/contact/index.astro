@@ -83,10 +83,14 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
   .card__name {
     font-family: 'Poppins', sans-serif;
     font-weight: 600;
-    color: #C8D4C2;
+    color: var(--fg);
     margin: 0;
     font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
     line-height: 1.3;
+  }
+
+  [data-theme="dark"] .card__name {
+    color: var(--text-light);
   }
 
   .card__address {

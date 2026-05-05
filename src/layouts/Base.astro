@@ -559,7 +559,7 @@ const path = Astro.url.pathname;
         position: relative;
         display: inline-flex;
         align-items: center;
-        padding: 10px 0;
+        padding: 14px 0;
         color: var(--accent);
         text-decoration: none;
         font-family: 'Inter', 'Lato', sans-serif;
@@ -1124,8 +1124,7 @@ const path = Astro.url.pathname;
           padding: 0.55rem 1.25rem 0.68rem;
         }
         .footer-nav a {
-          min-height: unset;
-          padding: 0.16rem 0.22rem;
+          padding: 0.35rem 0.22rem;
           line-height: 1.38;
         }
       }
@@ -1551,7 +1550,7 @@ const path = Astro.url.pathname;
 
       // Desktop (≥1024px): click toggles mega panel instead of navigating
       aboutLink?.addEventListener('click', e => {
-        if (window.innerWidth >= 1024) {
+        if (window.matchMedia('(min-width: 64em)').matches) {
           e.preventDefault();
           if (megaNav.classList.contains('is-open')) {
             closeMega();
@@ -1569,7 +1568,7 @@ const path = Astro.url.pathname;
       // Close when clicking outside
       document.addEventListener('click', e => {
         if (
-          window.innerWidth >= 1024 &&
+          window.matchMedia('(min-width: 64em)').matches &&
           megaNav.classList.contains('is-open') &&
           !(e.target as HTMLElement).closest('.nav-has-dropdown') &&
           !(e.target as HTMLElement).closest('#mega-nav')
