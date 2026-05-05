@@ -1,6 +1,6 @@
 ---
 title: PROFESSION OF FAITH and OATH OF FIDELITY
-date: 2026-05-11T12:28:00
+date: 2026-05-05T12:29:00
 tags:
   - news
   - announcement
