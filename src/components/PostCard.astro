@@ -73,6 +73,12 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
     outline: none;
   }
 
+  .post-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
   .post-card__title {
     margin: 0 0 0.5rem;
     line-height: 1.4;
@@ -101,16 +107,20 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
 
   .post-card .meta {
     color: var(--news-card-meta);
-    margin: 0 0 15px;
-    text-align: left;
-    letter-spacing: 0.05em;
+    margin: auto 0 0;
+    text-align: right;
+    letter-spacing: 0.04em;
+    font-size: 0.6875rem;
+    align-self: flex-end;
   }
 
   .post-tags {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.45rem;
     margin: 0 0 0.65rem;
+    align-self: flex-end;
   }
 
   .post-tag {

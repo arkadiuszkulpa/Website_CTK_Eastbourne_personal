@@ -68,7 +68,6 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     border: none;
     box-shadow: 0 6px 22px rgba(44, 59, 42, 0.09), 0 2px 8px rgba(160, 120, 50, 0.06);
     background: rgba(200, 151, 58, 0.1);
-    overflow: hidden;
   }
 
   .group-card__image {
@@ -77,11 +76,13 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     align-items: center;
     justify-content: center;
     width: 100%;
+    overflow: hidden;
   }
 
   .group-card__image--photo {
     background: transparent;
     padding: 0;
+    border-radius: 10px 10px 0 0;
   }
 
   .group-card__img {
@@ -90,6 +91,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     object-fit: cover;
     object-position: center;
     display: block;
+    border-radius: 0;
   }
 
   .group-card__icon {
@@ -103,6 +105,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     gap: 0.75rem;
     min-height: 0;
     padding: 0 1.25rem 1.25rem;
+    border-radius: 0 0 10px 10px;
   }
 
   .group-card__title {
@@ -111,6 +114,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     font-weight: 600;
     color: var(--accent);
     margin: 0;
+    padding-top: 1.25rem;
     line-height: 1.35;
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -126,7 +130,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     line-height: 1.6;
     margin: 0;
     display: -webkit-box;
-    -webkit-line-clamp: 5;
+    -webkit-line-clamp: 8;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
