@@ -125,17 +125,23 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
                     )}
                     This week's newsletter is out
                   </h3>
-                  <time datetime={slide.item.data.date.toISOString()}>
-                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </time>
-                  <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  <div class="card-footer">
+                    <time datetime={slide.item.data.date.toISOString()}>
+                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  </div>
                 </a>
               </article>
             ) : (
               <article class:list={['snap-slide', 'news-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
                 <a href={`/latest/${slide.item.slug}`} class="card-link">
                   {slide.item.data.tags.length > 0 && (
-                    <span class="card-tag">{slide.item.data.tags[0]}</span>
+                    <div class="card-tags" aria-label="Post tags">
+                      {slide.item.data.tags.map((tag) => (
+                        <span class="card-tag">{tag}</span>
+                      ))}
+                    </div>
                   )}
                   <h3 class="t-h3">
                     {isFreshPost(slide.item.data.date) && (
@@ -143,10 +149,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
                     )}
                     {slide.item.data.title}
                   </h3>
-                  <time datetime={slide.item.data.date.toISOString()}>
-                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </time>
-                  <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  <div class="card-footer">
+                    <time datetime={slide.item.data.date.toISOString()}>
+                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  </div>
                 </a>
               </article>
             )
@@ -685,6 +693,20 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     margin-left: auto;
   }
 
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-tags .card-tag {
+    margin-bottom: 0;
+    margin-left: 0;
+    align-self: auto;
+  }
+
   .new-flag {
     display: inline-block;
     font-family: 'Poppins', sans-serif;
@@ -708,12 +730,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .news-card time {
     font-family: 'Poppins', sans-serif;
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
     font-weight: 500;
     color: var(--sl-time);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    margin-bottom: 0.75rem;
+    margin: 0;
   }
 
   .card-body { color: var(--sl-text); margin: 0.2rem 0 0; }
@@ -723,8 +745,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    margin-top: auto;
-    align-self: flex-end;
     font-family: 'Inter', 'Lato', sans-serif;
     font-size: 0.8125rem;
     font-weight: 600;
@@ -734,6 +754,14 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
   .card-link:hover .card-more {
     color: var(--gold);
+  }
+
+  .card-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem;
   }
 
   /* Newsletter: ta sama powierzchnia i tag co karty postów (.card-tag / --sl-tag-*) */
