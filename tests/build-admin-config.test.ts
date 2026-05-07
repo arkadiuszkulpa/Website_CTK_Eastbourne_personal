@@ -4,7 +4,7 @@
  * Coverage:
  *   - resolveBuildPlan: mode resolution across local / local-worker / remote /
  *     inert, including auth-URL rewriting in local-worker mode.
- *   - renderConfig: per-mode YAML shape (local_backend, site_url, backend
+ *   - renderConfig: per-mode YAML shape (local_backend omitted locally, site_url, backend
  *     fields), plus the collections block and the tag-widget fallback.
  *   - End-to-end: spawn the actual script with a fixture and parse its output,
  *     proving the wiring (file IO + flag handling) still works.
@@ -212,8 +212,8 @@ describe('renderConfig — local mode', () => {
     );
   });
 
-  it('emits local_backend: true', () => {
-    expect(cfg.local_backend).toBe(true);
+  it('does not emit local_backend', () => {
+    expect(cfg.local_backend).toBeUndefined();
   });
 
   it('uses localhost for site_url and display_url', () => {

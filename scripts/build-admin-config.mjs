@@ -20,10 +20,7 @@
 //                                               (worker rejects writes from
 //                                                non-prod origins — this config
 //                                                is intentionally inert)
-//   3. Local dev (--local)                    → local_backend: true (Sveltia
-//                                               talks to local proxy if running;
-//                                               otherwise falls through to the
-//                                                worker, which rejects localhost)
+//   3. Local dev (--local)                    → no local_backend; same GitHub backend
 //   4. Local-worker (--local-worker)          → auth rewritten to a locally-running
 //                                               wrangler dev (default 127.0.0.1:8787)
 //
@@ -134,7 +131,7 @@ async function main() {
     : `(no current branch detected) → ${targetBranch}`;
   const summary = {
     'local-worker': `local-worker mode (auth → ${resolvedSite.auth.baseUrl}, branch ${branchTrace})`,
-    local: `local mode (local_backend + remote fallback, branch ${branchTrace})`,
+    local: `local mode (no local_backend, branch ${branchTrace})`,
     remote: `remote mode (branch ${branchTrace})`,
     inert: `inert mode (build branch ${buildBranch} not in branchPolicy → CMS branch main, worker will reject)`,
   }[mode];
@@ -161,11 +158,10 @@ export function renderConfig({ site, mode, targetBranch, buildBranch }) {
     ``,
   ].join('\n');
 
-  // local_backend lets Sveltia fall back to the Decap-compatible local proxy
-  // (or expose "Work with Local Repository"). In local-worker mode we DON'T
-  // want that — we want to exercise the auth worker, so editors should be
-  // pushed toward the Sign-In flow.
-  const localBackend = mode === 'local' ? 'local_backend: true\n\n' : '';
+  // Omit local_backend in all modes — Sveltia connects via the configured
+  // GitHub backend through the auth worker; see README for local vs
+  // local-worker (`npm run dev:worker`).
+  const localBackend = '';
 
   const siteUrl = (mode === 'local' || mode === 'local-worker')
     ? 'http://localhost:4321'
