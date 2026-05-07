@@ -24,6 +24,16 @@ const { Content } = await post.render();
   <article>
     <h1 class="t-h1">{post.data.title}</h1>
 
+    {post.data.image && !post.data.tags.includes('newsletter') && (
+      <img
+        src={post.data.image}
+        alt={post.data.title}
+        class="post-image"
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+
     <Content />
 
     <p class="t-meta meta">
@@ -39,10 +49,41 @@ const { Content } = await post.render();
   </div>
 
   <style>
+    article {
+      overflow: auto;
+    }
+
+    .post-image {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 2rem auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      object-fit: cover;
+    }
+
+    @media (min-width: 44em) {
+      .post-image {
+        float: left;
+        width: 45%;
+        max-width: 45%;
+        margin: 0 2rem 1.5rem 0;
+        border-radius: 12px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .post-image {
+        border-radius: 12px;
+      }
+    }
+
     .meta {
       color: var(--news-card-meta);
-      font-size: 0.75rem;
-      letter-spacing: 0.05em;
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
       text-align: left;
       margin: 0 0 1.5rem;
     }

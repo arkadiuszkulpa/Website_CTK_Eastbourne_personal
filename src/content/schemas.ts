@@ -16,6 +16,7 @@ export const postSchema = z.object({
   date: z.coerce.date(),
   tags: z.array(z.string()).default([]),
   summary: z.string().optional(),
+  image: z.string().optional(),
   attachment: z.string().optional(),
   status: z.enum(['published', 'draft', 'archived']).default('published'),
 });

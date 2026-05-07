@@ -254,6 +254,7 @@ export function renderCollections(site) {
       - { label: Date, name: date, widget: datetime, required: true }
 ${tagsField}
       - { label: Summary, name: summary, widget: text, required: false }
+      - { label: Featured Image, name: image, widget: image, required: false, hint: "Displays at the top of the post. Supports jpg, png, webp, etc." }
       - { label: Attachment, name: attachment, widget: file, required: false, hint: "Optional file (PDF, image, document, etc.)" }
       - label: Status
         name: status
