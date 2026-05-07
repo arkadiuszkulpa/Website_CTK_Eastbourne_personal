@@ -219,6 +219,27 @@ export function renderCollections(site) {
         file: src/content/homepage/index.json
         fields:
           - { label: "Hero Background Image", name: heroImage, widget: image, required: false }
+          - label: "Parish groups (Get Involved)"
+            name: groups
+            widget: list
+            required: false
+            summary: '{{fields.title}}'
+            hint: 'Cards on the home page. Upload an image per card or leave empty for the themed icon banner.'
+            fields:
+              - { label: Title, name: title, widget: string, required: true }
+              - { label: Description, name: description, widget: text, required: true }
+              - label: Icon style
+                name: icon
+                widget: select
+                required: true
+                default: prayer
+                options: [prayer, charity, ordinariate, youth]
+                hint: 'Shows when no image is set.'
+              - { label: Image, name: imageSrc, widget: image, required: false }
+              - { label: "Image description (alt text)", name: imageAlt, widget: string, required: false }
+              - { label: Contact email, name: contact, widget: string, required: false }
+              - { label: Link URL, name: linkHref, widget: string, required: false }
+              - { label: Link button label, name: contactLabel, widget: string, required: false }
 
   - name: siteSettings
     label: Site Settings
@@ -250,7 +271,7 @@ export function renderCollections(site) {
       - { label: Date, name: date, widget: datetime, required: true }
 ${tagsField}
       - { label: Summary, name: summary, widget: text, required: false }
-      - { label: Featured Image, name: image, widget: image, required: false, hint: "Displays at the top of the post. Supports jpg, png, webp, etc." }
+      - { label: Image, name: image, widget: image, required: false, hint: "Displays at the top of the post. Supports jpg, png, webp, etc." }
       - { label: Attachment, name: attachment, widget: file, required: false, hint: "Optional file (PDF, image, document, etc.)" }
       - label: Status
         name: status

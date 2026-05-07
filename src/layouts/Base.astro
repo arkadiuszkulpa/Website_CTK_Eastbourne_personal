@@ -485,9 +485,17 @@ const path = Astro.url.pathname;
       a { color: var(--accent); }
 
       /* ── Fluid media (MDN Responsive design): never overflow container ── */
-      img, picture, video {
+      img:not(.group-card__img):not(.brand-logo), picture, video {
         max-width: 100%;
         height: auto;
+      }
+      .group-card__img {
+        max-width: 100%;
+        height: 100%;
+      }
+      .brand-logo {
+        height: 44px;
+        width: auto;
       }
 
       /* ── Header ── */

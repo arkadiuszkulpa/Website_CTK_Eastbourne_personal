@@ -72,11 +72,14 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 
   .group-card__image {
     height: clamp(170px, 18vw, 220px);
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .group-card__image:not(.group-card__image--photo) {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    overflow: hidden;
   }
 
   .group-card__image--photo {
@@ -87,7 +90,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 
   .group-card__img {
     width: 100%;
-    height: 100%;
+    height: 100% !important;
     object-fit: cover;
     object-position: center;
     display: block;
@@ -146,6 +149,16 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     }
     .group-card__content {
       padding: 0 1.5rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 48em) {
+    .group-card__image {
+      width: 100%;
+    }
+    .group-card__img {
+      width: 100%;
+      height: 100%;
     }
   }
 

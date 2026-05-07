@@ -380,7 +380,7 @@ describe('renderConfig — collections', () => {
     );
   });
 
-  it('emits the homepage hero image field', () => {
+  it('emits the homepage hero image field and editable parish groups list', () => {
     const cfg = parseConfig(
       typedRenderConfig({
         site: fixture,
@@ -391,8 +391,14 @@ describe('renderConfig — collections', () => {
     );
     const homepageFile = cfg.collections[0].files?.[0];
     expect(homepageFile?.file).toBe('src/content/homepage/index.json');
-    const heroField = (homepageFile?.fields as Array<Record<string, unknown>>)?.[0];
+    const heroField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'heroImage',
+    );
     expect(heroField).toMatchObject({ name: 'heroImage', widget: 'image', required: false });
+    const groupsField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'groups',
+    );
+    expect(groupsField).toMatchObject({ name: 'groups', widget: 'list', required: false });
   });
 
   it('emits site settings file with postsPerPage number field', () => {

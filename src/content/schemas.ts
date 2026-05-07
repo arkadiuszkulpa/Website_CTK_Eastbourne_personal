@@ -3,8 +3,22 @@
 // during Astro's build). config.ts wraps these with defineCollection.
 import { z } from 'zod';
 
+/** One “Get Involved” card on the home page (`GroupCard`). */
+export const homepageGroupSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  icon: z.enum(['prayer', 'charity', 'ordinariate', 'youth']),
+  /** Shown when `linkHref` is not set — mailto handled in `GroupCard`. */
+  contact: z.string().optional(),
+  contactLabel: z.string().optional(),
+  linkHref: z.string().optional(),
+  imageSrc: z.string().optional(),
+  imageAlt: z.string().optional(),
+});
+
 export const homepageSchema = z.object({
   heroImage: z.string().optional(),
+  groups: z.array(homepageGroupSchema).default([]),
 });
 
 export const siteSettingsSchema = z.object({
@@ -23,4 +37,5 @@ export const postSchema = z.object({
 
 export type Post = z.infer<typeof postSchema>;
 export type Homepage = z.infer<typeof homepageSchema>;
+export type HomepageGroup = z.infer<typeof homepageGroupSchema>;
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
