@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { isFreshPost } from '../utils/freshness';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -7,6 +8,7 @@ interface Props {
 
 const { post } = Astro.props;
 const href = `/latest/${post.slug}`;
+const isFresh = isFreshPost(post.data.date);
 const dateLabel = post.data.date.toLocaleDateString('en-GB', {
   day: 'numeric',
   month: 'long',
@@ -26,6 +28,9 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
       )}
 
       <h2 class="t-h2 post-card__title">
+        {isFresh && (
+          <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
+        )}
         {post.data.title}
         <svg
           xmlns="http://w3.org/2000/svg"
@@ -125,5 +130,20 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
   :global(html[data-theme="dark"]) .post-tag {
     color: var(--text-light);
     background: rgba(255, 255, 255, 0.12);
+  }
+
+  .new-flag {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--gold);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
   }
 </style>

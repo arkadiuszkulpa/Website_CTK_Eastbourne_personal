@@ -229,7 +229,7 @@ export function renderCollections(site) {
     files:
       - name: index
         label: Site Settings
-        file: src/content/site-settings/index.json
+        file: src/content/siteSettings/index.json
         fields:
           - label: Posts Per Page
             name: postsPerPage

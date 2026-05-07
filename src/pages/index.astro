@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GroupCard from '../components/GroupCard.astro';
+import { isFreshPost } from '../utils/freshness';
 
 const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
@@ -54,26 +55,37 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
         <GroupCard
           title="Prayer Group"
           icon="prayer"
-          description="Weekly Rosary & Adoration every Sunday at 10:45, followed by Mass at 11:30. First Sunday of each month at 10:30."
+          description="Every Sunday at 10:45, followed by Mass at 11:30. On the first Sunday of each month, the group meets at 10:30 (running since September 2022), also followed by Mass at 11:30."
+          imageSrc="/uploads/groups/prayer-group.webp"
+          imageAlt="Prayer Group members in prayer"
         />
         <GroupCard
           title="200 Club"
           icon="charity"
           description="A charity lottery supporting The Sisters of Mercy at Mutomo Hospital (Kenya) and The Infant Jesus Sisters School (Nigeria). New members welcome."
           contact="club200church@gmail.com"
-          contactLabel="Get involved"
+          contactLabel="Join us"
+          imageSrc="/uploads/groups/200-club-group.webp"
+          imageAlt="200 Club charity group members"
         />
         <GroupCard
           title="Eastbourne Ordinariate"
           icon="ordinariate"
           description="The Ordinariate of Our Lady of Walsingham — serving Eastbourne and East Sussex with a vibrant Anglican Catholic community."
+          linkHref="https://eastbourneordinariate.org.uk/"
+          contactLabel="Visit us"
+          imageSrc="/uploads/groups/eastbourne-ordinariate-group.webp"
+          imageAlt="Eastbourne Ordinariate group gathering"
         />
         <GroupCard
           title="Young Adults Group"
           icon="youth"
-          description="A group for Young Adults (18–35) looking to deepen their faith and meet like-minded friends. Meets fortnightly."
+          description="If you are looking to deepen your faith and make like-minded friends, join our virtual community. We meet once a fortnight on alternate Mondays, starting 14th June at 7pm on Zoom."
           contact="ruth.gerun@abdiocese.org.uk"
+          linkHref="mailto:ruth.gerun@abdiocese.org.uk"
           contactLabel="Join us"
+          imageSrc="/uploads/groups/young-adults-group.webp"
+          imageAlt="Young Adults Group community photo"
         />
       </div>
     </div>
@@ -107,7 +119,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
               <article class:list={['snap-slide', 'news-card', 'newsletter-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
                 <a href="/newsletter/" class="card-link">
                   <span class="card-tag">Newsletter</span>
-                  <h3 class="t-h3">This week's newsletter is out</h3>
+                  <h3 class="t-h3">
+                    {isFreshPost(slide.item.data.date) && (
+                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
+                    )}
+                    This week's newsletter is out
+                  </h3>
                   <time datetime={slide.item.data.date.toISOString()}>
                     {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </time>
@@ -120,7 +137,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
                   {slide.item.data.tags.length > 0 && (
                     <span class="card-tag">{slide.item.data.tags[0]}</span>
                   )}
-                  <h3 class="t-h3">{slide.item.data.title}</h3>
+                  <h3 class="t-h3">
+                    {isFreshPost(slide.item.data.date) && (
+                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
+                    )}
+                    {slide.item.data.title}
+                  </h3>
                   <time datetime={slide.item.data.date.toISOString()}>
                     {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </time>
@@ -367,7 +389,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-family: 'Poppins', sans-serif;
     font-size: clamp(1.75rem, 4vw, 3.25rem);
     font-weight: 700;
-    color: var(--sl-hero-title);
+    color: var(--accent);
     line-height: 1.15;
     letter-spacing: -0.01em;
     margin: 0 0 12px;
@@ -416,7 +438,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     --sl-card-hover-bg:     rgba(200, 151, 58, 0.1);
     --sl-card-hover-shadow: 0 8px 26px rgba(44, 59, 42, 0.11);
     --sl-heading:           var(--fg);
-    --sl-title:             var(--news-card-title);
+    --sl-title:             var(--accent);
     --sl-time:              var(--news-card-meta);
     --sl-tag-color:         #5c4a3a;
     --sl-tag-bg:            rgba(180, 145, 70, 0.22);
@@ -606,7 +628,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   /* ── Cards ── */
   .news-card {
     background: var(--sl-card-bg);
-    border: 1px solid var(--sl-card-border);
+    border: none;
     border-radius: 10px;
     padding: 0;
     min-height: 220px;
@@ -617,7 +639,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   /* Dark: jak mega nav — selektor musi być html[data-theme], żeby scoped Astro nie psuł [data-theme] */
   html[data-theme="dark"] .news-card {
     background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   .snap-slide:first-child .news-card {
@@ -660,6 +681,23 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     padding: 0.2rem 0.55rem;
     margin-bottom: 0.75rem;
     width: fit-content;
+    align-self: flex-end;
+    margin-left: auto;
+  }
+
+  .new-flag {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--gold);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
   }
 
   .news-card h3 {
@@ -701,11 +739,9 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   /* Newsletter: ta sama powierzchnia i tag co karty postów (.card-tag / --sl-tag-*) */
   .newsletter-card {
     background: var(--sl-card-bg);
-    border-color: var(--sl-card-border);
   }
   html[data-theme="dark"] .news-card.newsletter-card {
     background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.07);
   }
 
   /* Jedna wyśrodkowana grupa: ◀ + kropki + ▶ (wszystkie ekrany) */
@@ -875,7 +911,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   /* ── Dark mode overrides ── */
   html[data-theme="dark"] .hero          { background: var(--bg); }
-  html[data-theme="dark"] .hero__title   { color: var(--fg); }
+  html[data-theme="dark"] .hero__title   { color: var(--text-light); }
   html[data-theme="dark"] .hero__location { color: var(--gold); }
   html[data-theme="dark"] .hero__divider  { background: var(--gold); }
 
@@ -891,7 +927,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     --sl-card-hover-shadow: none;
     --sl-heading:           var(--fg);
     /* Tekst z tokenów dark — unika „zgubienia” koloru względem globalnego a { accent } */
-    --sl-title:             var(--news-card-title);
+    --sl-title:             var(--text-light);
     --sl-time:              var(--news-card-meta);
     --sl-tag-color:         var(--text-light);
     --sl-tag-bg:            rgba(255, 255, 255, 0.12);
@@ -939,6 +975,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .groups-inner {
     max-width: 72rem;
     margin: 0 auto;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
 
   .groups-heading {

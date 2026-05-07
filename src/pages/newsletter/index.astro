@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import { forNewsletterListing } from '../../content/filters';
+import { isFreshPost } from '../../utils/freshness';
 
 const allNewsletters = await getCollection('posts', forNewsletterListing);
 const newsletters = allNewsletters
@@ -28,7 +29,12 @@ const newsletters = allNewsletters
               rel="noopener noreferrer"
               class="newsletter-card__link"
             >
-              <span class="newsletter-card__title">{post.data.title}</span>
+              <span class="newsletter-card__title">
+                {isFreshPost(post.data.date) && (
+                  <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
+                )}
+                {post.data.title}
+              </span>
               <time class="newsletter-card__date" datetime={post.data.date.toISOString()}>
                 {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </time>
@@ -120,6 +126,21 @@ const newsletters = allNewsletters
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .new-flag {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--gold);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
   }
 
   .newsletter-card__date {

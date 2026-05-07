@@ -405,7 +405,7 @@ describe('renderConfig — collections', () => {
       }),
     );
     const settingsFile = cfg.collections[1].files?.[0];
-    expect(settingsFile?.file).toBe('src/content/site-settings/index.json');
+    expect(settingsFile?.file).toBe('src/content/siteSettings/index.json');
     const postsPerPageField = (settingsFile?.fields as Array<Record<string, unknown>>)?.find(
       (f) => f.name === 'postsPerPage',
     );

@@ -5,9 +5,12 @@ interface Props {
   icon: 'prayer' | 'charity' | 'ordinariate' | 'youth';
   contact?: string;
   contactLabel?: string;
+  linkHref?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
-const { title, description, icon, contact, contactLabel } = Astro.props;
+const { title, description, icon, contact, contactLabel, linkHref, imageSrc, imageAlt } = Astro.props;
 
 const iconMap = {
   prayer: { emoji: '✝️', bg: 'linear-gradient(135deg, #4A6741 0%, #2C3B2A 100%)' },
@@ -17,21 +20,42 @@ const iconMap = {
 };
 
 const style = iconMap[icon];
+const resolvedHref = linkHref ?? (contact ? `mailto:${contact}` : undefined);
+const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 ---
 
 <article class="group-card">
-  <div class="group-card__image" style={`background: ${style.bg}`} aria-hidden="true">
-    <span class="group-card__icon">{style.emoji}</span>
-  </div>
+  {imageSrc ? (
+    <div class="group-card__image group-card__image--photo">
+      <img
+        src={imageSrc}
+        alt={imageAlt || title}
+        class="group-card__img"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  ) : (
+    <div class="group-card__image" style={`background: ${style.bg}`} aria-hidden="true">
+      <span class="group-card__icon">{style.emoji}</span>
+    </div>
+  )}
   <div class="group-card__content">
     <h3 class="group-card__title">{title}</h3>
     <p class="group-card__desc">{description}</p>
-    {contact && (
-      <a href={`mailto:${contact}`} class="group-card__link">
-        {contactLabel || contact}
-        <span aria-hidden="true"> →</span>
-      </a>
-    )}
+    <div class="group-card__actions">
+      {resolvedHref && (
+        <a
+          href={resolvedHref}
+          class="group-card__link"
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+        >
+          {contactLabel || contact}
+          <span aria-hidden="true"> →</span>
+        </a>
+      )}
+    </div>
   </div>
 </article>
 
@@ -41,17 +65,31 @@ const style = iconMap[icon];
     flex-direction: column;
     height: 100%;
     border-radius: 10px;
-    border: 1px solid rgba(200, 151, 58, 0.35);
-    box-shadow: 0 4px 16px rgba(44, 59, 42, 0.08);
-    background: var(--bg-section);
+    border: none;
+    box-shadow: 0 6px 22px rgba(44, 59, 42, 0.09), 0 2px 8px rgba(160, 120, 50, 0.06);
+    background: rgba(200, 151, 58, 0.1);
     overflow: hidden;
   }
 
   .group-card__image {
-    aspect-ratio: 16 / 9;
+    height: clamp(170px, 18vw, 220px);
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+  }
+
+  .group-card__image--photo {
+    background: transparent;
+    padding: 0;
+  }
+
+  .group-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
   }
 
   .group-card__icon {
@@ -60,19 +98,24 @@ const style = iconMap[icon];
 
   .group-card__content {
     flex: 1;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: minmax(3.1rem, auto) 1fr auto;
+    gap: 0.75rem;
     min-height: 0;
-    padding: 1rem 1.25rem 1.25rem;
+    padding: 0 1.25rem 1.25rem;
   }
 
   .group-card__title {
     font-family: 'Poppins', sans-serif;
-    font-size: 1.125rem;
+    font-size: clamp(0.9375rem, 1.5vw, 1.125rem);
     font-weight: 600;
     color: var(--accent);
-    margin: 0 0 0.5rem;
-    line-height: 1.3;
+    margin: 0;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 
   .group-card__desc {
@@ -81,7 +124,25 @@ const style = iconMap[icon];
     font-weight: 400;
     color: var(--muted);
     line-height: 1.6;
-    margin: 0 0 0.75rem;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (max-width: 47.9375em) {
+    .group-card__image {
+      height: clamp(180px, 48vw, 240px);
+    }
+    .group-card__desc {
+      display: block;
+      overflow: visible;
+      -webkit-line-clamp: unset;
+    }
+    .group-card__content {
+      padding: 0 1.5rem 1.5rem;
+    }
   }
 
   .group-card__link {
@@ -89,7 +150,8 @@ const style = iconMap[icon];
     align-items: center;
     align-self: flex-end;
     gap: 0.3rem;
-    margin-top: auto;
+    padding: 0.35rem 0;
+    min-height: 44px;
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--accent);
@@ -101,11 +163,17 @@ const style = iconMap[icon];
     color: var(--gold);
   }
 
+  .group-card__actions {
+    min-height: 44px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
   /* Dark mode */
   :global([data-theme='dark']) .group-card {
-    background: var(--dark-bg);
-    border-color: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
   }
 
   :global([data-theme='dark']) .group-card__title {
