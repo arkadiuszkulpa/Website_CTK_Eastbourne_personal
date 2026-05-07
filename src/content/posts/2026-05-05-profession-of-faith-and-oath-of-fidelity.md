@@ -9,7 +9,7 @@ summary: |-
   The Profession of Faith is a declaration of belief in all that the Church teaches. At the same time, the Oath of Fidelity expresses a sincere promise to carry out one’s responsibilities in communion with the Church, guided by integrity, service, and obedience.
   We ask you to keep him in your prayers at this time, that they may be strengthened in his vocation and continue to serve God and His people with faithfulness and dedication.
 attachment: /uploads/pasted-image-1777980319793.png
-status: published
+status: draft
 ---
 
 **PROFESSION OF FAITH** 
