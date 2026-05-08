@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import LatestPostList from '../../components/LatestPostList.astro';
+import Button from '../../components/Button.astro';
+import { buildArchiveListing, forArchive, forLatestListing } from '../../content/filters';
+
+const publishedPosts = await getCollection('posts', forLatestListing);
+const archivedPosts = await getCollection('posts', forArchive);
+const posts = buildArchiveListing(publishedPosts, archivedPosts);
+---
+
+<Base title="News Archive">
+  <h1 class="t-h1">News Archive</h1>
+  <p class="t-lead archive-desc">Older parish news, sorted by date.</p>
+
+  {posts.length === 0 ? (
+    <p class="t-body">No archived posts yet.</p>
+  ) : (
+    <LatestPostList posts={posts} />
+  )}
+
+  <div class="back-link">
+    <Button variant="cta" href="/latest/">← Back to latest posts</Button>
+  </div>
+</Base>
+
+<style>
+  .archive-desc {
+    color: var(--muted);
+  }
+
+  .back-link {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>

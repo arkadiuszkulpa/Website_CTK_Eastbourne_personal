@@ -2,6 +2,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GroupCard from '../components/GroupCard.astro';
+import { isFreshPost } from '../utils/freshness';
 
 const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
@@ -11,6 +12,7 @@ const latestPosts = sortByDate(allPosts).slice(0, 4);
 
 const homepageEntry = await getEntry('homepage', 'index');
 const heroImage = homepageEntry?.data.heroImage ?? '';
+const parishGroups = homepageEntry?.data.groups ?? [];
 
 const allNewsletters = await getCollection('posts', ({ data }) => data.status === 'published' && data.tags.includes('newsletter'));
 const latestNewsletter = sortByDate(allNewsletters)[0];
@@ -45,39 +47,30 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     <p class="hero__location">Eastbourne</p>
   </section>
 
-  {/* ── Get Involved: Parish Groups ── */}
+  {/* Get Involved: `homepage.groups` from CMS */}
+  {parishGroups.length > 0 && (
   <section class="groups-section">
     <div class="groups-inner">
       <h2 class="groups-heading t-h2">Get Involved</h2>
       <p class="groups-sub t-body">Join one of our parish groups and deepen your faith</p>
       <div class="groups-grid">
-        <GroupCard
-          title="Prayer Group"
-          icon="prayer"
-          description="Weekly Rosary & Adoration every Sunday at 10:45, followed by Mass at 11:30. First Sunday of each month at 10:30."
-        />
-        <GroupCard
-          title="200 Club"
-          icon="charity"
-          description="A charity lottery supporting The Sisters of Mercy at Mutomo Hospital (Kenya) and The Infant Jesus Sisters School (Nigeria). New members welcome."
-          contact="club200church@gmail.com"
-          contactLabel="Get involved"
-        />
-        <GroupCard
-          title="Eastbourne Ordinariate"
-          icon="ordinariate"
-          description="The Ordinariate of Our Lady of Walsingham — serving Eastbourne and East Sussex with a vibrant Anglican Catholic community."
-        />
-        <GroupCard
-          title="Young Adults Group"
-          icon="youth"
-          description="A group for Young Adults (18–35) looking to deepen their faith and meet like-minded friends. Meets fortnightly."
-          contact="ruth.gerun@abdiocese.org.uk"
-          contactLabel="Join us"
-        />
+        {parishGroups.map((group, i) => (
+          <GroupCard
+            key={`${group.title}-${i}`}
+            title={group.title}
+            icon={group.icon}
+            description={group.description}
+            contact={group.contact}
+            contactLabel={group.contactLabel}
+            linkHref={group.linkHref}
+            imageSrc={group.imageSrc}
+            imageAlt={group.imageAlt}
+          />
+        ))}
       </div>
     </div>
   </section>
+  )}
 
   <section
     class="snap-section"
@@ -107,24 +100,42 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
               <article class:list={['snap-slide', 'news-card', 'newsletter-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
                 <a href="/newsletter/" class="card-link">
                   <span class="card-tag">Newsletter</span>
-                  <h3 class="t-h3">This week's newsletter is out</h3>
-                  <time datetime={slide.item.data.date.toISOString()}>
-                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </time>
-                  <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  <h3 class="t-h3">
+                    {isFreshPost(slide.item.data.date) && (
+                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
+                    )}
+                    This week's newsletter is out
+                  </h3>
+                  <div class="card-footer">
+                    <time datetime={slide.item.data.date.toISOString()}>
+                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  </div>
                 </a>
               </article>
             ) : (
               <article class:list={['snap-slide', 'news-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
                 <a href={`/latest/${slide.item.slug}`} class="card-link">
                   {slide.item.data.tags.length > 0 && (
-                    <span class="card-tag">{slide.item.data.tags[0]}</span>
+                    <div class="card-tags" aria-label="Post tags">
+                      {slide.item.data.tags.map((tag) => (
+                        <span class="card-tag">{tag}</span>
+                      ))}
+                    </div>
                   )}
-                  <h3 class="t-h3">{slide.item.data.title}</h3>
-                  <time datetime={slide.item.data.date.toISOString()}>
-                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </time>
-                  <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  <h3 class="t-h3">
+                    {isFreshPost(slide.item.data.date) && (
+                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
+                    )}
+                    {slide.item.data.title}
+                  </h3>
+                  <div class="card-footer">
+                    <time datetime={slide.item.data.date.toISOString()}>
+                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  </div>
                 </a>
               </article>
             )
@@ -367,7 +378,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-family: 'Poppins', sans-serif;
     font-size: clamp(1.75rem, 4vw, 3.25rem);
     font-weight: 700;
-    color: var(--sl-hero-title);
+    color: var(--accent);
     line-height: 1.15;
     letter-spacing: -0.01em;
     margin: 0 0 12px;
@@ -416,7 +427,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     --sl-card-hover-bg:     rgba(200, 151, 58, 0.1);
     --sl-card-hover-shadow: 0 8px 26px rgba(44, 59, 42, 0.11);
     --sl-heading:           var(--fg);
-    --sl-title:             var(--news-card-title);
+    --sl-title:             var(--accent);
     --sl-time:              var(--news-card-meta);
     --sl-tag-color:         #5c4a3a;
     --sl-tag-bg:            rgba(180, 145, 70, 0.22);
@@ -606,7 +617,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   /* ── Cards ── */
   .news-card {
     background: var(--sl-card-bg);
-    border: 1px solid var(--sl-card-border);
+    border: none;
     border-radius: 10px;
     padding: 0;
     min-height: 220px;
@@ -617,7 +628,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   /* Dark: jak mega nav — selektor musi być html[data-theme], żeby scoped Astro nie psuł [data-theme] */
   html[data-theme="dark"] .news-card {
     background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   .snap-slide:first-child .news-card {
@@ -660,6 +670,37 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     padding: 0.2rem 0.55rem;
     margin-bottom: 0.75rem;
     width: fit-content;
+    align-self: flex-end;
+    margin-left: auto;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-tags .card-tag {
+    margin-bottom: 0;
+    margin-left: 0;
+    align-self: auto;
+  }
+
+  .new-flag {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--gold);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
   }
 
   .news-card h3 {
@@ -670,12 +711,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .news-card time {
     font-family: 'Poppins', sans-serif;
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
     font-weight: 500;
     color: var(--sl-time);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    margin-bottom: 0.75rem;
+    margin: 0;
   }
 
   .card-body { color: var(--sl-text); margin: 0.2rem 0 0; }
@@ -685,8 +726,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    margin-top: auto;
-    align-self: flex-end;
     font-family: 'Inter', 'Lato', sans-serif;
     font-size: 0.8125rem;
     font-weight: 600;
@@ -698,14 +737,20 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: var(--gold);
   }
 
+  .card-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
   /* Newsletter: ta sama powierzchnia i tag co karty postów (.card-tag / --sl-tag-*) */
   .newsletter-card {
     background: var(--sl-card-bg);
-    border-color: var(--sl-card-border);
   }
   html[data-theme="dark"] .news-card.newsletter-card {
     background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.07);
   }
 
   /* Jedna wyśrodkowana grupa: ◀ + kropki + ▶ (wszystkie ekrany) */
@@ -875,7 +920,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   /* ── Dark mode overrides ── */
   html[data-theme="dark"] .hero          { background: var(--bg); }
-  html[data-theme="dark"] .hero__title   { color: var(--fg); }
+  html[data-theme="dark"] .hero__title   { color: var(--text-light); }
   html[data-theme="dark"] .hero__location { color: var(--gold); }
   html[data-theme="dark"] .hero__divider  { background: var(--gold); }
 
@@ -891,7 +936,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     --sl-card-hover-shadow: none;
     --sl-heading:           var(--fg);
     /* Tekst z tokenów dark — unika „zgubienia” koloru względem globalnego a { accent } */
-    --sl-title:             var(--news-card-title);
+    --sl-title:             var(--text-light);
     --sl-time:              var(--news-card-meta);
     --sl-tag-color:         var(--text-light);
     --sl-tag-bg:            rgba(255, 255, 255, 0.12);
@@ -939,6 +984,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .groups-inner {
     max-width: 72rem;
     margin: 0 auto;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
 
   .groups-heading {

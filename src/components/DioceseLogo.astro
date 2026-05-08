@@ -1,23 +1,14 @@
 ---
-/** Diocese crest + wordmark: separate raster assets for light / dark theme (see scripts/generate-diocese-dark-logo.mjs). */
+/** Diocese crest + wordmark: one raster; `src` follows theme via sync in Base.astro (see `diocese-logo-img`). */
 const label = 'Diocese of Arundel and Brighton (opens in new tab)';
 ---
 
 <div class="diocese-logo">
   <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer" aria-label={label}>
     <img
-      class="diocese-logo__img diocese-logo__img--light"
+      id="diocese-logo-img"
+      class="diocese-logo__img"
       src="/uploads/arundel-brighton-diocese.png"
-      alt=""
-      width="150"
-      height="82"
-      loading="lazy"
-      decoding="async"
-      aria-hidden="true"
-    />
-    <img
-      class="diocese-logo__img diocese-logo__img--dark"
-      src="/uploads/about/arundel-brighton-diocese-dark.png"
       alt=""
       width="150"
       height="82"

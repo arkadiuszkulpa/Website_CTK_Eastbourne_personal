@@ -4,7 +4,7 @@
  * Coverage:
  *   - resolveBuildPlan: mode resolution across local / local-worker / remote /
  *     inert, including auth-URL rewriting in local-worker mode.
- *   - renderConfig: per-mode YAML shape (local_backend, site_url, backend
+ *   - renderConfig: per-mode YAML shape (local_backend omitted locally, site_url, backend
  *     fields), plus the collections block and the tag-widget fallback.
  *   - End-to-end: spawn the actual script with a fixture and parse its output,
  *     proving the wiring (file IO + flag handling) still works.
@@ -212,8 +212,8 @@ describe('renderConfig — local mode', () => {
     );
   });
 
-  it('emits local_backend: true', () => {
-    expect(cfg.local_backend).toBe(true);
+  it('does not emit local_backend', () => {
+    expect(cfg.local_backend).toBeUndefined();
   });
 
   it('uses localhost for site_url and display_url', () => {
@@ -380,7 +380,7 @@ describe('renderConfig — collections', () => {
     );
   });
 
-  it('emits the homepage hero image field', () => {
+  it('emits the homepage hero image field and editable parish groups list', () => {
     const cfg = parseConfig(
       typedRenderConfig({
         site: fixture,
@@ -391,8 +391,14 @@ describe('renderConfig — collections', () => {
     );
     const homepageFile = cfg.collections[0].files?.[0];
     expect(homepageFile?.file).toBe('src/content/homepage/index.json');
-    const heroField = (homepageFile?.fields as Array<Record<string, unknown>>)?.[0];
+    const heroField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'heroImage',
+    );
     expect(heroField).toMatchObject({ name: 'heroImage', widget: 'image', required: false });
+    const groupsField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'groups',
+    );
+    expect(groupsField).toMatchObject({ name: 'groups', widget: 'list', required: false });
   });
 
   it('emits site settings file with postsPerPage number field', () => {
@@ -405,7 +411,7 @@ describe('renderConfig — collections', () => {
       }),
     );
     const settingsFile = cfg.collections[1].files?.[0];
-    expect(settingsFile?.file).toBe('src/content/site-settings/index.json');
+    expect(settingsFile?.file).toBe('src/content/siteSettings/index.json');
     const postsPerPageField = (settingsFile?.fields as Array<Record<string, unknown>>)?.find(
       (f) => f.name === 'postsPerPage',
     );

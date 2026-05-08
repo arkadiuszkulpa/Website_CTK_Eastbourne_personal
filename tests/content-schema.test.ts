@@ -192,11 +192,12 @@ describe('postSchema — unknown fields', () => {
 });
 
 describe('homepageSchema', () => {
-  it('accepts an empty object (heroImage is optional)', () => {
+  it('accepts an empty object (heroImage optional, groups default to empty)', () => {
     const result = homepageSchema.safeParse({});
     expect(result.success).toBe(true);
     if (!result.success) return;
     expect(result.data.heroImage).toBeUndefined();
+    expect(result.data.groups).toEqual([]);
   });
 
   it('accepts a string heroImage', () => {
@@ -208,6 +209,26 @@ describe('homepageSchema', () => {
 
   it('rejects a non-string heroImage', () => {
     const result = homepageSchema.safeParse({ heroImage: 42 });
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts a minimal group with icon only (no image)', () => {
+    const result = homepageSchema.safeParse({
+      groups: [
+        {
+          title: 'Test',
+          description: 'Desc',
+          icon: 'prayer',
+        },
+      ],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects an unknown group icon', () => {
+    const result = homepageSchema.safeParse({
+      groups: [{ title: 'T', description: 'D', icon: 'invalid' }],
+    });
     expect(result.success).toBe(false);
   });
 });

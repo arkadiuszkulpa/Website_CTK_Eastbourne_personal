@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { isFreshPost } from '../utils/freshness';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -7,6 +8,7 @@ interface Props {
 
 const { post } = Astro.props;
 const href = `/latest/${post.slug}`;
+const isFresh = isFreshPost(post.data.date);
 const dateLabel = post.data.date.toLocaleDateString('en-GB', {
   day: 'numeric',
   month: 'long',
@@ -26,9 +28,12 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
       )}
 
       <h2 class="t-h2 post-card__title">
+        {isFresh && (
+          <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
+        )}
         {post.data.title}
         <svg
-          xmlns="http://w3.org/2000/svg"
+          xmlns="http://www.w3.org/2000/svg"
           width="18"
           height="18"
           viewBox="0 0 24 24"
@@ -68,6 +73,12 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
     outline: none;
   }
 
+  .post-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
   .post-card__title {
     margin: 0 0 0.5rem;
     line-height: 1.4;
@@ -96,16 +107,20 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
 
   .post-card .meta {
     color: var(--news-card-meta);
-    margin: 0 0 15px;
-    text-align: left;
-    letter-spacing: 0.05em;
+    margin: auto 0 0;
+    text-align: right;
+    letter-spacing: 0.04em;
+    font-size: 0.6875rem;
+    align-self: flex-end;
   }
 
   .post-tags {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.45rem;
     margin: 0 0 0.65rem;
+    align-self: flex-end;
   }
 
   .post-tag {
@@ -116,7 +131,7 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: #5c4a3a;
+    color: var(--brown);
     background: rgba(180, 145, 70, 0.22);
     border-radius: 4px;
     padding: 0.2rem 0.55rem;
@@ -125,5 +140,20 @@ const dateLabel = post.data.date.toLocaleDateString('en-GB', {
   :global(html[data-theme="dark"]) .post-tag {
     color: var(--text-light);
     background: rgba(255, 255, 255, 0.12);
+  }
+
+  .new-flag {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--gold);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
   }
 </style>
