@@ -4,7 +4,7 @@
  * Coverage:
  *   - resolveBuildPlan: mode resolution across local / local-worker / remote /
  *     inert, including auth-URL rewriting in local-worker mode.
- *   - renderConfig: per-mode YAML shape (local_backend, site_url, backend
+ *   - renderConfig: per-mode YAML shape (local_backend omitted locally, site_url, backend
  *     fields), plus the collections block and the tag-widget fallback.
  *   - End-to-end: spawn the actual script with a fixture and parse its output,
  *     proving the wiring (file IO + flag handling) still works.
@@ -212,8 +212,8 @@ describe('renderConfig — local mode', () => {
     );
   });
 
-  it('emits local_backend: true', () => {
-    expect(cfg.local_backend).toBe(true);
+  it('does not emit local_backend', () => {
+    expect(cfg.local_backend).toBeUndefined();
   });
 
   it('uses localhost for site_url and display_url', () => {
@@ -317,7 +317,7 @@ describe('renderConfig — inert mode', () => {
 });
 
 describe('renderConfig — collections', () => {
-  it('emits homepage and posts collections in that order', () => {
+  it('emits homepage, site settings, and posts collections in that order', () => {
     const cfg = parseConfig(
       typedRenderConfig({
         site: fixture,
@@ -326,9 +326,10 @@ describe('renderConfig — collections', () => {
         buildBranch: 'main',
       }),
     );
-    expect(cfg.collections).toHaveLength(2);
+    expect(cfg.collections).toHaveLength(3);
     expect(cfg.collections[0]).toMatchObject({ name: 'homepage', label: 'Homepage' });
-    expect(cfg.collections[1]).toMatchObject({ name: 'posts', folder: 'src/content/posts' });
+    expect(cfg.collections[1]).toMatchObject({ name: 'siteSettings', label: 'Site Settings' });
+    expect(cfg.collections[2]).toMatchObject({ name: 'posts', folder: 'src/content/posts' });
   });
 
   it('renders Tags as a select widget when tagOptions is non-empty', () => {
@@ -340,7 +341,7 @@ describe('renderConfig — collections', () => {
         buildBranch: 'main',
       }),
     );
-    const posts = cfg.collections[1];
+    const posts = cfg.collections[2];
     const tagsField = posts.fields?.find((f) => f.name === 'tags');
     expect(tagsField).toBeDefined();
     expect(tagsField).toMatchObject({ widget: 'select', multiple: true, required: false });
@@ -357,7 +358,7 @@ describe('renderConfig — collections', () => {
         buildBranch: 'main',
       }),
     );
-    const tagsField = cfg.collections[1].fields?.find((f) => f.name === 'tags');
+    const tagsField = cfg.collections[2].fields?.find((f) => f.name === 'tags');
     expect(tagsField?.widget).toBe('list');
     expect(tagsField?.options).toBeUndefined();
   });
@@ -371,12 +372,15 @@ describe('renderConfig — collections', () => {
         buildBranch: 'main',
       }),
     );
-    const statusField = cfg.collections[1].fields?.find((f) => f.name === 'status');
+    const statusField = cfg.collections[2].fields?.find((f) => f.name === 'status');
     expect(statusField).toMatchObject({ widget: 'select', default: 'published' });
     expect(statusField?.options).toEqual(['draft', 'published', 'archived']);
+    expect(statusField?.hint).toBe(
+      'Drafts are hidden. Published and archived non-newsletter posts are shown on the Latest page with pagination.',
+    );
   });
 
-  it('emits the homepage hero image field', () => {
+  it('emits the homepage hero image field and editable parish groups list', () => {
     const cfg = parseConfig(
       typedRenderConfig({
         site: fixture,
@@ -387,8 +391,40 @@ describe('renderConfig — collections', () => {
     );
     const homepageFile = cfg.collections[0].files?.[0];
     expect(homepageFile?.file).toBe('src/content/homepage/index.json');
-    const heroField = (homepageFile?.fields as Array<Record<string, unknown>>)?.[0];
+    const heroField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'heroImage',
+    );
     expect(heroField).toMatchObject({ name: 'heroImage', widget: 'image', required: false });
+    const groupsField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'groups',
+    );
+    expect(groupsField).toMatchObject({ name: 'groups', widget: 'list', required: false });
+  });
+
+  it('emits site settings file with postsPerPage number field', () => {
+    const cfg = parseConfig(
+      typedRenderConfig({
+        site: fixture,
+        mode: 'remote',
+        targetBranch: 'main',
+        buildBranch: 'main',
+      }),
+    );
+    const settingsFile = cfg.collections[1].files?.[0];
+    expect(settingsFile?.file).toBe('src/content/siteSettings/index.json');
+    const postsPerPageField = (settingsFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'postsPerPage',
+    );
+    expect(postsPerPageField).toMatchObject({
+      widget: 'number',
+      value_type: 'int',
+      min: 1,
+      max: 20,
+      default: 5,
+    });
+    expect(postsPerPageField?.hint).toBe(
+      'Controls how many posts are shown per page on the Latest page. Admins can change this at any time.',
+    );
   });
 });
 

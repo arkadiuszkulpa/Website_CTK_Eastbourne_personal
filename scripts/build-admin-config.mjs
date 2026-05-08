@@ -20,10 +20,7 @@
 //                                               (worker rejects writes from
 //                                                non-prod origins — this config
 //                                                is intentionally inert)
-//   3. Local dev (--local)                    → local_backend: true (Sveltia
-//                                               talks to local proxy if running;
-//                                               otherwise falls through to the
-//                                                worker, which rejects localhost)
+//   3. Local dev (--local)                    → no local_backend; same GitHub backend
 //   4. Local-worker (--local-worker)          → auth rewritten to a locally-running
 //                                               wrangler dev (default 127.0.0.1:8787)
 //
@@ -134,7 +131,7 @@ async function main() {
     : `(no current branch detected) → ${targetBranch}`;
   const summary = {
     'local-worker': `local-worker mode (auth → ${resolvedSite.auth.baseUrl}, branch ${branchTrace})`,
-    local: `local mode (local_backend + remote fallback, branch ${branchTrace})`,
+    local: `local mode (no local_backend, branch ${branchTrace})`,
     remote: `remote mode (branch ${branchTrace})`,
     inert: `inert mode (build branch ${buildBranch} not in branchPolicy → CMS branch main, worker will reject)`,
   }[mode];
@@ -161,11 +158,10 @@ export function renderConfig({ site, mode, targetBranch, buildBranch }) {
     ``,
   ].join('\n');
 
-  // local_backend lets Sveltia fall back to the Decap-compatible local proxy
-  // (or expose "Work with Local Repository"). In local-worker mode we DON'T
-  // want that — we want to exercise the auth worker, so editors should be
-  // pushed toward the Sign-In flow.
-  const localBackend = mode === 'local' ? 'local_backend: true\n\n' : '';
+  // Omit local_backend in all modes — Sveltia connects via the configured
+  // GitHub backend through the auth worker; see README for local vs
+  // local-worker (`npm run dev:worker`).
+  const localBackend = '';
 
   const siteUrl = (mode === 'local' || mode === 'local-worker')
     ? 'http://localhost:4321'
@@ -223,6 +219,43 @@ export function renderCollections(site) {
         file: src/content/homepage/index.json
         fields:
           - { label: "Hero Background Image", name: heroImage, widget: image, required: false }
+          - label: "Parish groups (Get Involved)"
+            name: groups
+            widget: list
+            required: false
+            summary: '{{fields.title}}'
+            hint: 'Cards on the home page. Upload an image per card or leave empty for the themed icon banner.'
+            fields:
+              - { label: Title, name: title, widget: string, required: true }
+              - { label: Description, name: description, widget: text, required: true }
+              - label: Icon style
+                name: icon
+                widget: select
+                required: true
+                default: prayer
+                options: [prayer, charity, ordinariate, youth]
+                hint: 'Shows when no image is set.'
+              - { label: Image, name: imageSrc, widget: image, required: false }
+              - { label: "Image description (alt text)", name: imageAlt, widget: string, required: false }
+              - { label: Contact email, name: contact, widget: string, required: false }
+              - { label: Link URL, name: linkHref, widget: string, required: false }
+              - { label: Link button label, name: contactLabel, widget: string, required: false }
+
+  - name: siteSettings
+    label: Site Settings
+    files:
+      - name: index
+        label: Site Settings
+        file: src/content/siteSettings/index.json
+        fields:
+          - label: Posts Per Page
+            name: postsPerPage
+            widget: number
+            value_type: int
+            min: 1
+            max: 20
+            default: 5
+            hint: "Controls how many posts are shown per page on the Latest page. Admins can change this at any time."
 
   - name: posts
     label: Posts
@@ -238,13 +271,14 @@ export function renderCollections(site) {
       - { label: Date, name: date, widget: datetime, required: true }
 ${tagsField}
       - { label: Summary, name: summary, widget: text, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: "Displays at the top of the post. Supports jpg, png, webp, etc." }
       - { label: Attachment, name: attachment, widget: file, required: false, hint: "Optional file (PDF, image, document, etc.)" }
       - label: Status
         name: status
         widget: select
         default: published
         options: [draft, published, archived]
-        hint: "Drafts are hidden from the live site; archived posts only appear on the Archive page."
+        hint: "Drafts are hidden. Published and archived non-newsletter posts are shown on the Latest page with pagination."
       - { label: Body, name: body, widget: markdown, required: true }
 `;
 }

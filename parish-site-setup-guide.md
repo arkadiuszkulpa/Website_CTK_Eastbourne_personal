@@ -719,77 +719,63 @@ Every page section and card should use the **full available width** on mobile �
 
 Colours are managed via CSS custom properties in `src/layouts/Base.astro`. Light mode values are defined in `:root`, dark mode overrides in `[data-theme="dark"]`. The site uses a `data-theme` attribute on `<html>`, persisted in `localStorage`, with an anti-flash inline script in `<head>`.
 
-#### CSS variables reference
+#### CSS variables reference (current implementation)
 
 | Token name | Role / usage | Light mode | Dark mode |
 |---|---|---|---|
-| **Backgrounds** | | | |
-| `--color-bg-page` | Body / page background | `#EDE3D4` | `#2A3A2A` |
-| `--color-bg-surface` | Cards, panels | `#FAF6EF` | `#1F2A1F` |
-| `--color-bg-surface-alt` | Card hover, section tints | `#E3D6BF` | `#324532` |
-| `--color-bg-tag` | Tag backgrounds, slider sections, nav | `#DDD1BC` | `#1A241A` |
-| **Borders & dividers** | | | |
-| `--color-border` | Default borders and dividers | `#C9BBA2` | `#3D5040` |
-| **Text** | | | |
-| `--color-text-primary` | Main body text | `#3D2B1A` | `#C8D4C2` |
-| `--color-text-secondary` | Descriptions, muted text | `#6B5744` | `#8FA88A` |
-| `--color-text-tertiary` | Hints, placeholders | `#9B8B7A` | `#5C7A58` |
-| **Brand — green** | | | |
-| `--color-nav-bg` | Navigation header background | `#DDD1BC` | `#222D22` |
-| `--color-green-deep` | Nav dividers, section borders | `#4A6741` | `#4A6741` |
-| `--color-green-mid` | Dark button hover state | `#3D4E3B` | `#3D5040` |
-| **Brand — gold (accent)** | | | |
-| `--color-accent` | Links, active indicators, CTA button | `#C8973A` | `#E8A84A` |
-| `--color-accent-hover` | Gold button hover state | `#B8872A` | `#D49840` |
-| `--color-accent-muted` | Subheadings, muted accent text | `#8C6B3E` | `#A07840` |
-| **Navigation & footer** | | | |
-| `--color-nav-text` | Inactive nav links, footer text | `#6B5744` | `#8FA88A` |
-| `--color-footer-link` | Footer navigation links | `#B8872A` | `#A07840` |
-| `--color-footer-copyright` | Copyright bar text | `#8C6B3E` | `#5C7A58` |
+| `--fg` | Primary text | `#3D2B1A` | `#C8D4C2` |
+| `--muted` | Secondary text | `#6B5744` | `#8FA88A` |
+| `--accent` | Interactive accent | `#2C3B2A` | `#3D5040` |
+| `--bg` | Page background | `#EDE3D4` | `#2A3A2A` |
+| `--bg-surface` | Card/surface background | `#FAF6EF` | `#1F2A1F` |
+| `--bg-section` | Tinted section background | `#E3D6BF` | `#324532` |
+| `--bg-tag` | Header/footer/tag surfaces | `#DDD1BC` | `#1A241A` |
+| `--border` | Default border | `#C9BBA2` | `#3D5040` |
+| `--gold` | Gold accent / CTA hover | `#C8973A` | `#E8A84A` |
+| `--text-footer-link` | Footer links | `#B8872A` | `#A07840` |
+| `--text-copyright` | Fine print/copyright | `#8C6B3E` | `#5C7A58` |
+| `--overlay-soft` | Soft dark-mode panel tint | `rgba(44,59,42,0.08)` | `rgba(255,255,255,0.08)` |
 
 #### Ready-to-use CSS
 
 ```css
 :root {
-  --color-bg-page: #EDE3D4;
-  --color-bg-surface: #FAF6EF;
-  --color-bg-surface-alt: #E3D6BF;
-  --color-bg-tag: #DDD1BC;
-  --color-border: #C9BBA2;
-  --color-text-primary: #3D2B1A;
-  --color-text-secondary: #6B5744;
-  --color-text-tertiary: #9B8B7A;
-  --color-nav-bg: #DDD1BC;
-  --color-green-deep: #4A6741;
-  --color-green-mid: #3D4E3B;
-  --color-accent: #C8973A;
-  --color-accent-hover: #B8872A;
-  --color-accent-muted: #8C6B3E;
-  --color-nav-text: #6B5744;
-  --color-footer-link: #B8872A;
-  --color-footer-copyright: #8C6B3E;
+  --fg: #3D2B1A;
+  --muted: #6B5744;
+  --accent: #2C3B2A;
+  --bg: #EDE3D4;
+  --bg-surface: #FAF6EF;
+  --bg-section: #E3D6BF;
+  --bg-tag: #DDD1BC;
+  --border: #C9BBA2;
+  --gold: #C8973A;
+  --text-footer-link: #B8872A;
+  --text-copyright: #8C6B3E;
+  --overlay-soft: rgba(44,59,42,0.08);
 }
 
 [data-theme="dark"] {
-  --color-bg-page: #2A3A2A;
-  --color-bg-surface: #1F2A1F;
-  --color-bg-surface-alt: #324532;
-  --color-bg-tag: #1A241A;
-  --color-border: #3D5040;
-  --color-text-primary: #C8D4C2;
-  --color-text-secondary: #8FA88A;
-  --color-text-tertiary: #5C7A58;
-  --color-nav-bg: #222D22;
-  --color-green-deep: #4A6741;
-  --color-green-mid: #3D5040;
-  --color-accent: #E8A84A;
-  --color-accent-hover: #D49840;
-  --color-accent-muted: #A07840;
-  --color-nav-text: #8FA88A;
-  --color-footer-link: #A07840;
-  --color-footer-copyright: #5C7A58;
+  --fg: #C8D4C2;
+  --muted: #8FA88A;
+  --accent: #3D5040;
+  --bg: #2A3A2A;
+  --bg-surface: #1F2A1F;
+  --bg-section: #324532;
+  --bg-tag: #1A241A;
+  --border: #3D5040;
+  --gold: #E8A84A;
+  --text-footer-link: #A07840;
+  --text-copyright: #5C7A58;
+  --overlay-soft: rgba(255,255,255,0.08);
 }
 ```
+
+#### Specificity and cascade rules
+
+- Do not use `!important` in page or component styles.
+- Avoid global overrides like `[data-theme="dark"] p` or `[data-theme="dark"] ul *`.
+- Prefer token-driven styling (`var(...)`) and targeted class selectors.
+- Use `:global(...)` only when styling layout classes from inside a page is unavoidable.
 
 **Brand colours (cross logo — not themed):**
 - Cross body: gold `#C8973A`

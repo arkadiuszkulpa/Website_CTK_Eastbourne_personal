@@ -1,6 +1,8 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import GroupCard from '../components/GroupCard.astro';
+import { isFreshPost } from '../utils/freshness';
 
 const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
@@ -10,6 +12,7 @@ const latestPosts = sortByDate(allPosts).slice(0, 4);
 
 const homepageEntry = await getEntry('homepage', 'index');
 const heroImage = homepageEntry?.data.heroImage ?? '';
+const parishGroups = homepageEntry?.data.groups ?? [];
 
 const allNewsletters = await getCollection('posts', ({ data }) => data.status === 'published' && data.tags.includes('newsletter'));
 const latestNewsletter = sortByDate(allNewsletters)[0];
@@ -29,36 +32,64 @@ const buildBranch = import.meta.env.WORKERS_CI_BRANCH ?? import.meta.env.CF_PAGE
 if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   return Astro.redirect('/legacy/');
 }
+
 ---
 
-<Base title="Home">
+<Base
+  title="Home"
+  headerClass="home-header"
+  mainClass="home-main"
+  footerClass="home-footer"
+>
   <section slot="hero" class="hero">
-    <div class="hero__inner">
-      <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
-      <h1 class="hero__title">The parish of Christ the King<br />with St. Joachim's</h1>
-      <p class="hero__location">Eastbourne</p>
-      <div class="hero__divider"></div>
-      <p class="hero__desc">You are most welcome here</p>
-      <a href="#latest-posts" class="hero__scroll js-smooth-scroll" aria-label="See latest news">
-        <span class="hero__scroll-label">See latest news</span>
-        <svg class="hero__scroll-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </a>
-    </div>
+    <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
+    <h1 class="hero__title">The parish of Christ the King<br />with St. Joachim's</h1>
+    <p class="hero__location">Eastbourne</p>
   </section>
 
-  <section class="snap-section" id="latest-posts" aria-label="Latest parish posts">
+  {/* Get Involved: `homepage.groups` from CMS */}
+  {parishGroups.length > 0 && (
+  <section class="groups-section">
+    <div class="groups-inner">
+      <h2 class="groups-heading t-h2">Get Involved</h2>
+      <p class="groups-sub t-body">Join one of our parish groups and deepen your faith</p>
+      <div class="groups-grid">
+        {parishGroups.map((group, i) => (
+          <GroupCard
+            key={`${group.title}-${i}`}
+            title={group.title}
+            icon={group.icon}
+            description={group.description}
+            contact={group.contact}
+            contactLabel={group.contactLabel}
+            linkHref={group.linkHref}
+            imageSrc={group.imageSrc}
+            imageAlt={group.imageAlt}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+  )}
+
+  <section
+    class="snap-section"
+    id="latest-posts"
+    aria-label="Latest parish posts"
+    aria-roledescription="carousel"
+  >
     <div class="snap-inner">
-      <h2 class="section-heading">Latest News</h2>
+      <h2 class="t-h2 section-heading">Latest News</h2>
+      <p id="snap-carousel-status" class="snap-carousel-status" aria-live="polite" aria-atomic="true"></p>
       <div class="slider-wrapper">
-        <div class="snap-track" id="snap-track" role="list">
+        <div class="snap-track">
+          <div class="snap-track__scroller" id="snap-track" role="list">
           {slides.length === 0 ? (
-            <article class="snap-slide news-card" role="listitem">
+            <article class="snap-slide news-card snap-slide--active" role="listitem">
               <div class="card-link">
                 <span class="card-tag">Coming soon</span>
-                <h3>New content on its way</h3>
-                <p class="card-body">
+                <h3 class="t-h3">New content on its way</h3>
+                <p class="t-body card-body">
                   Fresh news and newsletters will be appearing here shortly.
                   Visit the <a href="/latest/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
                 </p>
@@ -66,48 +97,70 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
             </article>
           ) : slides.map((slide, i) => (
             slide.type === 'newsletter' ? (
-              <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
+              <article class:list={['snap-slide', 'news-card', 'newsletter-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
                 <a href="/newsletter/" class="card-link">
-                  <span class="card-tag newsletter-tag">Newsletter</span>
-                  <h3>This week's newsletter is out</h3>
-                  <time datetime={slide.item.data.date.toISOString()}>
-                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </time>
-                  <span class="card-btn">More</span>
+                  <span class="card-tag">Newsletter</span>
+                  <h3 class="t-h3">
+                    {isFreshPost(slide.item.data.date) && (
+                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
+                    )}
+                    This week's newsletter is out
+                  </h3>
+                  <div class="card-footer">
+                    <time datetime={slide.item.data.date.toISOString()}>
+                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  </div>
                 </a>
               </article>
             ) : (
-              <article class="snap-slide news-card" id={`snap-slide-${i}`} role="listitem">
+              <article class:list={['snap-slide', 'news-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
                 <a href={`/latest/${slide.item.slug}`} class="card-link">
                   {slide.item.data.tags.length > 0 && (
-                    <span class="card-tag">{slide.item.data.tags[0]}</span>
+                    <div class="card-tags" aria-label="Post tags">
+                      {slide.item.data.tags.map((tag) => (
+                        <span class="card-tag">{tag}</span>
+                      ))}
+                    </div>
                   )}
-                  <h3>{slide.item.data.title}</h3>
-                  <time datetime={slide.item.data.date.toISOString()}>
-                    {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                  </time>
-                  <span class="card-btn">More</span>
+                  <h3 class="t-h3">
+                    {isFreshPost(slide.item.data.date) && (
+                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
+                    )}
+                    {slide.item.data.title}
+                  </h3>
+                  <div class="card-footer">
+                    <time datetime={slide.item.data.date.toISOString()}>
+                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    </time>
+                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
+                  </div>
                 </a>
               </article>
             )
           ))}
+          </div>
         </div>
-        {slides.length > 1 && (
-          <>
-            <button class="snap-arrow snap-arrow--prev" id="snap-prev" aria-label="Previous slide" aria-disabled="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button class="snap-arrow snap-arrow--next" id="snap-next" aria-label="Next slide">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </>
-        )}
       </div>
       {slides.length > 1 && (
-        <div class="snap-dots" id="snap-dots" aria-hidden="true">
-          {slides.map((_, i) => (
-            <span class={`snap-dot${i === 0 ? ' active' : ''}`}></span>
-          ))}
+        <div class="snap-controls" id="snap-controls">
+          <button class="snap-arrow snap-arrow--prev" id="snap-prev" type="button" aria-label="Previous slide" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="snap-dots" id="snap-dots" role="group" aria-label="Slides">
+            {slides.map((_, i) => (
+              <button
+                type="button"
+                class:list={['snap-dot', { active: i === 0 }]}
+                aria-label={`Go to slide ${i + 1} of ${slides.length}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              ></button>
+            ))}
+          </div>
+          <button class="snap-arrow snap-arrow--next" id="snap-next" type="button" aria-label="Next slide">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
       )}
     </div>
@@ -117,75 +170,126 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 <script>
   const track = document.getElementById('snap-track') as HTMLElement | null;
   const slides = track?.querySelectorAll<HTMLElement>('.snap-slide');
-  const dots = document.querySelectorAll<HTMLElement>('#snap-dots .snap-dot');
+  const dots = document.querySelectorAll<HTMLButtonElement>('#snap-dots .snap-dot');
   const prevBtn = document.getElementById('snap-prev') as HTMLButtonElement | null;
   const nextBtn = document.getElementById('snap-next') as HTMLButtonElement | null;
   const section = track?.closest<HTMLElement>('.snap-section');
+  const statusEl = document.getElementById('snap-carousel-status');
 
   if (track && slides?.length && section) {
     const total = slides.length;
     let current = 0;
     let navigating = false;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const desktopFull = window.matchMedia('(min-width: 1024px)');
+    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = reducedMotionMq.matches;
+    reducedMotionMq.addEventListener('change', () => {
+      reducedMotion = reducedMotionMq.matches;
+    });
+    const desktopFull = window.matchMedia('(min-width: 64em)');
+    const tabletOnly = window.matchMedia('(min-width: 48em) and (max-width: 63.9375em)');
 
     function isFullDesktop() { return desktopFull.matches; }
+    function shouldCenterSlides() { return tabletOnly.matches; }
+
+    /** Distance from slide centre to track viewport centre — works for both start-snap (phone) and centre-snap (tablet). */
+    function slideCentreDist(s: HTMLElement) {
+      const trackRect = track.getBoundingClientRect();
+      const slideRect = s.getBoundingClientRect();
+      const slideCenter = slideRect.left + slideRect.width / 2;
+      const viewportCenter = trackRect.left + trackRect.width / 2;
+      return Math.abs(slideCenter - viewportCenter);
+    }
 
     function goTo(i: number) {
       const idx = Math.max(0, Math.min(total - 1, i));
       setActive(idx);
       navigating = true;
-      // Scroll so the target slide aligns with the track's scroll-padding
-      track.scrollTo({ left: slides[idx].offsetLeft - track.offsetLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
+      const slide = slides[idx];
+      const behavior = reducedMotion ? 'auto' : 'smooth';
+      let inline: ScrollLogicalAlignment = 'start';
+      if (isFullDesktop()) {
+        inline = 'start';
+      } else if (shouldCenterSlides()) {
+        inline = 'center';
+      }
+      slide.scrollIntoView({
+        inline,
+        block: 'nearest',
+        behavior,
+      });
     }
 
     function setActive(i: number) {
       current = i;
-      // Dots
-      dots.forEach((d, j) => d.classList.toggle('active', j === i));
-      // Arrows: hide when at edges
-      prevBtn?.setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
-      nextBtn?.setAttribute('aria-disabled', i === total - 1 ? 'true' : 'false');
+      dots.forEach((d, j) => {
+        d.classList.toggle('active', j === i);
+        if (j === i) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+      slides.forEach((s, j) => s.classList.toggle('snap-slide--active', j === i));
+      if (prevBtn) prevBtn.disabled = i === 0;
+      if (nextBtn) nextBtn.disabled = i === total - 1;
+      if (statusEl) statusEl.textContent = `Slide ${i + 1} of ${total}`;
     }
 
-    function syncFocusMode() {
-      if (isFullDesktop()) {
-        section.classList.remove('has-focus-effect');
-      } else {
-        section.classList.add('has-focus-effect');
+    let wasDesktop = isFullDesktop();
+
+    function onDesktopBreakpointChange() {
+      const desktop = isFullDesktop();
+      // Leaving desktop → carousel: jump to first slide.
+      if (wasDesktop && !desktop) {
         setActive(0);
-        track.scrollTo({ left: 0, behavior: 'instant' });
+        slides[0].scrollIntoView({ inline: shouldCenterSlides() ? 'center' : 'start', block: 'nearest', behavior: 'auto' });
+      } else if (!wasDesktop && desktop) {
+        goTo(current);
       }
+      wasDesktop = desktop;
+    }
+
+    function onTabletBreakpointChange() {
+      if (isFullDesktop()) return;
+      goTo(current);
     }
 
     prevBtn?.addEventListener('click', () => { if (current > 0) goTo(current - 1); });
     nextBtn?.addEventListener('click', () => { if (current < total - 1) goTo(current + 1); });
 
-    track.setAttribute('tabindex', '0');
-    track.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') goTo(current + 1);
-      if (e.key === 'ArrowLeft')  goTo(current - 1);
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => goTo(i));
     });
 
-    // Swipe detection — debounced scroll end
-    let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
-    track.addEventListener('scroll', () => {
-      if (isFullDesktop()) return;
-      if (scrollEndTimer) clearTimeout(scrollEndTimer);
-      scrollEndTimer = setTimeout(() => {
-        if (navigating) { navigating = false; return; }
-        let closest = 0, minDist = Infinity;
-        slides.forEach((s, i) => {
-          const dist = Math.abs(s.offsetLeft - track.scrollLeft);
-          if (dist < minDist) { minDist = dist; closest = i; }
-        });
-        setActive(closest);
-      }, 120);
-    }, { passive: true });
+    track.setAttribute('tabindex', '0');
+    track.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      else goTo(current - 1);
+    });
 
-    desktopFull.addEventListener('change', () => syncFocusMode());
-    new ResizeObserver(() => syncFocusMode()).observe(section);
-    syncFocusMode();
+    function syncActiveFromScroll() {
+      if (navigating) { navigating = false; return; }
+      let closest = 0, minDist = Infinity;
+      slides.forEach((s, i) => {
+        const dist = slideCentreDist(s);
+        if (dist < minDist) { minDist = dist; closest = i; }
+      });
+      setActive(closest);
+    }
+
+    let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
+    const useScrollEnd = 'onscrollend' in window;
+    if (useScrollEnd) {
+      track.addEventListener('scrollend', syncActiveFromScroll);
+    } else {
+      track.addEventListener('scroll', () => {
+        if (scrollEndTimer) clearTimeout(scrollEndTimer);
+        scrollEndTimer = setTimeout(syncActiveFromScroll, 120);
+      }, { passive: true });
+    }
+
+    desktopFull.addEventListener('change', onDesktopBreakpointChange);
+    tabletOnly.addEventListener('change', onTabletBreakpointChange);
+    setActive(0);
   }
 </script>
 
@@ -198,7 +302,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
       const target = document.querySelector(href);
       if (!target) return;
       e.preventDefault();
-      const navHeight = document.querySelector('.site-header')?.offsetHeight ?? 64;
+      const navHeight = document.querySelector('.site-header')?.offsetHeight ?? 56;
       const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
       window.scrollTo({ top: top, behavior: 'smooth' });
     });
@@ -206,56 +310,75 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 </script>
 
 <style>
-  /* ── Scroll-aware header (home page only) ── */
-  :global(.site-header) {
-    background: var(--bg);
-    transition: background 0.4s ease, box-shadow 0.4s ease;
+  /* ── Home: nad hero belka zlana z tłem; po scrollu w dół — jak .site-header na innych stronach ── */
+  /* :global — nagłówek renderuje Base.astro */
+  :global(.home-header) {
+    transition: background 0.38s ease, box-shadow 0.38s ease, border-color 0.38s ease;
   }
-  :global(html[data-theme="dark"] .site-header) {
+  :global(.home-header:not(.header--scrolled)) {
+    background: var(--bg);
+    box-shadow: none;
+  }
+  :global(html[data-theme="dark"] .home-header:not(.header--scrolled)) {
     background: var(--bg);
   }
-  :global(.site-header.header--scrolled) {
+  :global(.home-header.header--scrolled) {
     background: var(--bg-tag);
-    box-shadow: 0 2px 16px rgba(44,59,42,0.12);
+    box-shadow: 0 2px 16px rgba(44, 59, 42, 0.12);
   }
-  :global(html[data-theme="dark"] .site-header.header--scrolled) {
+  :global(html[data-theme="dark"] .home-header.header--scrolled) {
     background: var(--dark-bg);
-    box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
   }
 
-  /* ── Hero ── */
+  /* Mobile (≤1023px): linia pod belką dopiero po scrollu */
+  @media (max-width: 63.9375em) {
+    :global(.home-header:not(.header--scrolled)) {
+      border-bottom: 1px solid transparent;
+    }
+    :global(.home-header.header--scrolled) {
+      box-shadow: 0 4px 22px rgba(44, 59, 42, 0.22);
+      border-bottom: 1px solid rgba(44, 59, 42, 0.16);
+    }
+    :global(html[data-theme="dark"] .home-header.header--scrolled) {
+      box-shadow: 0 4px 28px rgba(0, 0, 0, 0.58);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  @media (max-width: 63.9375em) and (prefers-reduced-motion: reduce) {
+    :global(.home-header) {
+      transition-duration: 0.01ms;
+    }
+  }
+
+  /* ── Hero — content-driven height, groups section flows below ── */
   .hero {
     background: var(--bg);
     display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: calc(100vh - 64px);
-    padding: clamp(48px, 6vw, 96px) clamp(24px, 5vw, 64px);
-    text-align: center;
-  }
-
-  .hero__inner {
-    display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
+    text-align: center;
     max-width: 680px;
+    margin: clamp(2rem, 6vw, 5rem) auto 0;
   }
 
   .hero__diocese {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(10px, 0.9vw, 12px);
+    font-size: clamp(0.6875rem, 0.9vw, 0.75rem);
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--brown);
+    color: var(--text-diocese-tagline);
     margin: 0 0 16px;
   }
 
   .hero__title {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(28px, 4vw, 52px);
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
     font-weight: 700;
-    color: #2A3A2A;
+    color: var(--accent);
     line-height: 1.15;
     letter-spacing: -0.01em;
     margin: 0 0 12px;
@@ -263,12 +386,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .hero__location {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(11px, 1vw, 14px);
+    font-size: clamp(0.6875rem, 1vw, 0.875rem);
     font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--gold);
-    margin: 0 0 24px;
+    margin: 0;
   }
 
   .hero__divider {
@@ -279,214 +402,256 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     margin: 0 0 24px;
   }
 
-  .hero__desc {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(16px, 1.4vw, 20px);
-    font-weight: 400;
-    font-style: italic;
-    color: var(--muted);
-    line-height: 1.7;
-    margin: 0 0 36px;
-  }
-
-  /* ── Hero scroll CTA ── */
-  .hero__scroll {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    margin-top: 2.5rem;
-    color: rgba(44,59,42,0.45);
-    transition: color 0.2s ease;
-  }
-  .hero__scroll:hover { color: var(--gold); }
-  .hero__scroll-label {
-    font-family: 'Poppins', sans-serif;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-  .hero__scroll-arrow {
-    animation: bounce 1.8s ease-in-out infinite;
-  }
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(6px); }
-  }
-
-  /* ── Buttons (button-59 adapted) ── */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 2px solid var(--fg);
-    color: var(--fg);
-    font-family: 'Poppins', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    height: 48px;
-    padding: 0 28px;
-    min-width: 140px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: border-color 0.3s, color 0.3s;
-    user-select: none;
-    touch-action: manipulation;
-    box-sizing: border-box;
-    white-space: nowrap;
-  }
-  .btn:hover, .btn:focus { border-color: var(--gold); color: var(--gold); outline: 0; }
-  .btn--sm { height: 38px; padding: 0 20px; min-width: auto; }
-
   /* ── mobile <768px ── */
-  @media (max-width: 767px) {
-    .hero { min-height: calc(100vh - 60px); }
+  @media (max-width: 47.9375em) {
     .hero__buttons { flex-direction: column; align-items: center; }
+    .home-main,
+    .hero,
+    .snap-section,
+    .snap-inner,
+    .slider-wrapper,
+    .snap-track {
+      max-width: 100%;
+      overflow-x: clip;
+    }
   }
 
-  /* ── Slider CSS variables — swap for dark mode ── */
+  /* ── Slider CSS variables — te same co mega nav (.mega-about-card w Base.astro) ── */
   .snap-section {
-    --sl-bg:                var(--bg-tag);
-    --sl-card-bg:           var(--bg-surface);
-    --sl-card-border:       rgba(44,59,42,0.10);
+    --sl-bg:                var(--bg);
+    /* Light = mega-about-card default (złoty tint + ta sama obwódka) */
+    --sl-card-bg:           rgba(200, 151, 58, 0.1);
+    --sl-card-border:       rgba(200, 151, 58, 0.35);
     --sl-card-shadow:       0 2px 12px rgba(44,59,42,0.07);
-    --sl-card-hover-bg:     var(--bg-section);
-    --sl-card-hover-shadow: 0 6px 24px rgba(44,59,42,0.12);
+    --sl-card-elevation:    0 6px 22px rgba(44, 59, 42, 0.09), 0 2px 8px rgba(160, 120, 50, 0.06);
+    --sl-card-hover-bg:     rgba(200, 151, 58, 0.1);
+    --sl-card-hover-shadow: 0 8px 26px rgba(44, 59, 42, 0.11);
     --sl-heading:           var(--fg);
-    --sl-title:             var(--fg);
-    --sl-time:              var(--brown);
-    --sl-tag-color:         var(--brown);
-    --sl-tag-bg:            var(--bg-tag);
-    --sl-text:              var(--muted);
+    --sl-title:             var(--accent);
+    --sl-time:              var(--news-card-meta);
+    --sl-tag-color:         #5c4a3a;
+    --sl-tag-bg:            rgba(180, 145, 70, 0.22);
+    --sl-text:              var(--news-card-body);
     --sl-btn-border:        rgba(44,59,42,0.3);
     --sl-btn-color:         var(--fg);
+    --sl-btn-bg:            #2A3A2A;
+    --sl-btn-bg-hover:      #1A2A1A;
+    --sl-btn-text:          #C8D4C2;
     --sl-arrow-border:      rgba(44,59,42,0.18);
     --sl-arrow-color:       var(--fg);
     --sl-arrow-bg:          rgba(44,59,42,0.04);
+    --sl-arrow-bg-solid:    #2A3A2A;
+    --sl-arrow-text-solid:  #F6F0E9;
     --sl-accent:            var(--gold);
-    --sl-nl-bg:             rgba(200,151,58,0.07);
-    --sl-nl-border:         rgba(200,151,58,0.22);
-    --sl-nl-tag-bg:         rgba(200,151,58,0.12);
-    --sl-nl-tag-color:      var(--brown);
+    --sl-accent-contrast:   #3D2B1A;
+    --sl-hero-title:        #2A3A2A;
+    --sl-hero-scroll:       rgba(44,59,42,0.45);
+    --sl-dot:               #2A3A2A;
+  }
+
+  /* Screen-reader-only carousel announcements (slide X of Y) */
+  .snap-carousel-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   /* ── Section heading ── */
   .section-heading {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.5rem;
     font-weight: 700;
-    color: var(--sl-heading);
-    margin: 0 0 2rem;
+    color: var(--accent);
+    margin: clamp(2rem, 5vw, 3.5rem) 0 2rem;
     text-align: center;
   }
 
-  /* ── Carousel layout ── */
-  :global(.site-main) {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    max-width: 100% !important;
+  html[data-theme="dark"] .section-heading {
+    color: var(--gold);
   }
-  :global(.site-footer) { margin-top: 0 !important; background: var(--bg-tag); color: var(--fg); }
-  :global(html[data-theme="dark"] .site-footer) { background: var(--dark-bg); color: var(--text-footer); }
 
+  /* ── Carousel layout ── */
+  .home-main {
+    margin-top: 0;
+    margin-bottom: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  .home-footer { margin-top: 0; background: var(--bg-tag); color: var(--fg); }
+  html[data-theme="dark"] .home-footer { background: var(--dark-bg); color: var(--text-footer); }
+
+  /* Slider block: full-width panel; track gutter via --sl-track-gutter. */
   .snap-section {
+    --sl-track-gutter: clamp(14px, 4.5vw, 22px);
     margin: 0;
     width: 100%;
     background: var(--sl-bg);
-    padding: 2.5rem 0;
+    box-sizing: border-box;
+  }
+
+  /* Phone: keep natural flow to avoid horizontal page drift */
+  @media (max-width: 47.9375em) {
+    .snap-section {
+      position: static;
+      transform: none;
+      width: 100%;
+      max-width: 100%;
+    }
   }
 
   /* Max-width centred container */
   .snap-inner {
+    position: relative;
     max-width: 1140px;
     margin: 0 auto;
     padding: 0 0;
   }
 
-  /* Relative wrapper — clips peeking cards + anchors arrows */
+  /*
+    Outer .snap-track does not clip shadows; #snap-track (.snap-track__scroller) handles horizontal scroll.
+    .slider-wrapper stacks above .snap-controls so box-shadow can paint over dots/arrows (z-index).
+  */
   .slider-wrapper {
     position: relative;
-    overflow: hidden;
+    z-index: 2;
+    overflow: visible;
   }
 
-  /* Track: padding creates symmetric peek space on both sides */
   .snap-track {
+    overflow: visible;
+    width: 100%;
+  }
+
+  .snap-track__scroller {
+    --snap-gap: 1rem;
+    --snap-peek: clamp(2.25rem, 2.5vw, 3.25rem);
     display: flex;
     overflow-x: scroll;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
     outline: none;
-    gap: 14px;
-    padding: 8px 40px 8px;       /* 40px peek on each side, 8px vertical for shadow */
-    scroll-padding-left: 40px;
+    gap: var(--snap-gap);
+    /* Ten sam gutter co mobile: cień karty nie jest obcinany; lewy odstęp spójny na każdym device */
+    padding: 2.25rem var(--sl-track-gutter, clamp(14px, 4.5vw, 22px)) 2.25rem;
+    scroll-padding-inline: var(--sl-track-gutter, clamp(14px, 4.5vw, 22px));
   }
-  .snap-track::-webkit-scrollbar { display: none; }
+  .snap-track__scroller::-webkit-scrollbar { display: none; }
 
-  /* Card: fills track minus 2× peek */
+  /* Mobile nadpisuje tylko gap/peek; inline padding toru z bazowej reguły (--sl-track-gutter). */
   .snap-slide {
-    flex: 0 0 calc(100% - 80px);
+    flex: 0 0 100%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
     flex-shrink: 0;
     transition: opacity 0.28s ease, transform 0.28s ease;
   }
 
-  /* Desktop 1024px+: static 3-col grid, no scroll */
-  @media (min-width: 1024px) {
-    .snap-track {
-      overflow-x: visible;
-      scroll-snap-type: none;
-      gap: 18px;
-      justify-content: center;
-      padding: 8px 3rem;
+  @media (max-width: 47.9375em) {
+    .snap-track__scroller {
+      --snap-gap: 0.75rem;
+      --snap-peek: clamp(2.75rem, 10vw, 4.25rem);
     }
     .snap-slide {
-      flex: 0 0 calc(33.333% - 14px);
+      flex: 0 0 calc(100% - var(--snap-peek));
+      scroll-snap-align: start;
+    }
+  }
+
+  /* Tablet: 2 karty + fragment następnej (wszystkie slajdy ten sam ułamek — unika „szerszej” ostatniej w rzędzie) */
+  @media (min-width: 48em) and (max-width: 63.9375em) {
+    .snap-slide {
+      flex: 0 0 calc((100% - var(--snap-gap) - var(--snap-peek)) / 2);
+      scroll-snap-align: center;
+    }
+    .snap-slide:only-child {
+      flex: 0 0 100%;
+      scroll-snap-align: center;
+    }
+  }
+
+  /* Desktop: 3 karty + fragment kolejnej */
+  @media (min-width: 64em) {
+    .snap-track__scroller {
+      --snap-gap: 1.25rem;
+      --snap-peek: clamp(2rem, 2vw, 2.75rem);
+      overflow-x: auto;
+      scroll-snap-type: none;
+      gap: var(--snap-gap);
+      justify-content: flex-start;
+    }
+    .snap-slide {
+      flex: 0 0 calc((100% - 2 * var(--snap-gap) - var(--snap-peek)) / 3);
       max-width: 360px;
-      opacity: 1 !important;
-      transform: none !important;
+      opacity: 1;
+      transform: none;
       scroll-snap-align: none;
+    }
+    .snap-slide:only-child {
+      flex: 0 0 100%;
+      max-width: min(360px, 100%);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .snap-track { scroll-behavior: auto; }
+    .snap-track__scroller { scroll-behavior: auto; }
     .snap-slide { transition: none; }
+    .news-card {
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) and (min-width: 48em) {
+    .snap-slide.news-card.snap-slide--active {
+      transform: none;
+    }
   }
 
   /* ── Cards ── */
   .news-card {
     background: var(--sl-card-bg);
-    border: 1px solid var(--sl-card-border);
-    border-left: 3px solid var(--sl-accent);
-    border-radius: 12px;
+    border: none;
+    border-radius: 10px;
+    padding: 0;
     min-height: 220px;
-    box-shadow: var(--sl-card-shadow);
-    transition: background 0.2s, box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+    box-shadow: var(--sl-card-elevation);
+    transform: translateY(0);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease, transform 0.22s ease;
   }
-  .news-card:hover {
-    background: var(--sl-card-hover-bg);
-    box-shadow: var(--sl-card-hover-shadow);
-    transform: translateY(-2px);
+  /* Dark: jak mega nav — selektor musi być html[data-theme], żeby scoped Astro nie psuł [data-theme] */
+  html[data-theme="dark"] .news-card {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .snap-slide:first-child .news-card {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Lift on active card (tablet+) */
+  @media (min-width: 48em) {
+    .snap-slide.news-card.snap-slide--active {
+      position: relative;
+      z-index: 2;
+      transform: translateY(-6px);
+    }
   }
 
   .card-link {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 1.4rem 1.4rem 1.4rem 1.6rem;
+    padding: 0.875rem;
     text-decoration: none;
     color: var(--sl-text);
+    -webkit-font-smoothing: antialiased;
     outline: none;
     border-radius: 12px;
   }
@@ -495,7 +660,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   .card-tag {
     display: inline-block;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -505,157 +670,361 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     padding: 0.2rem 0.55rem;
     margin-bottom: 0.75rem;
     width: fit-content;
+    align-self: flex-end;
+    margin-left: auto;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-tags .card-tag {
+    margin-bottom: 0;
+    margin-left: 0;
+    align-self: auto;
+  }
+
+  .new-flag {
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--gold);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
   }
 
   .news-card h3 {
     margin: 0 0 0.45rem;
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.05rem;
-    line-height: 1.35;
     color: var(--sl-title);
   }
 
   .news-card time {
     font-family: 'Poppins', sans-serif;
-    font-size: 0.67rem;
+    font-size: 0.6875rem;
     font-weight: 500;
     color: var(--sl-time);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    margin-bottom: 0.75rem;
+    margin: 0;
   }
 
-  .card-body { font-size: 0.88rem; color: var(--sl-text); line-height: 1.6; margin: 0.2rem 0 0; }
+  .card-body { color: var(--sl-text); margin: 0.2rem 0 0; }
   .card-body a { color: var(--sl-accent); }
 
-  .card-btn {
+  .card-more {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    margin-top: auto;
-    padding: 0 14px;
-    height: 32px;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.62rem;
+    gap: 0.3rem;
+    font-family: 'Inter', 'Lato', sans-serif;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--sl-btn-color);
-    background: transparent;
-    border: 1.5px solid var(--sl-btn-border);
-    transition: border-color 0.25s, color 0.25s;
-    align-self: flex-start;
+    color: var(--accent);
+    transition: color 0.2s ease;
     white-space: nowrap;
   }
-  .card-link:hover .card-btn { border-color: var(--sl-accent); color: var(--sl-accent); }
+  .card-link:hover .card-more {
+    color: var(--gold);
+  }
 
-  /* Newsletter card — warm gold tint, distinct */
-  .newsletter-card { background: var(--sl-nl-bg); border-color: var(--sl-nl-border); border-left-color: var(--sl-accent); }
-  .newsletter-card:hover { background: rgba(200,151,58,0.12); }
-  .newsletter-tag { color: var(--sl-nl-tag-color); background: var(--sl-nl-tag-bg); }
+  .card-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
 
-  /* ── Arrows — circle, positioned on the card ── */
+  /* Newsletter: ta sama powierzchnia i tag co karty postów (.card-tag / --sl-tag-*) */
+  .newsletter-card {
+    background: var(--sl-card-bg);
+  }
+  html[data-theme="dark"] .news-card.newsletter-card {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  /* Jedna wyśrodkowana grupa: ◀ + kropki + ▶ (wszystkie ekrany) */
+  .snap-controls {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    gap: clamp(2px, 1.2vw, 10px);
+    margin: 1.75rem auto 0;
+    width: 100%;
+    padding-inline: clamp(6px, 2.5vw, 20px);
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 48em) {
+    .snap-controls {
+      margin-top: 2.25rem;
+    }
+  }
+
   .snap-arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    /* Sits inside the card: 40px peek + 16px inset from card edge */
-    width: 34px;
-    height: 34px;
+    position: static;
+    transform: none;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(44,59,42,0.12);
-    color: var(--sl-arrow-color);
-    box-shadow: 0 2px 8px rgba(44,59,42,0.14);
+    background: var(--sl-arrow-bg-solid);
+    border: 1px solid var(--sl-btn-border);
+    color: var(--sl-arrow-text-solid);
     cursor: pointer;
     padding: 0;
     z-index: 3;
-    transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    flex-shrink: 0;
   }
-  .snap-arrow--prev { left: calc(40px + 14px); }
-  .snap-arrow--next { right: calc(40px + 14px); }
+  .snap-arrow svg {
+    width: 14px;
+    height: 14px;
+  }
+  html[data-theme="dark"] .snap-arrow {
+    background: var(--sl-arrow-bg-solid);
+    border-color: var(--sl-arrow-bg-solid);
+    color: var(--sl-arrow-text-solid);
+  }
+  .snap-arrow--prev { }
+  .snap-arrow--next { }
   .snap-arrow:hover {
-    background: #fff;
-    box-shadow: 0 4px 16px rgba(44,59,42,0.2);
+    background: var(--sl-accent);
+    border-color: var(--sl-accent);
+    color: var(--sl-accent-contrast);
   }
-  .snap-arrow[aria-disabled="true"] {
-    opacity: 0;
-    pointer-events: none;
+  html[data-theme="dark"] .snap-arrow:hover {
+    background: var(--sl-accent);
+    border-color: var(--sl-accent);
+    color: var(--sl-accent-contrast);
+  }
+  .snap-arrow:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+    background: #9a9e9a;
+    border-color: rgba(44, 59, 42, 0.22);
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .snap-arrow:disabled:hover {
+    background: #9a9e9a;
+    border-color: rgba(44, 59, 42, 0.22);
+    color: rgba(255, 255, 255, 0.55);
+  }
+  html[data-theme="dark"] .snap-arrow:disabled {
+    background: #4a534a;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(200, 212, 194, 0.45);
+  }
+  html[data-theme="dark"] .snap-arrow:disabled:hover {
+    background: #4a534a;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(200, 212, 194, 0.45);
   }
   .snap-arrow:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
 
-  /* ── Dots ── */
+  /* ── Dots (ciasno obok siebie; razem ze strzałkami w wyśrodkowanym flexie .snap-controls) ── */
   .snap-dots {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 7px;
-    margin-top: 1.25rem;
-    padding: 0 1.5rem;
+    flex-wrap: nowrap;
+    gap: 0;
+    flex: 0 0 auto;
+    min-width: 0;
   }
+
   .snap-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 50%;
+    transition: opacity 0.2s ease;
+  }
+  .snap-dot::after {
+    content: '';
+    display: block;
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(44,59,42,0.18);
-    transition: background 0.25s, transform 0.25s, width 0.25s;
-    flex-shrink: 0;
+    background: var(--sl-dot);
+    transition: background 0.25s, transform 0.25s;
   }
-  .snap-dot.active {
-    background: var(--sl-accent);
+  .snap-dot.active::after {
     transform: scale(1.45);
   }
-  @media (min-width: 1024px) {
-    .snap-dots { display: none; }
-    .snap-arrow { display: none; }
+  .snap-dot:hover::after,
+  .snap-dot:focus-visible::after {
+    background: var(--sl-accent);
+  }
+  .snap-dot:focus-visible {
+    outline: 2px solid var(--sl-accent);
+    outline-offset: 2px;
+  }
+  html[data-theme="dark"] .snap-dot::after {
+    background: var(--sl-dot);
+  }
+  html[data-theme="dark"] .snap-dot.active::after {
+    background: var(--sl-dot);
+  }
+  html[data-theme="dark"] .snap-dot:hover::after {
+    background: var(--sl-accent);
   }
 
-  .snap-section { scroll-margin-top: 64px; }
-  @media (max-width: 767px) { .snap-section { scroll-margin-top: 60px; } }
+  .snap-section { scroll-margin-top: 56px; }
+  @media (min-width: 64em) {
+    .snap-section { scroll-margin-top: 64px; }
+  }
+  @media (max-width: 47.9375em) {
+    .snap-section { scroll-margin-top: 60px; }
+    .snap-controls {
+      margin-top: 1rem;
+      gap: 4px;
+      padding-inline: 4px;
+    }
+    .snap-arrow {
+      width: 44px;
+      height: 44px;
+    }
+    .snap-arrow svg {
+      width: 12px;
+      height: 12px;
+    }
+    .snap-dot {
+      width: 44px;
+      height: 44px;
+    }
+  }
 
   /* ── Dark mode overrides ── */
-  :global(html[data-theme="dark"]) .hero          { background: var(--bg); }
-  :global(html[data-theme="dark"]) .hero__diocese { color: var(--text-copyright); }
-  :global(html[data-theme="dark"]) .hero__title   { color: var(--fg); }
-  :global(html[data-theme="dark"]) .hero__location { color: var(--gold); }
-  :global(html[data-theme="dark"]) .hero__divider  { background: var(--gold); }
-  :global(html[data-theme="dark"]) .hero__desc     { color: var(--muted); }
-  :global(html[data-theme="dark"]) .hero__scroll   { color: rgba(200,212,194,0.45); }
-  :global(html[data-theme="dark"]) .hero__scroll:hover { color: var(--gold); }
+  html[data-theme="dark"] .hero          { background: var(--bg); }
+  html[data-theme="dark"] .hero__title   { color: var(--text-light); }
+  html[data-theme="dark"] .hero__location { color: var(--gold); }
+  html[data-theme="dark"] .hero__divider  { background: var(--gold); }
 
-  [data-theme="dark"] .snap-section {
-    --sl-bg:                var(--bg-tag);
-    --sl-card-bg:           var(--dark-bg);
-    --sl-card-border:       rgba(61,80,64,0.5);
-    --sl-card-shadow:       0 2px 12px rgba(0,0,0,0.25);
-    --sl-card-hover-bg:     var(--bg-section);
-    --sl-card-hover-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  html[data-theme="dark"] .snap-section {
+    --sl-bg:                var(--bg);
+    /* Dark = [data-theme="dark"] .mega-about-card — rgba(255,255,255,0.04) / border 0.07 */
+    --sl-card-bg:           rgba(255, 255, 255, 0.04);
+    --sl-card-border:       rgba(255, 255, 255, 0.07);
+    /* Bez drop-shadow jak .mega-about-card — identyczny fill na tle var(--bg) */
+    --sl-card-shadow:       none;
+    --sl-card-elevation:    none;
+    --sl-card-hover-bg:     rgba(255, 255, 255, 0.04);
+    --sl-card-hover-shadow: none;
     --sl-heading:           var(--fg);
-    --sl-title:             var(--fg);
-    --sl-time:              var(--text-copyright);
-    --sl-tag-color:         var(--muted);
-    --sl-tag-bg:            rgba(61,80,64,0.4);
-    --sl-text:              var(--muted);
+    /* Tekst z tokenów dark — unika „zgubienia” koloru względem globalnego a { accent } */
+    --sl-title:             var(--text-light);
+    --sl-time:              var(--news-card-meta);
+    --sl-tag-color:         var(--text-light);
+    --sl-tag-bg:            rgba(255, 255, 255, 0.12);
+    --sl-text:              var(--news-card-body);
     --sl-btn-border:        rgba(61,80,64,0.6);
     --sl-btn-color:         var(--muted);
     --sl-arrow-border:      rgba(61,80,64,0.6);
     --sl-arrow-color:       var(--muted);
     --sl-arrow-bg:          rgba(255,255,255,0.04);
+    --sl-arrow-bg-solid:    #C8D4C2;
+    --sl-arrow-text-solid:  #222D22;
     --sl-accent:            var(--gold);
-    --sl-nl-bg:             rgba(232,168,74,0.07);
-    --sl-nl-border:         rgba(232,168,74,0.18);
-    --sl-nl-tag-bg:         rgba(232,168,74,0.10);
-    --sl-nl-tag-color:      var(--text-footer-link);
+    --sl-accent-contrast:   #3D2B1A;
+    --sl-hero-title:        var(--fg);
+    --sl-hero-scroll:       rgba(200,212,194,0.45);
+    --sl-btn-bg:            #C8973A;
+    --sl-btn-bg-hover:      #B8872A;
+    --sl-btn-text:          #3D2B1A;
+    --sl-dot:               #C8D4C2;
   }
 
-  [data-theme="dark"] .snap-dot { background: rgba(200,212,194,0.15); }
-  [data-theme="dark"] .snap-arrow { background: rgba(34,45,34,0.9); border-color: rgba(61,80,64,0.6); color: #8A9E84; }
-  [data-theme="dark"] .snap-arrow:hover { background: rgba(42,58,42,0.95); }
+  /* Dark: karta = cały <a> — globalne `a { color: var(--accent) }` (#3D5040) ginie na --bg; wymuszamy czytelny kolor */
+  html[data-theme="dark"] .snap-section .card-link {
+    color: var(--fg);
+  }
+  html[data-theme="dark"] .snap-section .news-card h3 {
+    color: var(--news-card-title);
+  }
+  html[data-theme="dark"] .snap-section .news-card time {
+    color: var(--news-card-meta);
+  }
+  html[data-theme="dark"] .snap-section .card-more {
+    color: var(--gold);
+  }
+  html[data-theme="dark"] .snap-section .card-link:hover .card-more {
+    color: var(--text-light);
+  }
+
+  /* ── Groups Section ── */
+  .groups-section {
+    padding: clamp(1.5rem, 4vw, 2.5rem) 0;
+    background: var(--bg);
+  }
+
+  .groups-inner {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
+  }
+
+  .groups-heading {
+    text-align: center;
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+  }
+
+  html[data-theme="dark"] .groups-heading {
+    color: var(--gold);
+  }
+
+  .groups-sub {
+    text-align: center;
+    margin: 0 0 2.5rem;
+    color: var(--muted);
+  }
+
+  html[data-theme="dark"] .groups-sub {
+    color: var(--text-light);
+  }
+
+  .groups-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 48em) {
+    .groups-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .groups-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
 
 </style>
 
@@ -667,7 +1036,15 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   let ticking = false;
 
   function updateHeader() {
-    header.classList.toggle('header--scrolled', window.scrollY > 60);
+    // Skip when mega nav is open or scroll is locked (body fixed)
+    if (
+      document.getElementById('mega-nav')?.classList.contains('is-open') ||
+      document.body.style.position === 'fixed'
+    ) {
+      ticking = false;
+      return;
+    }
+    header.classList.toggle('header--scrolled', window.scrollY > 0);
     ticking = false;
   }
 

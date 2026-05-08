@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
 import { forLatestDetail } from '../../content/filters';
 
 export async function getStaticPaths() {
@@ -21,11 +22,21 @@ const { Content } = await post.render();
 
 <Base title={post.data.title} description={post.data.summary}>
   <article>
-    <h1>{post.data.title}</h1>
+    <h1 class="t-h1">{post.data.title}</h1>
+
+    {post.data.image && !post.data.tags.includes('newsletter') && (
+      <img
+        src={post.data.image}
+        alt={post.data.title}
+        class="post-image"
+        loading="lazy"
+        decoding="async"
+      />
+    )}
 
     <Content />
 
-    <p class="meta">
+    <p class="t-meta meta">
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
@@ -33,9 +44,54 @@ const { Content } = await post.render();
     </p>
   </article>
 
-  <p><a href="/latest/">← Back to all news</a></p>
+  <div class="back-row">
+    <Button href="/latest/" variant="cta" class="back-btn">← Latest</Button>
+  </div>
 
   <style>
-    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    article {
+      overflow: auto;
+    }
+
+    .post-image {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 2rem auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      object-fit: cover;
+    }
+
+    @media (min-width: 44em) {
+      .post-image {
+        float: left;
+        width: 45%;
+        max-width: 45%;
+        margin: 0 2rem 1.5rem 0;
+        border-radius: 12px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .post-image {
+        border-radius: 12px;
+      }
+    }
+
+    .meta {
+      color: var(--news-card-meta);
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
+      text-align: left;
+      margin: 0 0 1.5rem;
+    }
+
+    .back-row {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+    }
   </style>
 </Base>

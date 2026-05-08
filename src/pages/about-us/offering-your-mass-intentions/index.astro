@@ -1,36 +1,33 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
 <Base title="Offering Your Mass Intentions" description="Information about offering Mass intentions at Christ the King and St Joachim's, Eastbourne.">
-  <h1>Offering Your Mass Intentions</h1>
+  <h1 class="t-h1">Offering Your Mass Intentions</h1>
 
   <div class="notice">
-    <p><em>"Even the semblance of trafficking or trading is to be entirely excluded from Mass offerings."</em><br>
-    <span class="notice-source">— Canon 947</span></p>
+    <p class="t-lead"><em>"Even the semblance of trafficking or trading is to be entirely excluded from Mass offerings."</em><br>
+    <span class="t-meta notice-source">— Canon 947</span></p>
   </div>
 
-  <p>A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
+  <p class="t-body">A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
 
-  <h2>Diocesan Policy</h2>
-  <p>The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
+  <h2 class="t-h2">Diocesan Policy</h2>
+  <p class="t-body">The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
 
-  <h2>Guidelines</h2>
+  <h2 class="t-h2">Guidelines</h2>
   <ul>
     <li>Only one Mass offering per Mass is permitted.</li>
     <li>The Diocesan guideline is <strong>£10</strong> per offering, though more or less may be given depending on your circumstances.</li>
     <li>Requested dates cannot always be guaranteed — your intention may be scheduled for the nearest available date, which may be a weekday Mass rather than the specific date you requested.</li>
   </ul>
 
-  <p>If you have any questions, please <a href="/contact/">contact the parish</a>.</p>
+  <p class="t-body">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
-  <p class="signature">— Fr Neil</p>
+  <p class="t-body signature">— Fr Neil</p>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
-    </a>
-  </div>
+  <DioceseLogo />
 </Base>
 
 <style>
@@ -44,15 +41,12 @@ import Base from '../../../layouts/Base.astro';
 
   .notice p {
     margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.7;
     font-style: italic;
     color: var(--fg);
   }
 
   .notice-source {
     display: block;
-    font-size: 0.85rem;
     font-style: normal;
     color: var(--muted);
     margin-top: 0.4rem;
@@ -61,7 +55,6 @@ import Base from '../../../layouts/Base.astro';
   h2 {
     margin-top: 2rem;
     margin-bottom: 0.5rem;
-    font-size: 1.2rem;
   }
 
   ul {
@@ -96,21 +89,4 @@ import Base from '../../../layouts/Base.astro';
     color: var(--muted);
   }
 
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-  }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
-  [data-theme="dark"] .diocese-logo {
-    background: rgba(255,255,255,0.08);
-    padding: 1rem;
-    border-radius: 8px;
-  }
-  [data-theme="dark"] .diocese-logo img {
-    mix-blend-mode: normal;
-    opacity: 0.85;
-    filter: brightness(0) invert(1);
-  }
 </style>

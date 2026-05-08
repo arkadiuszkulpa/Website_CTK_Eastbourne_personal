@@ -1,40 +1,45 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Button from '../../components/Button.astro';
 
 const mapsCtk = `https://maps.google.com/?q=Catholic+Church+Christ+King+3+Princes+Road+Langney+Eastbourne+BN23+6HT`;
 const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden+Park+Eastbourne+BN22+9NY`;
 ---
 
 <Base title="Contact Us">
-  <h1>Contact Us</h1>
+  <h1 class="t-h1">Contact Us</h1>
 
   <div class="contact-layout">
 
     <div class="churches-row">
       <section class="card">
-        <h2 class="card__name">Christ the King</h2>
-        <p class="card__address">
+        <h2 class="t-h2 card__name">Christ the King</h2>
+        <p class="t-body card__address">
           Catholic Church of Christ the King<br />
           3 Princes Rd, Langney<br />
           Eastbourne BN23 6HT
         </p>
-        <a href={mapsCtk} target="_blank" rel="noopener noreferrer" class="btn">Open in Google Maps</a>
+        <div class="card__actions">
+          <Button variant="cta" href={mapsCtk} target="_blank" rel="noopener noreferrer">See location</Button>
+        </div>
       </section>
 
       <section class="card">
-        <h2 class="card__name">St. Joachim's</h2>
-        <p class="card__address">
+        <h2 class="t-h2 card__name">St. Joachim's</h2>
+        <p class="t-body card__address">
           St. Joachim's<br />
           106 Brodrick Road, Hampden Park<br />
           Eastbourne BN22 9NY
         </p>
-        <a href={mapsStJ} target="_blank" rel="noopener noreferrer" class="btn">Open in Google Maps</a>
+        <div class="card__actions">
+          <Button variant="cta" href={mapsStJ} target="_blank" rel="noopener noreferrer">See location</Button>
+        </div>
       </section>
     </div>
 
     <section class="card card--touch">
-      <h2 class="card__name">Get in Touch</h2>
-      <p class="card__address">
+      <h2 class="t-h2 card__name">Get in Touch</h2>
+      <p class="t-body card__address">
         Phone: <a href="tel:01323760048">01323 760048</a><br />
         Email: <a href="mailto:priest.ctk@icloud.com">priest.ctk@icloud.com</a>
       </p>
@@ -60,7 +65,7 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
   }
 
   /* All cards stacked on mobile */
-  @media (max-width: 767px) {
+  @media (max-width: 47.9375em) {
     .churches-row {
       grid-template-columns: 1fr;
     }
@@ -77,15 +82,18 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
 
   .card__name {
     font-family: 'Poppins', sans-serif;
-    font-size: 1rem;
     font-weight: 600;
-    color: var(--gold);
+    color: var(--fg);
     margin: 0;
+    font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.3;
+  }
+
+  [data-theme="dark"] .card__name {
+    color: var(--text-light);
   }
 
   .card__address {
-    font-size: 0.9rem;
-    line-height: 1.7;
     color: var(--muted);
     margin: 0;
     flex: 1;
@@ -94,35 +102,19 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
   .card__address a {
     color: var(--fg);
     font-weight: 500;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    background: #2A3A2A;
-    color: #C8D4C2;
     text-decoration: none;
-    font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 20px;
-    cursor: pointer;
-    transition: background 0.18s ease;
-    white-space: nowrap;
+    transition: color 0.2s ease;
   }
-  .btn:hover { background: #1A2A1A; color: #C8D4C2; }
 
-  :global([data-theme="dark"]) .btn {
-    background: #C8973A;
-    color: #3D2B1A !important;
+  .card__address a:hover,
+  .card__address a:focus-visible {
+    color: var(--gold);
   }
-  :global([data-theme="dark"]) .btn:hover {
-    background: #B8872A;
-    color: #3D2B1A !important;
+
+  .card__actions {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: auto;
   }
 </style>
