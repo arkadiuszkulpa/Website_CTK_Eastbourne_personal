@@ -4,6 +4,7 @@ date: 2026-05-04T22:42:00
 tags:
   - event
 summary: ''
+image: /uploads/Eastbourne-Ordinariate.-Groupjpeg.jpeg
 attachment: /uploads/IMG_4822.jpeg
 status: published
 ---
