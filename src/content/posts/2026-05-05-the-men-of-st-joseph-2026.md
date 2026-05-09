@@ -5,12 +5,13 @@ tags:
   - news
   - announcement
 summary: Rooted in the example of St Joseph, we invite men to grow in faith and discover true strength in faithfulness, responsibility, and quiet courage.
+image: /uploads/menstjo.jpg
 attachment: ''
 status: draft
 ---
 
 _The Men of St Joseph group has been established in Eastbourne for a number of years, offering a space for men to grow in faith, fellowship, and service._
 
-_As a newly ordained Deacon, I would like to invite both existing members and new faces to be part of a renewed chapter of this group. At a time when the Church calls for strong, faithful witness in family, parish, and community life, this is an opportunity for men to come together in prayer, support one another, and deepen their relationship with Christ._
+_As a newly ordained Deacon, I will be looking to invite both existing members and new faces to be part of a renewed chapter of this group. At a time when the Church calls for strong, faithful witness in family, parish, and community life, this is an opportunity for men to come together in prayer, support one another, and deepen their relationship with Christ._
 
-_Whether you have been before, or are simply curious, you would be most welcome to join us as we relaunch the Men of St Joseph here in Eastbourne._
+_Whether you have been before or are simply curious, you would be most welcome to join us as we relaunch the Men of St Joseph here in Eastbourne._
