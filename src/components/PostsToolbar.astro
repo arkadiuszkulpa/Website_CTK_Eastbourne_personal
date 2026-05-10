@@ -7,96 +7,284 @@ interface Props {
 const { availableTags, activeTag = '' } = Astro.props;
 ---
 
-<nav class="posts-toolbar" aria-label="Filter posts by category">
-  <a
-    href="/latest/"
-    class:list={['toolbar-link', { active: !activeTag }]}
-    aria-current={!activeTag ? 'page' : undefined}
-  >
-    All Posts
-  </a>
-
-  {availableTags.map((tag) => (
-    <a
-      href={`/latest/tag/${tag}/`}
-      class:list={['toolbar-link', { active: activeTag === tag }]}
-      aria-current={activeTag === tag ? 'page' : undefined}
+<div class="toolbar-row">
+  <div class="filter-wrapper">
+    <button
+      class="filter-btn"
+      id="filter-btn"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-controls="filter-menu"
+      type="button"
     >
-      {tag}
-    </a>
-  ))}
-</nav>
+      <svg
+        class="filter-icon"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+      </svg>
+      Filter
+      <svg
+        class="filter-chevron"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+
+    <div class="filter-menu" id="filter-menu" role="menu" hidden>
+      <a
+        href="/latest/"
+        role="menuitem"
+        class:list={['filter-option', { active: !activeTag }]}
+      >
+        All Posts
+      </a>
+
+      {availableTags.map((tag) => (
+        <a
+          href={`/latest/tag/${tag}/`}
+          role="menuitem"
+          class:list={['filter-option', { active: activeTag === tag }]}
+        >
+          {tag}
+        </a>
+      ))}
+    </div>
+  </div>
+</div>
 
 <style>
-  .posts-toolbar {
+  .toolbar-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    justify-content: flex-end;
     margin-bottom: 2rem;
-    align-items: center;
   }
 
-  .toolbar-link {
+  .filter-wrapper {
+    position: relative;
+  }
+
+  /* Button */
+  .filter-btn {
     display: inline-flex;
     align-items: center;
-    padding: 0.6rem 1.1rem;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: var(--bg-surface);
     border: 2px solid rgba(200, 151, 58, 0.35);
     border-radius: 6px;
-    background: transparent;
     color: var(--accent);
-    text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
-    letter-spacing: 0.03em;
+    font-family: 'Inter', sans-serif;
     cursor: pointer;
     transition: all 0.2s ease;
-    text-transform: capitalize;
+    min-height: 44px;
   }
 
-  .toolbar-link:hover {
+  .filter-btn:hover,
+  .filter-btn[aria-expanded='true'] {
     border-color: var(--gold);
-    background: rgba(200, 151, 58, 0.08);
     color: var(--gold);
+    background: rgba(200, 151, 58, 0.08);
   }
 
-  .toolbar-link:focus-visible {
+  .filter-btn:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  .toolbar-link.active {
-    border-color: var(--gold);
-    background: rgba(200, 151, 58, 0.15);
-    color: var(--gold);
-    font-weight: 600;
+  .filter-icon {
+    flex-shrink: 0;
   }
 
-  :global([data-theme='dark']) .toolbar-link {
+  /* Chevron rotation */
+  .filter-chevron {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .filter-btn[aria-expanded='true'] .filter-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Dropdown menu */
+  .filter-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 160px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(200, 151, 58, 0.35);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    z-index: 50;
+    overflow: hidden;
+    animation: dropIn 0.15s ease forwards;
+  }
+
+  @keyframes dropIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Filter options */
+  .filter-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: background 0.12s, color 0.12s;
+    text-transform: capitalize;
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+
+  .filter-option:hover {
+    background: rgba(200, 151, 58, 0.08);
+    color: var(--gold);
+  }
+
+  .filter-option:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+
+  .filter-option.active {
+    color: var(--gold);
+    font-weight: 600;
+    background: rgba(200, 151, 58, 0.1);
+  }
+
+  /* Checkmark for active option */
+  .filter-option.active::before {
+    content: '✓';
+    font-size: 0.75rem;
+    color: var(--gold);
+    width: 1rem;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+
+  .filter-option:not(.active)::before {
+    content: '';
+    width: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Dark mode */
+  :global([data-theme='dark']) .filter-btn {
+    background: var(--bg-section);
+    color: var(--text-light);
     border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  :global([data-theme='dark']) .filter-btn:hover,
+  :global([data-theme='dark']) .filter-btn[aria-expanded='true'] {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  :global([data-theme='dark']) .filter-menu {
+    background: var(--bg-section);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  :global([data-theme='dark']) .filter-option {
     color: var(--text-light);
   }
 
-  :global([data-theme='dark']) .toolbar-link:hover {
-    border-color: var(--gold);
-    background: rgba(200, 151, 58, 0.1);
+  :global([data-theme='dark']) .filter-option:hover {
+    background: rgba(255, 255, 255, 0.06);
     color: var(--gold);
   }
 
-  :global([data-theme='dark']) .toolbar-link.active {
-    border-color: var(--gold);
-    background: rgba(200, 151, 58, 0.2);
+  :global([data-theme='dark']) .filter-option.active {
+    background: rgba(200, 151, 58, 0.15);
     color: var(--gold);
   }
 
+  /* Mobile */
   @media (max-width: 47.9375em) {
-    .posts-toolbar {
-      gap: 0.5rem;
+    .toolbar-row {
+      margin-bottom: 1.5rem;
     }
 
-    .toolbar-link {
-      padding: 0.5rem 0.9rem;
+    .filter-btn {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.8125rem;
+    }
+
+    .filter-menu {
+      min-width: 140px;
+    }
+
+    .filter-option {
+      padding: 0.55rem 0.85rem;
       font-size: 0.8125rem;
     }
   }
 </style>
+
+<script>
+  const btn = document.getElementById('filter-btn') as HTMLButtonElement | null;
+  const menu = document.getElementById('filter-menu') as HTMLElement | null;
+
+  if (btn && menu) {
+    function openMenu() {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMenu() {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', (e: MouseEvent) => {
+      e.stopPropagation();
+      menu.hidden ? openMenu() : closeMenu();
+    });
+
+    document.addEventListener('click', () => {
+      closeMenu();
+    });
+
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeMenu();
+        btn.focus();
+      }
+    });
+  }
+</script>
