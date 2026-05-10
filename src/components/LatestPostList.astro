@@ -24,9 +24,25 @@ const { posts } = Astro.props;
     list-style: none;
     padding: 0;
     margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
-  /* Ta sama „karta” co slider na stronie głównej (.news-card) */
+  @media (min-width: 48em) {
+    .latest-list {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .latest-list {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
   .latest-list__item {
     border-radius: 10px;
     border: 1px solid rgba(200, 151, 58, 0.35);
@@ -34,19 +50,32 @@ const { posts } = Astro.props;
     box-shadow:
       0 6px 22px rgba(44, 59, 42, 0.09),
       0 2px 8px rgba(160, 120, 50, 0.06);
-    margin: 0 0 0.75rem;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .latest-list__item:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 12px 32px rgba(44, 59, 42, 0.15),
+      0 4px 12px rgba(160, 120, 50, 0.1);
   }
 
   :global([data-theme='dark']) .latest-list__item {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  :global([data-theme='dark']) .latest-list__item:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 
   .latest-list__item :global(.post-card) {
     border-bottom: none;
-    padding: 0.875rem;
+    padding: 0;
   }
 
   .latest-list__item :global(.post-card__link:focus-visible) {

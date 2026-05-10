@@ -98,12 +98,14 @@ Posts are validated by [src/content/config.ts](src/content/config.ts) with Zod:
 | `title` | string | required |
 | `date` | date (coerced) | required, ISO 8601 |
 | `tags` | string[] | defaults to `[]`. Tag `newsletter` → newsletter page; others appear under news. |
-| `summary` | string? | optional, used as preview blurb |
+| `image` | string? | optional hero image on the **post detail** page only (not on `/latest/` tiles) |
 | `attachment` | string? | optional URL to a file (PDF, image, document) |
 | `status` | enum: `draft` / `published` / `archived` | defaults to `published` |
 
-Body is the Markdown content of the file. Tag vocabulary the editor sees in
-the CMS comes from `myai4-site.json::content.tagOptions`.
+Body is the Markdown content of the file. Listing cards and meta descriptions
+derive a short plain-text excerpt from the body automatically (no separate
+summary field). Tag vocabulary the editor sees in the CMS comes from
+`myai4-site.json::content.tagOptions`.
 
 ## Deploying
 

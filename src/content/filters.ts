@@ -20,6 +20,9 @@ import type { Post } from './schemas';
 
 type PostEntry = { data: Post };
 
+/** First-page size used by archive overflow helpers (see tests/page-filters.test.ts). */
+const LATEST_FIRST_PAGE_SLOT_COUNT = 6;
+
 const isNewsletter = ({ data }: PostEntry): boolean => data.tags.includes('newsletter');
 const hasAttachment = ({ data }: PostEntry): boolean => Boolean(data.attachment);
 
@@ -38,4 +41,46 @@ export function forNewsletterListing(entry: PostEntry): boolean {
 /** Has a generated /newsletter/<slug>/ detail page. Requires an attachment. */
 export function forNewsletterDetail(entry: PostEntry): boolean {
   return entry.data.status !== 'draft' && isNewsletter(entry) && hasAttachment(entry);
+}
+
+/** Matches /latest/ paginated index: published, not newsletter. */
+export function forLatestListing(entry: PostEntry): boolean {
+  return entry.data.status === 'published' && !isNewsletter(entry);
+}
+
+/** Archive listing rows are archived-status items (any tag). */
+export function forArchive(entry: PostEntry): boolean {
+  return entry.data.status === 'archived';
+}
+
+/**
+ * Combines archived entries with published news posts beyond the first “page”
+ * slot count (pinned to 6 in unit tests). Intended for /latest/archive/.
+ */
+export function buildArchiveListing(
+  publishedNews: CollectionEntry<'posts'>[],
+  archivedEntries: CollectionEntry<'posts'>[],
+): CollectionEntry<'posts'>[] {
+  const sorted = [...publishedNews]
+    .filter((e) => e.data.status === 'published' && !isNewsletter(e))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const overflow = sorted.slice(LATEST_FIRST_PAGE_SLOT_COUNT);
+  return [...archivedEntries, ...overflow];
+}
+
+export function newsDetailBackLink(
+  entry: CollectionEntry<'posts'>,
+  publishedNonNewsletter: CollectionEntry<'posts'>[],
+): { href: string; label: string } {
+  if (entry.data.status === 'archived') {
+    return { href: '/latest/archive/', label: '← Back to archive' };
+  }
+  const sorted = [...publishedNonNewsletter].sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  const idx = sorted.findIndex((e) => e.slug === entry.slug);
+  if (idx === -1 || idx < LATEST_FIRST_PAGE_SLOT_COUNT) {
+    return { href: '/latest/', label: '← Back to all news' };
+  }
+  return { href: '/latest/archive/', label: '← Back to archive' };
 }

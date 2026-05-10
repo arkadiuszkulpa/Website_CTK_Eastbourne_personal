@@ -4,49 +4,40 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
 ---
 
 <Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne.">
-  <div class="about-page">
-    <h1 class="t-h1">Parish Churches</h1>
-    <div class="churches-grid">
-      <div class="church-card church-card--ctk">
-        <h2 class="t-h2">The Church of Christ the King</h2>
-        <p class="t-body church-area">The Langney area of Eastbourne</p>
-        <div class="church-images">
-          <img src="/uploads/about/ctk-exterior-panorama.jpg" alt="Christ the King church exterior panorama" width="1024" height="239" loading="lazy" decoding="async" />
-          <img src="/uploads/about/ctk-exterior-2.jpg" alt="Christ the King church exterior" width="768" height="629" loading="lazy" decoding="async" />
-          <img src="/uploads/about/ctk-altar.jpg" alt="Christ the King church altar" width="326" height="486" loading="lazy" decoding="async" />
-        </div>
-      </div>
-
-      <div class="church-card church-card--sj">
-        <h2 class="t-h2">The Church of St. Joachim</h2>
-        <p class="t-body church-area">The Hampden Park area of Eastbourne</p>
-        <div class="church-images">
-          <img src="/uploads/about/sj-exterior.jpg" alt="St Joachim church exterior" width="768" height="500" loading="lazy" decoding="async" />
-          <img src="/uploads/about/sj-interior.jpg" alt="St Joachim church interior" width="911" height="634" loading="lazy" decoding="async" />
-        </div>
+  <h1 class="t-h1">Parish Churches</h1>
+  <div class="churches-grid">
+    <div class="church-card church-card--ctk">
+      <h2 class="t-h2">The Church of Christ the King</h2>
+      <p class="t-body church-area">The Langney area of Eastbourne</p>
+      <div class="church-images">
+        <img src="/uploads/about/ctk-exterior-panorama.jpg" alt="Christ the King church exterior panorama" width="1024" height="239" loading="lazy" decoding="async" />
+        <img src="/uploads/about/ctk-exterior-2.jpg" alt="Christ the King church exterior" width="768" height="629" loading="lazy" decoding="async" />
+        <img src="/uploads/about/ctk-altar.jpg" alt="Christ the King church altar" width="326" height="486" loading="lazy" decoding="async" />
       </div>
     </div>
-    <p class="t-body contact-note">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
+
+    <div class="church-card church-card--sj">
+      <h2 class="t-h2">The Church of St. Joachim</h2>
+      <p class="t-body church-area">The Hampden Park area of Eastbourne</p>
+      <div class="church-images">
+        <img src="/uploads/about/sj-exterior.jpg" alt="St Joachim church exterior" width="768" height="500" loading="lazy" decoding="async" />
+        <img src="/uploads/about/sj-interior.jpg" alt="St Joachim church interior" width="911" height="634" loading="lazy" decoding="async" />
+      </div>
+    </div>
   </div>
+  <p class="t-body contact-note">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
   <DioceseLogo />
 </Base>
 
 <style>
-  .about-page {
-    padding-bottom: 2rem;
-  }
-
-  h1 {
-    margin-bottom: 2.5rem;
-  }
-
-  .about-intro {
-    margin-bottom: 2.5rem;
+  .churches-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
   }
 
   .contact-note {
-    margin: 2rem 0 0;
     color: var(--muted);
   }
   .contact-note a {
@@ -65,12 +56,6 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
   }
   :global([data-theme="dark"]) .contact-note a {
     color: var(--gold);
-  }
-
-  .churches-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
   }
 
   /*

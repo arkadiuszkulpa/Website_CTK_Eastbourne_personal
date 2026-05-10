@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import { forLatestDetail } from '../../content/filters';
+import { metaDescriptionFromBody } from '../../utils/excerpt';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', forLatestDetail);
@@ -18,9 +19,10 @@ interface Props {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
 ---
 
-<Base title={post.data.title} description={post.data.summary}>
+<Base title={post.data.title} description={description}>
   <article>
     <h1 class="t-h1">{post.data.title}</h1>
 
@@ -45,7 +47,7 @@ const { Content } = await post.render();
   </article>
 
   <div class="back-row">
-    <Button href="/latest/" variant="cta" class="back-btn">← Latest</Button>
+    <Button href="/latest/" variant="cta" class="back-btn">← Prev</Button>
   </div>
 
   <style>
@@ -91,7 +93,7 @@ const { Content } = await post.render();
     .back-row {
       margin-top: 1.5rem;
       display: flex;
-      justify-content: flex-end;
+      justify-content: center;
     }
   </style>
 </Base>

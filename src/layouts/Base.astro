@@ -407,13 +407,11 @@ const path = Astro.url.pathname;
       h1 {
         color: var(--accent);
         line-height: 1.2;
-        margin: 0 0 1rem;
+        margin: 0;
       }
-      /* Subpages: center all H1 headings with larger vertical rhythm (home uses .home-main and is excluded). */
+      /* Subpages: center all H1 headings (home uses .home-main and is excluded). */
       .site-main:not(.home-main) h1 {
         text-align: center;
-        margin-top: clamp(1.75rem, 4.5vw, 3.5rem);
-        margin-bottom: clamp(1.75rem, 4.8vw, 3.25rem);
       }
       h2 {
         line-height: 1.3;
@@ -988,14 +986,25 @@ const path = Astro.url.pathname;
         min-width: 0;
         width: min(100%, 72rem);
         max-width: 72rem;
-        margin: 2rem auto;
+        margin-inline: auto;
         padding-inline: clamp(1rem, 3vw, 2.5rem);
+      }
+      /* Subpages: site-main acts as the universal vertical stack.
+         Direct children inherit a fluid gap; their own margin-block is
+         neutralised so that section rhythm is governed only by `gap`. */
+      .site-main:not(.home-main) {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(2rem, 4vw, 3rem);
+        padding-block: clamp(1.5rem, 3vw, 2.5rem);
+      }
+      .site-main:not(.home-main) > * {
+        margin-block: 0;
       }
       .site-footer {
         background: var(--bg-tag);
         color: var(--text-footer);
         font-size: 0.85rem;
-        margin-top: 4rem;
       }
       [data-theme="dark"] .site-footer { background: var(--dark-bg); }
       .footer-social {
@@ -1100,10 +1109,6 @@ const path = Astro.url.pathname;
       .site-main:not(.home-main) .diocese-logo {
         margin-top: clamp(2rem, 5vw, 4rem);
       }
-      .site-main:has(.diocese-logo) + .site-footer {
-        margin-top: clamp(1rem, 2vw, 1.5rem);
-      }
-
       /* ── Diocese logo: single raster swaps src in JS; light = multiply; dark asset tuned for dark bg ── */
       .diocese-logo__img {
         display: block;
@@ -1371,9 +1376,8 @@ const path = Astro.url.pathname;
         .brand { gap: 10px; }
       }
       @media (max-width: 22.5em) {
-        .site-main { margin: 1.5rem auto; padding-inline: 1rem; }
+        .site-main { padding-inline: 1rem; }
 
-        .site-footer { margin-top: 2.5rem; }
         .footer-social { gap: 1.5rem; padding: 1rem; }
         .footer-social__link { font-size: 0.9rem; }
         .footer-nav {

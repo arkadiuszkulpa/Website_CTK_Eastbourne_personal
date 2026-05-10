@@ -1,0 +1,102 @@
+---
+interface Props {
+  availableTags: string[];
+  activeTag?: string;
+}
+
+const { availableTags, activeTag = '' } = Astro.props;
+---
+
+<nav class="posts-toolbar" aria-label="Filter posts by category">
+  <a
+    href="/latest/"
+    class:list={['toolbar-link', { active: !activeTag }]}
+    aria-current={!activeTag ? 'page' : undefined}
+  >
+    All Posts
+  </a>
+
+  {availableTags.map((tag) => (
+    <a
+      href={`/latest/tag/${tag}/`}
+      class:list={['toolbar-link', { active: activeTag === tag }]}
+      aria-current={activeTag === tag ? 'page' : undefined}
+    >
+      {tag}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .posts-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    align-items: center;
+  }
+
+  .toolbar-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.1rem;
+    border: 2px solid rgba(200, 151, 58, 0.35);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: capitalize;
+  }
+
+  .toolbar-link:hover {
+    border-color: var(--gold);
+    background: rgba(200, 151, 58, 0.08);
+    color: var(--gold);
+  }
+
+  .toolbar-link:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .toolbar-link.active {
+    border-color: var(--gold);
+    background: rgba(200, 151, 58, 0.15);
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  :global([data-theme='dark']) .toolbar-link {
+    border-color: rgba(255, 255, 255, 0.12);
+    color: var(--text-light);
+  }
+
+  :global([data-theme='dark']) .toolbar-link:hover {
+    border-color: var(--gold);
+    background: rgba(200, 151, 58, 0.1);
+    color: var(--gold);
+  }
+
+  :global([data-theme='dark']) .toolbar-link.active {
+    border-color: var(--gold);
+    background: rgba(200, 151, 58, 0.2);
+    color: var(--gold);
+  }
+
+  @media (max-width: 47.9375em) {
+    .posts-toolbar {
+      gap: 0.5rem;
+    }
+
+    .toolbar-link {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.8125rem;
+    }
+  }
+</style>

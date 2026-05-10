@@ -26,7 +26,6 @@ describe('postSchema — required fields', () => {
     expect(result.data.date).toBeInstanceOf(Date);
     expect(result.data.tags).toEqual([]);
     expect(result.data.status).toBe('published');
-    expect(result.data.summary).toBeUndefined();
     expect(result.data.attachment).toBeUndefined();
   });
 
@@ -145,19 +144,19 @@ describe('postSchema — tags', () => {
 });
 
 describe('postSchema — optional fields', () => {
-  it('accepts omitted summary and attachment', () => {
+  it('accepts omitted attachment and image', () => {
     const result = postSchema.safeParse(basePostInput());
     expect(result.success).toBe(true);
     if (!result.success) return;
-    expect(result.data.summary).toBeUndefined();
+    expect(result.data.image).toBeUndefined();
     expect(result.data.attachment).toBeUndefined();
   });
 
-  it('accepts a provided summary', () => {
-    const result = postSchema.safeParse({ ...basePostInput(), summary: 'A short blurb.' });
+  it('strips legacy summary field from parsed output', () => {
+    const result = postSchema.safeParse({ ...basePostInput(), summary: 'legacy' });
     expect(result.success).toBe(true);
     if (!result.success) return;
-    expect(result.data.summary).toBe('A short blurb.');
+    expect(result.data).not.toHaveProperty('summary');
   });
 
   it('accepts a provided attachment URL', () => {

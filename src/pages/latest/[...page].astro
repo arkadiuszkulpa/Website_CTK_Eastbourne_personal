@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LatestPostList from '../../components/LatestPostList.astro';
 import PaginationNav from '../../components/PaginationNav.astro';
+import PostsToolbar from '../../components/PostsToolbar.astro';
 
 export async function getStaticPaths({ paginate }) {
   const allPosts = await getCollection('posts', ({ data }) =>
@@ -15,18 +16,65 @@ export async function getStaticPaths({ paginate }) {
       ? rawPostsPerPage
       : 5;
   const sorted = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  return paginate(sorted, { pageSize: postsPerPage });
+
+  // Collect all unique tags
+  const allTags = new Set<string>();
+  sorted.forEach(post => {
+    post.data.tags
+      .filter(tag => tag !== 'newsletter')
+      .forEach(tag => allTags.add(tag));
+  });
+  const uniqueTags = Array.from(allTags).sort();
+
+  // Generate pages for ALL POSTS
+  const allPostsPages = paginate(sorted, {
+    pageSize: postsPerPage,
+    props: { allTags: uniqueTags, activeTag: '' }
+  });
+
+  // Generate pages for EACH TAG
+  const tagPages: any[] = [];
+  uniqueTags.forEach(tag => {
+    const taggedPosts = sorted.filter(post => post.data.tags.includes(tag));
+    const pages = paginate(taggedPosts, {
+      pageSize: postsPerPage,
+      props: { allTags: uniqueTags, activeTag: tag }
+    });
+
+    pages.forEach(page => {
+      tagPages.push({
+        ...page,
+        params: {
+          page: page.params.page
+            ? `tag/${tag}/page-${page.params.page}`
+            : `tag/${tag}`
+        }
+      });
+    });
+  });
+
+  return [...allPostsPages, ...tagPages];
 }
 
-const { page } = Astro.props;
+interface Props {
+  page: any;
+  allTags: string[];
+  activeTag: string;
+}
+
+const { page, allTags = [], activeTag = '' } = Astro.props;
 ---
 
 <Base title="Parish News">
   <h1 class="t-h1">Parish News</h1>
-  <p class="t-body">All recent parish news, newest first.</p>
+  <p class="t-body">
+    {activeTag ? `Posts tagged "${activeTag}"` : 'All recent parish news, newest first.'}
+  </p>
+
+  <PostsToolbar availableTags={allTags} activeTag={activeTag} />
 
   {page.data.length === 0 ? (
-    <p class="t-body">No posts yet.</p>
+    <p class="t-body empty-state">No posts found{activeTag ? ` with tag "${activeTag}"` : ''}.</p>
   ) : (
     <>
       <LatestPostList posts={page.data} />
@@ -41,8 +89,13 @@ const { page } = Astro.props;
 </Base>
 
 <style>
-  /* Pagination nav spacing */
+  .empty-state {
+    text-align: center;
+    padding: 2rem 0;
+    color: var(--muted);
+  }
+
   :global(.pagination-nav) {
-    margin-top: 2.5rem;
+    margin-top: 3rem;
   }
 </style>

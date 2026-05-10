@@ -6,35 +6,39 @@
       "description": "Every Sunday at 10:45, followed by Mass at 11:30. On the first Sunday of each month, the group meets at 10:30 (running since September 2022), also followed by Mass at 11:30.",
       "icon": "prayer",
       "imageSrc": "/uploads/groups/prayer-group.webp",
-      "imageAlt": "Prayer Group members in prayer"
+      "imageAlt": "Prayer Group members in prayer",
+      "contact": "",
+      "linkHref": "",
+      "contactLabel": ""
     },
     {
       "title": "200 Club",
       "description": "A charity lottery supporting The Sisters of Mercy at Mutomo Hospital (Kenya) and The Infant Jesus Sisters School (Nigeria). New members welcome.",
       "icon": "charity",
-      "contact": "club200church@gmail.com",
-      "contactLabel": "Join us",
       "imageSrc": "/uploads/groups/200-club-group.webp",
-      "imageAlt": "200 Club charity group members"
+      "imageAlt": "200 Club charity group members",
+      "contact": "club200church@gmail.com",
+      "linkHref": "",
+      "contactLabel": "Join us"
     },
     {
       "title": "Eastbourne Ordinariate",
       "description": "The Ordinariate of Our Lady of Walsingham — serving Eastbourne and East Sussex with a vibrant Anglican Catholic community.",
       "icon": "ordinariate",
-      "linkHref": "https://eastbourneordinariate.org.uk/",
-      "contactLabel": "Visit us",
       "imageSrc": "/uploads/groups/eastbourne-ordinariate-group.webp",
-      "imageAlt": "Eastbourne Ordinariate group gathering"
+      "imageAlt": "Eastbourne Ordinariate group gathering",
+      "linkHref": "https://eastbourneordinariate.org.uk/",
+      "contactLabel": "Visit us"
     },
     {
       "title": "Young Adults Group",
       "description": "If you are looking to deepen your faith and make like-minded friends, join our virtual community. We meet once a fortnight on alternate Mondays, starting 14th June at 7pm on Zoom.",
       "icon": "youth",
+      "imageSrc": "/uploads/groups/young-adults-group.webp",
+      "imageAlt": "Young Adults Group community photo",
       "contact": "ruth.gerun@abdiocese.org.uk",
       "linkHref": "mailto:ruth.gerun@abdiocese.org.uk",
-      "contactLabel": "Join us",
-      "imageSrc": "/uploads/groups/young-adults-group.webp",
-      "imageAlt": "Young Adults Group community photo"
+      "contactLabel": "Join us"
     }
   ]
 }

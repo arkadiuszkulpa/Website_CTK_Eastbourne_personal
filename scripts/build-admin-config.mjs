@@ -270,8 +270,7 @@ export function renderCollections(site) {
       - { label: Title, name: title, widget: string, required: true }
       - { label: Date, name: date, widget: datetime, required: true }
 ${tagsField}
-      - { label: Summary, name: summary, widget: text, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: "Displays at the top of the post. Supports jpg, png, webp, etc." }
+      - { label: Image, name: image, widget: image, required: false, hint: "Shown on the individual post page only (not on Latest). jpg, png, webp, etc." }
       - { label: Attachment, name: attachment, widget: file, required: false, hint: "Optional file (PDF, image, document, etc.)" }
       - label: Status
         name: status

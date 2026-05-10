@@ -28,7 +28,7 @@ function makePost(overrides: Partial<Post>): { data: Post } {
       title: overrides.title ?? 'Some post',
       date: overrides.date ?? new Date('2026-04-30T00:00:00Z'),
       tags: overrides.tags ?? [],
-      summary: overrides.summary,
+      image: overrides.image,
       attachment: overrides.attachment,
       status: overrides.status ?? 'published',
     },
