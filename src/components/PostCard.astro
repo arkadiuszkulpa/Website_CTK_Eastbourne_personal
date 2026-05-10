@@ -8,7 +8,9 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const href = `/latest/${post.slug}`;
+const isNewsletter = post.data.tags.includes('newsletter');
+const href = isNewsletter ? `/newsletter/${post.slug}` : `/latest/${post.slug}`;
+const displayTags = post.data.tags.filter((t) => t !== 'newsletter');
 const isFresh = isFreshPost(post.data.date);
 const dateLabel = post.data.date.toLocaleDateString('en-GB', {
   day: 'numeric',
@@ -24,9 +26,9 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
       <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
     )}
     <div class="post-content">
-      {post.data.tags.length > 0 && (
+      {displayTags.length > 0 && (
         <div class="post-tags" aria-label="Post tags">
-          {post.data.tags.map((tag) => (
+          {displayTags.map((tag) => (
             <span class="post-tag">{tag}</span>
           ))}
         </div>
@@ -130,7 +132,7 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: #fff;
-    background: var(--gold);
+    background: var(--accent);
     border-radius: 4px;
     padding: 0.22rem 0.55rem;
     line-height: 1.2;
@@ -140,6 +142,10 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
       0 2px 6px rgba(0, 0, 0, 0.18),
       0 1px 2px rgba(0, 0, 0, 0.08);
     pointer-events: none;
+  }
+  :global(html[data-theme="dark"]) .new-flag {
+    background: var(--gold);
+    color: #2A1F12;
   }
 
   .post-card__excerpt {
