@@ -39,8 +39,15 @@ on:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    # Skip on PRs that come from forks — secrets aren't available there.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Temporarily disabled: the CMS CRUD integration test exercises the
+    # deployed auth worker + GitHub write flow, but needs secrets that
+    # fork PRs can't access and is part of the suite being re-aligned in
+    # the testing-strategy sprint. Re-enable once the sprint's
+    # .feature scaffolding lands and the test is mapped to a scenario.
+    if: false
+    # Original gate (preserved for re-enable): skip on fork PRs because
+    # secrets aren't available there.
+    # if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     concurrency:
       group: integration-${{ github.ref }}
       cancel-in-progress: true

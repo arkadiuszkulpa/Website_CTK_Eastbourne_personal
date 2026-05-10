@@ -4,11 +4,10 @@ import Base from '../../layouts/Base.astro';
 import LatestPostList from '../../components/LatestPostList.astro';
 import PaginationNav from '../../components/PaginationNav.astro';
 import PostsToolbar from '../../components/PostsToolbar.astro';
+import { forLatestListing } from '../../content/filters';
 
 export async function getStaticPaths({ paginate }) {
-  const allPosts = await getCollection('posts', ({ data }) =>
-    data.status === 'published' && !data.tags.includes('newsletter')
-  );
+  const allPosts = await getCollection('posts', forLatestListing);
   const settingsEntries = await getCollection('siteSettings');
   const rawPostsPerPage = settingsEntries[0]?.data?.postsPerPage;
   const postsPerPage =
