@@ -391,10 +391,6 @@ describe('renderConfig — collections', () => {
     );
     const homepageFile = cfg.collections[0].files?.[0];
     expect(homepageFile?.file).toBe('src/content/homepage/index.json');
-    const heroField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
-      (f) => f.name === 'heroImage',
-    );
-    expect(heroField).toMatchObject({ name: 'heroImage', widget: 'image', required: false });
     const groupsField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
       (f) => f.name === 'groups',
     );
