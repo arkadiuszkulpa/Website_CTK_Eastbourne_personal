@@ -45,7 +45,24 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
           <time datetime={post.data.date.toISOString()}>{dateLabel}</time>
         </p>
         <span class="post-card__footer-cta">
-          Read more<span aria-hidden="true"> →</span>
+          <svg
+            class="post-card__footer-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="7" y1="7" x2="17" y2="7"></line>
+            <line x1="7" y1="11" x2="17" y2="11"></line>
+            <line x1="7" y1="15" x2="13" y2="15"></line>
+          </svg>
+          Read more
         </span>
       </div>
     </div>
@@ -179,9 +196,8 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
   .post-card__footer-cta {
     display: inline-flex;
     align-self: flex-end;
-    align-items: flex-end;
-    gap: 0.3rem;
-    min-height: 44px;
+    align-items: center;
+    gap: 0.4rem;
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--accent);
@@ -190,8 +206,19 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     line-height: 1.3;
   }
 
+  .post-card__footer-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
   .post-card__link:hover .post-card__footer-cta {
     color: var(--gold);
+  }
+
+  .post-card__link:hover .post-card__footer-icon {
+    transform: translateY(-2px);
   }
 
   :global([data-theme='dark']) .post-card__footer-cta {
