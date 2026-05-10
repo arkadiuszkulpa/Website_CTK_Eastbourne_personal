@@ -23,63 +23,87 @@ const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
 ---
 
 <Base title={post.data.title} description={description}>
-  <article>
-    <h1 class="t-h1">{post.data.title}</h1>
+  <article class="post-detail">
+    <h1 class="t-h1 post-detail__title">{post.data.title}</h1>
 
-    {post.data.image && !post.data.tags.includes('newsletter') && (
-      <img
-        src={post.data.image}
-        alt={post.data.title}
-        class="post-image"
-        loading="lazy"
-        decoding="async"
-      />
-    )}
-
-    <Content />
-
-    <p class="t-meta meta">
-      <time datetime={post.data.date.toISOString()}>
-        {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-      </time>
-      {post.data.tags.filter(t => t !== 'newsletter').length > 0 && <span> · {post.data.tags.filter(t => t !== 'newsletter').join(', ')}</span>}
-    </p>
+    <div class="post-content">
+      {post.data.image && !post.data.tags.includes('newsletter') && (
+        <img
+          src={post.data.image}
+          alt={post.data.title}
+          class="post-image"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+      <Content />
+      <p class="t-meta meta">
+        <time datetime={post.data.date.toISOString()}>
+          {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </time>
+        {post.data.tags.filter(t => t !== 'newsletter').length > 0 && <span> · {post.data.tags.filter(t => t !== 'newsletter').join(', ')}</span>}
+      </p>
+    </div>
   </article>
 
   <div class="back-row">
-    <Button href="/latest/" variant="cta" class="back-btn">← Prev</Button>
+    <Button href="/latest/" variant="primary" size="sm" class="back-btn" style="border-radius: 8px;">
+      ← Prev
+    </Button>
   </div>
 
   <style>
-    article {
-      overflow: auto;
+    /* Pionowy stack z fluid gap-em; centrowanie elementow przez align-items.
+       Brak floatow i recznych marginesow na <p> — odstepy steruje gap. */
+    .post-detail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(1.25rem, 2.5vw, 2rem);
     }
 
+    .post-detail > * {
+      width: min(100%, 65ch);
+    }
+
+    /* `flow-root` izoluje float .post-image w obrebie kontenera tresci,
+       dzieki czemu meta i back-row nigdy nie wjezdzaja w obrys obrazka. */
+    .post-content {
+      display: flow-root;
+    }
+
+    /* Mobile: obrazek = pelnowymiarowy blok nad tekstem (brak owijania). */
     .post-image {
-      max-width: 100%;
+      width: 100%;
       height: auto;
       display: block;
-      margin: 2rem auto;
+      margin: 0 0 1.25rem;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      width: 100%;
       object-fit: cover;
     }
 
-    @media (min-width: 44em) {
+    /* Desktop: float w prawo wewnatrz .post-content, prawa krawedz obrazka
+       zrownana z prawa krawedzia kolumny tekstowej (65ch). */
+    @media (min-width: 48em) {
       .post-image {
-        float: left;
+        float: right;
         width: 45%;
-        max-width: 45%;
-        margin: 0 2rem 1.5rem 0;
+        max-width: 22rem;
+        margin: 0.35rem 0 1rem 1.5rem;
         border-radius: 12px;
       }
     }
 
-    @media (min-width: 768px) {
-      .post-image {
-        border-radius: 12px;
-      }
+    /* Nadpisuje globalny margin <p> z Base.astro, zeby rytm pionowy
+       wewnatrz tresci posta byl spojny z flexowym `gap` artykulu. */
+    .post-content :global(p) {
+      margin: 0 0 1rem;
+      padding: 0;
+    }
+
+    .post-content :global(p:last-child) {
+      margin-bottom: 0;
     }
 
     .meta {
@@ -87,11 +111,12 @@ const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
       font-size: 0.6875rem;
       letter-spacing: 0.04em;
       text-align: left;
-      margin: 0 0 1.5rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      clear: right;
     }
 
     .back-row {
-      margin-top: 1.5rem;
       display: flex;
       justify-content: center;
     }

@@ -65,11 +65,20 @@ interface Props {
 const { page, allTags = [], activeTag = '' } = Astro.props;
 ---
 
-<Base title="Parish News">
-  <h1 class="t-h1">Parish News</h1>
-  <p class="t-body">
-    {activeTag ? `Posts tagged "${activeTag}"` : 'All recent parish news, newest first.'}
-  </p>
+<Base title="Parish Posts">
+  <h1 class="t-h1">Parish Posts</h1>
+
+  {activeTag ? (
+    <p class="t-body page-desc">
+      Browsing posts from the <strong class="tag-name">"{activeTag}"</strong> category, newest first.
+      Select a different category using the Filter button, or{' '}
+      <a href="/latest/" class="desc-link">all parish posts</a>.
+    </p>
+  ) : (
+    <p class="t-body page-desc">
+      Stay informed with everything happening at our Churches. Posts are listed from newest to oldest. Please use the Filter button on the right to find a specific category.
+    </p>
+  )}
 
   <PostsToolbar availableTags={allTags} activeTag={activeTag} />
 
@@ -89,6 +98,40 @@ const { page, allTags = [], activeTag = '' } = Astro.props;
 </Base>
 
 <style>
+  .page-desc {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+  }
+
+  .tag-name {
+    font-weight: 600;
+    color: var(--fg);
+    text-transform: capitalize;
+  }
+
+  :global([data-theme='dark']) .tag-name {
+    color: var(--text-light);
+  }
+
+  .desc-link {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .desc-link:hover {
+    color: var(--gold);
+  }
+
+  :global([data-theme='dark']) .desc-link {
+    color: var(--text-light);
+  }
+
+  :global([data-theme='dark']) .desc-link:hover {
+    color: var(--gold);
+  }
+
   .empty-state {
     text-align: center;
     padding: 2rem 0;
