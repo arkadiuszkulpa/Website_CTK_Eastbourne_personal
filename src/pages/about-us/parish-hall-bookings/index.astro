@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
 import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
@@ -9,24 +10,26 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
   <p class="t-body">The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
 
   <div class="booking-info">
-    <div class="info-card">
+    <Card class="info-card">
       <h2 class="t-h2">Contact</h2>
       <p class="t-body">For enquiries and bookings, please call:</p>
-      <p class="phone"><a href="tel:01323760257">01323 760257</a></p>
-    </div>
+      <p class="t-body phone"><a href="tel:01323760257">01323 760257</a></p>
+    </Card>
 
-    <div class="info-card">
+    <Card class="info-card">
       <h2 class="t-h2">Pricing</h2>
-      <ul>
+      <ul class="info-card__list">
         <li><strong>£20 per hour</strong></li>
         <li>+ £1.50 per hour for insurance (unless you have your own public liability cover)</li>
         <li>A deposit is required to confirm your booking</li>
       </ul>
-    </div>
-  </div>
+    </Card>
 
-  <h2 class="t-h2">Conditions of Hire</h2>
-  <p class="t-body">Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
+    <Card class="info-card">
+      <h2 class="t-h2">Conditions of Hire</h2>
+      <p class="t-body">Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
+    </Card>
+  </div>
 
   <p class="t-body">If you have any other questions, please <a href="/contact/">contact us</a>.</p>
 
@@ -36,30 +39,54 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 <style>
   .booking-info {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 1.25rem;
     margin: 2rem 0;
   }
 
-  @media (max-width: 47.9375em) {
+  @media (min-width: 48em) {
     .booking-info {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .booking-info {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 
   .info-card {
-    background: var(--bg-section);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .info-card h2 {
-    margin: 0 0 0.75rem;
+  .booking-info h2 {
+    margin: 0;
+    color: var(--fg);
   }
 
-  .info-card p {
-    margin: 0 0 0.5rem;
+  .booking-info .t-body {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .info-card__list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.65;
+  }
+
+  .info-card__list li {
+    margin-bottom: 0.5rem;
+    line-height: inherit;
+  }
+
+  .info-card__list li:last-child {
+    margin-bottom: 0;
   }
 
   .phone {
@@ -73,46 +100,32 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     text-decoration: none;
   }
 
-  .phone a:hover { color: var(--gold); }
+  .phone a:hover {
+    color: var(--gold);
+  }
 
   p {
     color: var(--muted);
   }
 
   p a {
-    color: var(--gold);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
     transition: filter 0.2s ease;
   }
 
-  p a:hover {
+  p a:hover,
+  p a:focus-visible {
     filter: brightness(0.85);
   }
 
-  ul li {
-    color: var(--muted);
+  :global([data-theme="dark"]) p a {
+    color: var(--gold);
   }
 
-  .info-card ul {
-    padding-left: 1.25rem;
-    margin: 0;
+  :global([data-theme="dark"]) p a:hover,
+  :global([data-theme="dark"]) p a:focus-visible {
+    filter: brightness(0.85);
   }
-
-  .info-card ul li {
-    margin-bottom: 0.5rem;
-    line-height: 1.55;
-  }
-
-  h2 {
-    margin-top: 2rem;
-    margin-bottom: 0.5rem;
-  }
-
-  @media (max-width: 47.9375em) {
-    .booking-info {
-      grid-template-columns: 1fr;
-    }
-  }
-
 </style>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
 import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
@@ -13,15 +14,20 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   <p class="t-body">A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
 
-  <h2 class="t-h2">Diocesan Policy</h2>
-  <p class="t-body">The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
-
-  <h2 class="t-h2">Guidelines</h2>
-  <ul>
-    <li>Only one Mass offering per Mass is permitted.</li>
-    <li>The Diocesan guideline is <strong>£10</strong> per offering, though more or less may be given depending on your circumstances.</li>
-    <li>Requested dates cannot always be guaranteed — your intention may be scheduled for the nearest available date, which may be a weekday Mass rather than the specific date you requested.</li>
-  </ul>
+  <div class="intention-cards">
+    <Card class="intention-card">
+      <h2 class="t-h2">Diocesan Policy</h2>
+      <p class="t-body">The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
+    </Card>
+    <Card class="intention-card">
+      <h2 class="t-h2">Guidelines</h2>
+      <ul class="intention-card__list">
+        <li>Only one Mass offering per Mass is permitted.</li>
+        <li>The Diocesan guideline is <strong>£10</strong> per offering, though more or less may be given depending on your circumstances.</li>
+        <li>Requested dates cannot always be guaranteed — your intention may be scheduled for the nearest available date, which may be a weekday Mass rather than the specific date you requested.</li>
+      </ul>
+    </Card>
+  </div>
 
   <p class="t-body">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
@@ -52,20 +58,50 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     margin-top: 0.4rem;
   }
 
-  h2 {
-    margin-top: 2rem;
-    margin-bottom: 0.5rem;
+  .intention-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin: 1.5rem 0 2rem;
   }
 
-  ul {
-    padding-left: 1.25rem;
-    margin: 0.75rem 0 1.25rem;
+  .intention-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  ul li {
-    margin-bottom: 0.6rem;
-    line-height: 1.6;
+  .intention-cards h2 {
+    margin: 0;
+    color: var(--fg);
+  }
+
+  .intention-cards .t-body {
+    margin: 0;
     color: var(--muted);
+  }
+
+  .intention-card__list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.65;
+  }
+
+  .intention-card__list li {
+    margin-bottom: 0.6rem;
+    line-height: inherit;
+  }
+
+  .intention-card__list li:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 47.9375em) {
+    .intention-cards {
+      grid-template-columns: 1fr;
+    }
   }
 
   p {
@@ -73,20 +109,28 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
   }
 
   p a {
-    color: var(--gold);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
     transition: filter 0.2s ease;
   }
 
-  p a:hover {
+  p a:hover,
+  p a:focus-visible {
+    filter: brightness(0.85);
+  }
+
+  :global([data-theme="dark"]) p a {
+    color: var(--gold);
+  }
+
+  :global([data-theme="dark"]) p a:hover,
+  :global([data-theme="dark"]) p a:focus-visible {
     filter: brightness(0.85);
   }
 
   .signature {
-    margin-top: 2rem;
     font-style: italic;
     color: var(--muted);
   }
-
 </style>

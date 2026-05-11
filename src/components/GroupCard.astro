@@ -1,4 +1,6 @@
 ---
+import Card from './Card.astro';
+
 interface Props {
   title: string;
   description: string;
@@ -31,7 +33,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 ---
 
-<article class="group-card">
+<Card as="article" padding="0" class="group-card">
   {imageSrc ? (
     <div class="group-card__image group-card__image--photo">
       <img
@@ -98,7 +100,7 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
       </div>
     )}
   </div>
-</article>
+</Card>
 
 <style>
   .group-card {
@@ -106,10 +108,6 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
     flex-direction: column;
     height: 100%;
     gap: clamp(0.75rem, 2.25vw, 1.25rem);
-    border-radius: 10px;
-    border: none;
-    box-shadow: 0 6px 22px rgba(44, 59, 42, 0.09), 0 2px 8px rgba(160, 120, 50, 0.06);
-    background: rgba(200, 151, 58, 0.1);
   }
 
   .group-card__image {
@@ -237,11 +235,6 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
   }
 
   /* Dark mode */
-  :global([data-theme='dark']) .group-card {
-    background: rgba(255, 255, 255, 0.04);
-    box-shadow: none;
-  }
-
   :global([data-theme='dark']) .group-card__title {
     color: var(--text-light);
   }

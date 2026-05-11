@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
 import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
@@ -10,44 +11,83 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   <div class="sacraments-grid">
 
-    <div class="sacrament-card">
+    <Card class="sacrament-card">
       <h2 class="t-h2">Baptism</h2>
       <p class="t-body">Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/" class="contact-link">contact</a> the Parish Priest or Parish Deacon to arrange this.</p>
-    </div>
+    </Card>
 
-    <div class="sacrament-card">
+    <Card class="sacrament-card">
       <h2 class="t-h2">Eucharist</h2>
       <p class="t-body">The Eucharist is at the heart of the Church's life. Believers receive the body, blood, soul and divinity of Christ. First Communion programmes for children aged 7+ run from September through to Summer, and include parent meetings, children's sessions, communal celebrations and family activities.</p>
-    </div>
+    </Card>
 
-    <div class="sacrament-card">
+    <Card class="sacrament-card">
       <h2 class="t-h2">Confirmation</h2>
       <p class="t-body">Confirmation perfects the grace received at Baptism. The programme is for those aged 14+ (Year 10) and involves a series of meetings and a weekend retreat.</p>
-    </div>
+    </Card>
 
-    <div class="sacrament-card">
+    <Card class="sacrament-card">
       <h2 class="t-h2">Marriage</h2>
-      <p class="t-body">Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact</a> us well in advance of your intended date.</p>
-    </div>
+      <p class="t-body">Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/" class="contact-link">contact</a> us well in advance of your intended date.</p>
+    </Card>
 
-    <div class="sacrament-card">
+    <Card class="sacrament-card">
       <h2 class="t-h2">Reconciliation</h2>
       <p class="t-body">Also known as Confession, Reconciliation is a healing sacrament through which God's forgiveness is given to those who are truly sorry for their sins. Times for Confession are available before weekend Masses — please see the weekly newsletter for details.</p>
-    </div>
+    </Card>
 
-    <div class="sacrament-card">
+    <Card class="sacrament-card">
       <h2 class="t-h2">Anointing of the Sick</h2>
-      <p class="t-body">The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact</a> the parish if you or a loved one would benefit from this sacrament.</p>
-    </div>
+      <p class="t-body">The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/" class="contact-link">contact</a> the parish if you or a loved one would benefit from this sacrament.</p>
+    </Card>
 
-    <div class="sacrament-card">
+    <Card class="sacrament-card">
       <h2 class="t-h2">Holy Orders</h2>
       <p class="t-body">Holy Orders is the sacrament of ordained ministry — priesthood and diaconate. Those who feel called to explore a vocation are encouraged to speak with the Parish Priest or contact the Diocesan Vocations Director:</p>
-      <p class="t-body"><strong>Rev Con Foley</strong><br>
-      Tel: 01932 842643<br>
-      Email: <a href="mailto:vocations@dabnet.org">vocations@dabnet.org</a><br>
-      <a href="https://www.abdiocese.org.uk/faith/vocations" target="_blank" rel="noopener noreferrer">Diocese of Arundel &amp; Brighton — Vocations</a></p>
-    </div>
+      <p class="t-body"><strong>Rev Con Foley</strong><br />Tel: 01932 842643</p>
+      <div class="holy-orders-actions">
+        <a class="t-body contact-link holy-orders-actions__link" href="mailto:vocations@dabnet.org">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span>vocations@dabnet.org</span>
+        </a>
+        <a
+          class="t-body contact-link holy-orders-actions__link"
+          href="https://www.abdiocese.org.uk/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Diocese of Arundel &amp; Brighton</span>
+        </a>
+      </div>
+    </Card>
 
   </div>
 
@@ -58,7 +98,6 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
 <style>
   .intro {
-    margin-bottom: 2.5rem;
     color: var(--muted);
   }
 
@@ -70,38 +109,37 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
   }
 
   .sacrament-card {
-    background: var(--bg-section);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--gold);
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
-  .sacrament-card h2 {
-    margin: 0 0 0.6rem;
+  .sacraments-grid h2 {
+    margin: 0;
     color: var(--fg);
   }
 
-  .sacrament-card p {
-    margin: 0 0 0.5rem;
+  .sacraments-grid p {
+    margin: 0;
     color: var(--muted);
   }
 
-  .sacrament-card p:last-child { margin-bottom: 0; }
-
-  .sacrament-card p a {
-    color: inherit;
+  .sacraments-grid a {
+    color: var(--accent);
   }
 
-  .sacrament-card p .contact-link {
+  :global([data-theme='dark']) .sacraments-grid a {
     color: var(--gold);
+  }
+
+  .sacraments-grid .contact-link {
     text-decoration: none;
     font-weight: 600;
     transition: filter 0.2s ease;
   }
 
-  .sacrament-card p .contact-link:hover,
-  .sacrament-card p .contact-link:focus-visible {
+  .sacraments-grid a:hover,
+  .sacraments-grid a:focus-visible {
     filter: brightness(0.85);
   }
 
@@ -118,13 +156,22 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     }
   }
 
-  /* Dark mode: improve link visibility in cards */
-  [data-theme="dark"] .sacrament-card p .contact-link {
-    color: var(--gold);
-  }
-  [data-theme="dark"] .sacrament-card p .contact-link:hover,
-  [data-theme="dark"] .sacrament-card p .contact-link:focus-visible {
-    filter: brightness(0.85);
+  .holy-orders-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0;
   }
 
+  .holy-orders-actions__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .holy-orders-actions__link svg {
+    flex-shrink: 0;
+  }
 </style>

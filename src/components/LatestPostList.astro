@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Card from './Card.astro';
 import PostCard from './PostCard.astro';
 
 interface Props {
@@ -12,9 +13,9 @@ const { posts } = Astro.props;
 <ul class="latest-list">
   {
     posts.map((post) => (
-      <li class="latest-list__item">
+      <Card as="li" padding="0" class="latest-list__item">
         <PostCard post={post} />
-      </li>
+      </Card>
     ))
   }
 </ul>
@@ -38,39 +39,13 @@ const { posts } = Astro.props;
 
   @media (min-width: 64em) {
     .latest-list {
-      grid-template-columns: repeat(3, 1fr);
       gap: 1.5rem;
     }
   }
 
   .latest-list__item {
-    border-radius: 10px;
-    border: none;
-    background: rgba(200, 151, 58, 0.1);
-    box-shadow:
-      0 6px 22px rgba(44, 59, 42, 0.09),
-      0 2px 8px rgba(160, 120, 50, 0.06);
-    overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .latest-list__item:hover {
-    transform: translateY(-4px);
-    box-shadow:
-      0 12px 32px rgba(44, 59, 42, 0.15),
-      0 4px 12px rgba(160, 120, 50, 0.1);
-  }
-
-  :global([data-theme='dark']) .latest-list__item {
-    background: rgba(255, 255, 255, 0.04);
-    border: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  }
-
-  :global([data-theme='dark']) .latest-list__item:hover {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 
   .latest-list__item :global(.post-card) {
