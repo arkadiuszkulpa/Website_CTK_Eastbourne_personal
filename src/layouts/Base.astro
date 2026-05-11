@@ -1006,6 +1006,11 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         margin-block: 0;
       }
       .site-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: clamp(0.85rem, 2.2vw, 1.5rem);
+        padding-block: clamp(1rem, 2.5vw, 1.75rem);
         background: var(--bg-tag);
         color: var(--text-footer);
         font-size: 0.85rem;
@@ -1016,7 +1021,6 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         justify-content: center;
         align-items: center;
         gap: 2rem;
-        padding: 1rem;
       }
       .footer-social__link {
         display: inline-flex;
@@ -1050,14 +1054,13 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         flex-wrap: wrap;
         justify-content: center;
         gap: 0.35rem 0.25rem;
-        padding: 1rem 1.5rem 1.5rem;
       }
       /* tablet 768px–1023px: 2 links per row */
       @media (min-width: 48em) and (max-width: 63.9375em) {
         .footer-nav {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          column-gap: 1rem;
+          column-gap: clamp(1.35rem, 4vw, 2.5rem);
           row-gap: 0.2rem;
           max-width: 46rem;
           margin-inline: auto;
@@ -1068,8 +1071,11 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
           text-align: center;
         }
       }
-      /* desktop 1024px+: single row; comfortable spacing (base below) */
+      /* desktop 1024px+: single row or wrap with wider horizontal gap */
       @media (min-width: 64em) {
+        .footer-nav {
+          gap: 0.35rem clamp(1rem, 2.5vw, 1.75rem);
+        }
         .footer-nav a { flex: 0 0 auto; text-align: left; }
       }
       .footer-nav a {
@@ -1080,7 +1086,6 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         color: var(--accent);
         text-decoration: none;
         font-size: 0.78rem;
-        padding: 0.45rem 0.35rem;
         line-height: 1.2;
         transition: color 0.15s;
       }
@@ -1093,7 +1098,6 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       [data-theme="dark"] .footer-nav a { color: var(--text-footer-link); }
       [data-theme="dark"] .footer-nav a:hover { color: var(--text-footer); }
       .footer-bar {
-        padding: 0.9rem 1.5rem;
         text-align: center;
         color: var(--text-copyright);
         font-size: 0.75rem;
@@ -1129,18 +1133,11 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       /* ── Tablet md: 768px+ ── */
       @media (min-width: 48em) {
         .site-header { padding: 0 2.5rem; }
-        .footer-nav { padding: 1.25rem 2.5rem 1.75rem; }
-        .footer-bar { padding: 1rem 2.5rem; }
       }
 
-      /* Footer legal links: compact on sub-desktop (md padding above was too airy) */
+      /* Footer legal links: tighter line-height on sub-desktop */
       @media (max-width: 63.9375em) {
-        .footer-nav {
-          gap: 0.14rem 0.1rem;
-          padding: 0.55rem 1.25rem 0.68rem;
-        }
         .footer-nav a {
-          padding: 0.35rem 0.22rem;
           line-height: 1.38;
         }
       }
@@ -1149,12 +1146,10 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
           flex-direction: column;
           align-items: center;
           gap: 0.08rem;
-          padding: 0.45rem 1.25rem 0.6rem;
         }
         .footer-nav a {
           width: 100%;
           max-width: 22rem;
-          padding: 0.2rem 0.3rem;
           line-height: 1.32;
         }
       }
@@ -1379,18 +1374,16 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       @media (max-width: 22.5em) {
         .site-main { padding-inline: 1rem; }
 
-        .footer-social { gap: 1.5rem; padding: 1rem; }
+        .footer-social { gap: 1.5rem; }
         .footer-social__link { font-size: 0.9rem; }
         .footer-nav {
           gap: 0.12rem;
-          padding: 0.45rem 1rem 0.6rem;
         }
         .footer-nav a {
-          padding: 0.14rem 0.35rem;
           font-size: 0.85rem;
           line-height: 1.38;
         }
-        .footer-bar { padding: 0.9rem 1.25rem; font-size: 0.78rem; }
+        .footer-bar { font-size: 0.78rem; }
       }
 
       .newsletter-list { list-style: none; padding: 0; }
