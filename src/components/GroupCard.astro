@@ -150,13 +150,16 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
     padding: 0 clamp(1rem, 2.5vw, 1.25rem) clamp(1rem, 2vw, 1.25rem);
   }
 
+  .group-card__image--photo + .group-card__content {
+    padding-top: clamp(0.75rem, 2vw, 1.125rem);
+  }
+
   .group-card__content--no-actions {
     grid-template-rows: auto 1fr;
   }
 
   .group-card__title {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(0.9375rem, 1.5vw, 1.125rem);
     font-weight: 600;
     color: var(--accent);
     margin: 0;
@@ -169,10 +172,10 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 
   .group-card__desc {
     font-family: 'Inter', sans-serif;
-    font-size: 0.9375rem;
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
     font-weight: 400;
     color: var(--muted);
-    line-height: 1.6;
+    line-height: 1.65;
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 8;

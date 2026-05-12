@@ -342,6 +342,8 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         --news-card-title: #2c241c;
         --news-card-body: #3d3429;
         --news-card-meta: #5a4838;
+        /* All `h3` / `.t-h3`: ~22px (1.375rem) floor on mobile → max 26px (1.625rem) */
+        --type-h3-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
       }
 
       /* ── Dark mode ── */
@@ -368,6 +370,8 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         --divider-dark: #3D5040;
         --overlay-soft: rgba(255,255,255,0.08);
         --text-subtle: #5C7A58;
+        /* Footer diocese raster: darken toward paragraph copy (--muted) */
+        --diocese-logo-filter: brightness(0.68) contrast(1.12) saturate(0.82);
         --text-diocese-tagline: #B9CEB4;
         --overlay-accent-08: rgba(255,255,255,0.07);
         --overlay-accent-15: rgba(255,255,255,0.14);
@@ -422,6 +426,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         margin: 0;
       }
       h3 {
+        font-size: var(--type-h3-size);
         line-height: 1.35;
         margin: 0;
       }
@@ -433,7 +438,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
          Apply explicitly to elements: .t-h1/.t-h2/.t-h3 for headings,
          .t-body for body copy, .t-lead for intro paragraphs, .t-meta for small/meta text. */
       /* Mobile baseline matches iOS Human Interface Guidelines (Dynamic Type, "Large").
-         Large Title 34 / Title1 28 / Title2 22 / Title3 20 / Body 17 / Footnote 13.
+         Large Title 34 / Title1 28 / Title2 22 / Title3 ~22px mobile → max 26px / Body 17 / Footnote 13.
          Scales fluidly up to larger sizes for iPad and desktop. */
       .t-h1 {
         font-size: clamp(2.125rem, 1.6rem + 1.75vw, 3rem);
@@ -442,10 +447,12 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       .t-h2 {
         font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
         line-height: 1.3;
+        margin: 0;
       }
       .t-h3 {
-        font-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.75rem);
+        font-size: var(--type-h3-size);
         line-height: 1.35;
+        margin: 0;
       }
       .t-body {
         font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
@@ -868,14 +875,21 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       [data-theme="dark"] .mega-about-title { color: var(--text-light); }
       .mega-about-desc {
         font-size: 0.75rem;
-        color: var(--text-subtle);
+        color: var(--accent);
+        font-weight: 500;
         font-family: 'Inter', sans-serif;
         line-height: 1.4;
       }
       .mega-about-sub {
         font-size: 0.8rem;
-        color: var(--text-subtle);
+        color: var(--accent);
+        font-weight: 500;
         font-family: 'Inter', sans-serif;
+      }
+      [data-theme="dark"] .mega-about-desc,
+      [data-theme="dark"] .mega-about-sub {
+        color: var(--muted);
+        font-weight: 400;
       }
 
       .mega-empty {
@@ -1000,7 +1014,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         display: flex;
         flex-direction: column;
         gap: clamp(2rem, 4vw, 3rem);
-        padding-block: clamp(1.5rem, 3vw, 2.5rem);
+        padding-block: clamp(3rem, 6vw, 5rem);
       }
       .site-main > * {
         margin-block: 0;
@@ -1127,7 +1141,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       html[data-theme='dark'] .diocese-logo__img {
         mix-blend-mode: normal;
         opacity: 1;
-        filter: contrast(1.08) brightness(1.03);
+        filter: var(--diocese-logo-filter);
       }
 
       /* ── Tablet md: 768px+ ── */

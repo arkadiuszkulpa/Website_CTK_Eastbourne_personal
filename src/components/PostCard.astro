@@ -5,9 +5,12 @@ import { isFreshPost } from '../utils/freshness';
 
 interface Props {
   post: CollectionEntry<'posts'>;
+  /** Default `h2`. Use `h3` in home carousel so document outline stays under page-level headings. */
+  titleLevel?: 'h2' | 'h3';
 }
 
-const { post } = Astro.props;
+const { post, titleLevel = 'h2' } = Astro.props;
+const TitleTag = titleLevel === 'h3' ? 'h3' : 'h2';
 const isNewsletter = post.data.tags.includes('newsletter');
 const href = isNewsletter ? `/newsletter/${post.slug}` : `/latest/${post.slug}`;
 const displayTags = post.data.tags.filter((t) => t !== 'newsletter');
@@ -34,9 +37,9 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
         </div>
       )}
 
-      <h2 class="t-h2 post-card__title">
+      <TitleTag class="t-h2 post-card__title">
         {post.data.title}
-      </h2>
+      </TitleTag>
 
       {excerpt ? <p class="post-card__excerpt">{excerpt}</p> : null}
 
@@ -45,24 +48,7 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
           <time datetime={post.data.date.toISOString()}>{dateLabel}</time>
         </p>
         <span class="post-card__footer-cta">
-          <svg
-            class="post-card__footer-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="7" y1="7" x2="17" y2="7"></line>
-            <line x1="7" y1="11" x2="17" y2="11"></line>
-            <line x1="7" y1="15" x2="13" y2="15"></line>
-          </svg>
-          Read more
+          More<span class="post-card__footer-arrow" aria-hidden="true">→</span>
         </span>
       </div>
     </div>
@@ -130,9 +116,8 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     margin: 0;
     line-height: 1.35;
     color: var(--news-card-title);
-    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -167,8 +152,8 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
 
   .post-card__excerpt {
     margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.5;
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.65;
     color: var(--muted);
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -197,7 +182,7 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     display: inline-flex;
     align-self: flex-end;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.25rem;
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--accent);
@@ -206,10 +191,8 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     line-height: 1.3;
   }
 
-  .post-card__footer-icon {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
+  .post-card__footer-arrow {
+    display: inline-block;
     transition: transform 0.2s ease;
   }
 
@@ -217,8 +200,8 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     color: var(--gold);
   }
 
-  .post-card__link:hover .post-card__footer-icon {
-    transform: translateY(-2px);
+  .post-card__link:hover .post-card__footer-arrow {
+    transform: translateX(3px);
   }
 
   :global([data-theme='dark']) .post-card__footer-cta {
