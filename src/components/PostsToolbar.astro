@@ -5,16 +5,20 @@ interface Props {
 }
 
 const { availableTags, activeTag = '' } = Astro.props;
+
+const uid = crypto.randomUUID();
+const btnId = `filter-btn-${uid}`;
+const menuId = `filter-menu-${uid}`;
 ---
 
 <div class="toolbar-row">
   <div class="filter-wrapper">
     <button
       class="filter-btn"
-      id="filter-btn"
+      id={btnId}
       aria-haspopup="true"
       aria-expanded="false"
-      aria-controls="filter-menu"
+      aria-controls={menuId}
       type="button"
     >
       <svg
@@ -64,7 +68,7 @@ const { availableTags, activeTag = '' } = Astro.props;
       </svg>
     </button>
 
-    <div class="filter-menu" id="filter-menu" role="menu" hidden>
+    <div class="filter-menu" id={menuId} role="menu" hidden>
       <a
         href="/latest/"
         role="menuitem"
