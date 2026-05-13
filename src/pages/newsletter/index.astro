@@ -12,11 +12,11 @@ const newsletters = allNewsletters
 ---
 
 <Base title="Parish Weekly Newsletter">
-  <h1 class="t-h1">Parish Weekly Newsletter</h1>
-  <p class="t-lead newsletter-desc">Each week we publish our parish newsletter with mass times, notices, and parish news. Click any issue to read it online, or use the <strong>PDF</strong> button to download and print a copy.</p>
+  <h1>Parish Weekly Newsletter</h1>
+  <p>Each week we publish our parish newsletter with mass times, notices, and parish news. Click any issue to read it online, or use the <strong>PDF</strong> button to download and print a copy.</p>
 
   {newsletters.length === 0 ? (
-    <p class="t-body">No newsletters published yet.</p>
+    <p>No newsletters published yet.</p>
   ) : (
     <ul class="newsletter-grid">
       {newsletters.map((post) => {
@@ -26,14 +26,13 @@ const newsletters = allNewsletters
             {isFresh && (
               <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
             )}
-            <h2 class="t-h2 newsletter-card__title">{post.data.title}</h2>
+            <h3>{post.data.title}</h3>
             <div class="newsletter-card__footer">
               <time class="t-meta newsletter-card__date" datetime={post.data.date.toISOString()}>
                 {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </time>
               <a
                 href={post.data.attachment!}
-                class="pdf-link"
                 target="_blank"
                 rel="noopener noreferrer"
                 download
@@ -54,9 +53,6 @@ const newsletters = allNewsletters
 </Base>
 
 <style>
-  .newsletter-desc {
-    color: var(--muted);
-  }
 
   .newsletter-grid {
     list-style: none;
@@ -115,15 +111,6 @@ const newsletters = allNewsletters
     color: #2A1F12;
   }
 
-  .newsletter-card__title {
-    margin: 0;
-    color: var(--fg);
-  }
-
-  :global([data-theme='dark']) .newsletter-card__title {
-    color: var(--text-light);
-  }
-
   .newsletter-card__date {
     color: var(--muted);
     flex-shrink: 0;
@@ -137,34 +124,25 @@ const newsletters = allNewsletters
     gap: 0.75rem;
   }
 
-  .pdf-link {
+  .newsletter-card__footer a {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     margin: 0;
     padding: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: none;
-    transition: color 0.2s ease;
-    line-height: 1.3;
   }
 
-  .pdf-link svg {
+  .newsletter-card__footer a svg {
     transition: transform 0.2s ease;
     flex-shrink: 0;
   }
 
-  .pdf-link:hover {
+  .newsletter-card__footer a:hover {
     color: var(--gold);
   }
 
-  .pdf-link:hover svg {
+  .newsletter-card__footer a:hover svg {
     transform: translateY(2px);
   }
 
-  :global([data-theme='dark']) .pdf-link {
-    color: var(--gold);
-  }
 </style>

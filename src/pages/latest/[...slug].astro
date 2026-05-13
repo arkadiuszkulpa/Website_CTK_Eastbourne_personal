@@ -24,7 +24,7 @@ const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
 
 <Base title={post.data.title} description={description}>
   <article class="post-detail">
-    <h1 class="t-h1 post-detail__title">{post.data.title}</h1>
+    <h1>{post.data.title}</h1>
 
     <div class="post-content">
       {post.data.image && !post.data.tags.includes('newsletter') && (
@@ -37,7 +37,7 @@ const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
         />
       )}
       <Content />
-      <p class="t-meta meta">
+      <p>
         <time datetime={post.data.date.toISOString()}>
           {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
         </time>

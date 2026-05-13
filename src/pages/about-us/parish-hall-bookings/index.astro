@@ -5,19 +5,19 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
 <Base title="Parish Hall Bookings" description="Book the parish hall at Christ the King, Eastbourne. Contact us for availability and pricing.">
-  <h1 class="t-h1">Parish Hall Bookings</h1>
+  <h1>Parish Hall Bookings</h1>
 
-  <p class="t-body">The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
+  <p>The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
 
   <div class="booking-info">
     <Card class="info-card">
-      <h2 class="t-h2">Contact</h2>
-      <p class="t-body">For enquiries and bookings, please call:</p>
-      <p class="t-body phone"><a href="tel:01323760257">01323 760257</a></p>
+      <h3>Contact</h3>
+      <p>For enquiries and bookings, please call:</p>
+      <p><a href="tel:01323760257">01323 760257</a></p>
     </Card>
 
     <Card class="info-card">
-      <h2 class="t-h2">Pricing</h2>
+      <h3>Pricing</h3>
       <ul class="info-card__list">
         <li><strong>£20 per hour</strong></li>
         <li>+ £1.50 per hour for insurance (unless you have your own public liability cover)</li>
@@ -26,12 +26,12 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     </Card>
 
     <Card class="info-card">
-      <h2 class="t-h2">Conditions of Hire</h2>
-      <p class="t-body">Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
+      <h3>Conditions of Hire</h3>
+      <p>Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
     </Card>
   </div>
 
-  <p class="t-body">If you have any other questions, please <a href="/contact/">contact us</a>.</p>
+  <p>If you have any other questions, please <a href="/contact/">contact us</a>.</p>
 
   <DioceseLogo />
 </Base>
@@ -89,18 +89,15 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     margin-bottom: 0;
   }
 
-  .phone {
+  .info-card a[href^="tel:"] {
+    color: var(--fg);
+    text-decoration: none;
     font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.5rem);
     font-weight: 700;
     font-family: 'Playfair Display', Georgia, serif;
   }
 
-  .phone a {
-    color: var(--fg);
-    text-decoration: none;
-  }
-
-  .phone a:hover {
+  .info-card a[href^="tel:"]:hover {
     color: var(--gold);
   }
 

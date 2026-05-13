@@ -5,11 +5,11 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
 ---
 
 <Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne.">
-  <h1 class="t-h1">Parish Churches</h1>
+  <h1>Parish Churches</h1>
   <div class="churches-grid">
     <Card hover={false} padding="1.5rem" class="church-card church-card--ctk">
-      <h2 class="t-h2">The Church of Christ the King</h2>
-      <p class="t-body church-area">The Langney area of Eastbourne</p>
+      <h3>The Church of Christ the King</h3>
+      <p>The Langney area of Eastbourne</p>
       <div class="church-images">
         <img src="/uploads/about/ctk-exterior-panorama.jpg" alt="Christ the King church exterior panorama" width="1024" height="239" loading="lazy" decoding="async" />
         <img src="/uploads/about/ctk-exterior-2.jpg" alt="Christ the King church exterior" width="768" height="629" loading="lazy" decoding="async" />
@@ -18,15 +18,15 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
     </Card>
 
     <Card hover={false} padding="1.5rem" class="church-card church-card--sj">
-      <h2 class="t-h2">The Church of St. Joachim</h2>
-      <p class="t-body church-area">The Hampden Park area of Eastbourne</p>
+      <h3>The Church of St. Joachim</h3>
+      <p>The Hampden Park area of Eastbourne</p>
       <div class="church-images">
         <img src="/uploads/about/sj-exterior.jpg" alt="St Joachim church exterior" width="768" height="500" loading="lazy" decoding="async" />
         <img src="/uploads/about/sj-interior.jpg" alt="St Joachim church interior" width="911" height="634" loading="lazy" decoding="async" />
       </div>
     </Card>
   </div>
-  <p class="t-body contact-note">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
+  <p>If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
   <DioceseLogo />
 </Base>
@@ -38,28 +38,22 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
     gap: 1.5rem;
   }
 
-  .contact-note {
-    color: var(--muted);
-  }
-  .contact-note a {
+  .churches-grid ~ p a {
     color: var(--accent);
     text-decoration: none;
     font-weight: 600;
     transition: filter 0.2s ease;
   }
-  .contact-note a:hover,
-  .contact-note a:focus-visible {
+  .churches-grid ~ p a:hover,
+  .churches-grid ~ p a:focus-visible {
     filter: brightness(0.85);
   }
 
-  :global([data-theme="dark"]) .contact-note {
-    color: var(--muted);
-  }
-  :global([data-theme="dark"]) .contact-note a {
+  :global([data-theme="dark"]) .churches-grid ~ p a {
     color: var(--gold);
   }
-  :global([data-theme="dark"]) .contact-note a:hover,
-  :global([data-theme="dark"]) .contact-note a:focus-visible {
+  :global([data-theme="dark"]) .churches-grid ~ p a:hover,
+  :global([data-theme="dark"]) .churches-grid ~ p a:focus-visible {
     filter: brightness(0.85);
   }
   .church-card {
@@ -80,15 +74,10 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
     color: var(--text-light);
   }
 
-  .church-area {
+  .church-card p {
     text-align: center;
     margin: 0 0 1.25rem;
-    color: var(--muted);
     font-style: italic;
-  }
-
-  :global([data-theme="dark"]) .church-area {
-    color: rgba(245, 240, 232, 0.78);
   }
 
   .church-images {
