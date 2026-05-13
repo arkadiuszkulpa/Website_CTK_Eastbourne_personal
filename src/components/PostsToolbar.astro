@@ -297,19 +297,23 @@ const { availableTags, activeTag = '' } = Astro.props;
 </style>
 
 <script>
-  const btn = document.getElementById('filter-btn') as HTMLButtonElement | null;
-  const menu = document.getElementById('filter-menu') as HTMLElement | null;
+  const wrappers = document.querySelectorAll<HTMLElement>('.filter-wrapper');
 
-  if (btn && menu) {
-    function openMenu() {
+  wrappers.forEach((wrapper) => {
+    const btn = wrapper.querySelector<HTMLButtonElement>('.filter-btn');
+    const menu = wrapper.querySelector<HTMLElement>('.filter-menu');
+
+    if (!btn || !menu) return;
+
+    const openMenu = () => {
       menu.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
-    }
+    };
 
-    function closeMenu() {
+    const closeMenu = () => {
       menu.hidden = true;
       btn.setAttribute('aria-expanded', 'false');
-    }
+    };
 
     btn.addEventListener('click', (e: MouseEvent) => {
       e.stopPropagation();
@@ -326,5 +330,5 @@ const { availableTags, activeTag = '' } = Astro.props;
         btn.focus();
       }
     });
-  }
+  });
 </script>
