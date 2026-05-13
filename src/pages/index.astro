@@ -628,7 +628,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: var(--gold);
   }
 
-  /* Jedna wyśrodkowana grupa: ◀ + kropki + ▶ (wszystkie ekrany) */
+  /* Sterowanie karuzelą: ukryte na telefonie (gest); od tabletu ◀ + kropki + ▶ */
   .snap-controls {
     position: relative;
     z-index: 1;
@@ -645,7 +645,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   .snap-arrow {
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     position: static;
@@ -706,6 +706,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: rgba(200, 212, 194, 0.45);
   }
   .snap-arrow:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+
+  @media (min-width: 48em) {
+    .snap-arrow {
+      display: flex;
+    }
+  }
 
   /* ── Dots (ciasno obok siebie; razem ze strzałkami w wyśrodkowanym flexie .snap-controls) ── */
   .snap-dots {
@@ -769,20 +775,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   @media (max-width: 47.9375em) {
     .snap-section { scroll-margin-top: 60px; }
     .snap-controls {
-      gap: 4px;
-      padding-inline: 4px;
-    }
-    .snap-arrow {
-      width: 44px;
-      height: 44px;
-    }
-    .snap-arrow svg {
-      width: 12px;
-      height: 12px;
-    }
-    .snap-dot {
-      width: 44px;
-      height: 44px;
+      display: none;
     }
   }
 
