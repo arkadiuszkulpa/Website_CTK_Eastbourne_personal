@@ -1,3 +1,5 @@
 {
+  "logoLight": "/uploads/branding/logo-light.png",
+  "logoDark": "/uploads/branding/logo-dark.png",
   "postsPerPage": 6
 }

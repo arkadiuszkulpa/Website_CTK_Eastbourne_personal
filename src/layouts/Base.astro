@@ -1,4 +1,6 @@
 ---
+import { getEntry } from 'astro:content';
+
 interface Props {
   title: string;
   description?: string;
@@ -14,6 +16,10 @@ import Button from '../components/Button.astro';
 const { title, description, heroImage, headerClass, mainClass, footerClass } = Astro.props;
 const siteTitle = 'Christ the King Eastbourne';
 const path = Astro.url.pathname;
+
+const siteSettingsEntry = await getEntry('siteSettings', 'index');
+const logoDark = siteSettingsEntry?.data?.logoDark ?? '/uploads/branding/logo-dark.png';
+const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-light.png';
 ---
 
 <!doctype html>
@@ -31,7 +37,7 @@ const path = Astro.url.pathname;
       Pierwsze ładowanie: tylko prefers-color-scheme.
       Po kliknięciu przełącznika motywu: localStorage (theme-source=user) — bez migotania.
     -->
-    <script is:inline>
+    <script is:inline define:vars={{ logoDark, logoLight }}>
       (function(){
         var source = localStorage.getItem('theme-source');
         var saved = localStorage.getItem('theme');
@@ -42,7 +48,7 @@ const path = Astro.url.pathname;
           t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.dataset.theme = t;
-        var logoHref = t === 'dark' ? '/uploads/branding/logo-dark.png' : '/uploads/branding/logo-light.png';
+        var logoHref = t === 'dark' ? logoDark : logoLight;
         var link = document.createElement('link');
         link.rel = 'preload';
         link.as = 'image';
@@ -56,7 +62,7 @@ const path = Astro.url.pathname;
       <a href="/" class="brand">
         <img
           id="brand-logo"
-          src="/uploads/branding/logo-light.png"
+          src={logoLight}
           alt="Christ the King & St Joachim's, Eastbourne"
           class="brand-logo"
           width="545"
@@ -66,13 +72,12 @@ const path = Astro.url.pathname;
           decoding="sync"
         />
       </a>
-      <script is:inline>
+      <script is:inline define:vars={{ logoDark, logoLight }}>
         (function () {
           var img = document.getElementById('brand-logo');
           if (!img) return;
           var t = document.documentElement.dataset.theme;
-          img.src =
-            t === 'dark' ? '/uploads/branding/logo-dark.png' : '/uploads/branding/logo-light.png';
+          img.src = t === 'dark' ? logoDark : logoLight;
         })();
       </script>
 
@@ -243,9 +248,8 @@ const path = Astro.url.pathname;
     </div>
     <!-- ── /Mega nav panels ── -->
 
-    <slot name="hero" />
-
     <main class:list={['site-main', mainClass]}>
+      <slot name="hero" />
       <slot />
     </main>
 
@@ -407,21 +411,22 @@ const path = Astro.url.pathname;
       h1 {
         color: var(--accent);
         line-height: 1.2;
-        margin: 0 0 1rem;
+        margin: 0;
       }
-      /* Subpages: center all H1 headings with larger vertical rhythm (home uses .home-main and is excluded). */
-      .site-main:not(.home-main) h1 {
+      /* Center all H1 headings across all pages. */
+      .site-main h1 {
         text-align: center;
-        margin-top: clamp(1.75rem, 4.5vw, 3.5rem);
-        margin-bottom: clamp(1.75rem, 4.8vw, 3.25rem);
       }
       h2 {
         line-height: 1.3;
-        margin: 0 0 0.75rem;
+        margin: 0;
       }
       h3 {
         line-height: 1.35;
-        margin: 0 0 0.5rem;
+        margin: 0;
+      }
+      h4 {
+        margin: 0;
       }
 
       /* ── Typography classes (mobile-first, fluid via clamp).
@@ -468,17 +473,14 @@ const path = Astro.url.pathname;
       article :where(img, picture, video, table, figure, iframe) {
         max-width: 100%;
       }
-      article img {
+      article img:not(.group-card__img) {
         display: block;
         margin: 1.5rem auto;
         border-radius: 8px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
       }
       @media (min-width: 44em) {
-        article img {
-          float: left;
-          max-width: 45%;
-          margin: 0 2rem 1.5rem 0;
+        article img:not(.group-card__img) {
           border-radius: 12px;
         }
       }
@@ -988,14 +990,25 @@ const path = Astro.url.pathname;
         min-width: 0;
         width: min(100%, 72rem);
         max-width: 72rem;
-        margin: 2rem auto;
+        margin-inline: auto;
         padding-inline: clamp(1rem, 3vw, 2.5rem);
+      }
+      /* All pages: site-main acts as the universal vertical stack.
+         Direct children inherit a fluid gap; their own margin-block is
+         neutralised so that section rhythm is governed only by `gap`. */
+      .site-main {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(2rem, 4vw, 3rem);
+        padding-block: clamp(1.5rem, 3vw, 2.5rem);
+      }
+      .site-main > * {
+        margin-block: 0;
       }
       .site-footer {
         background: var(--bg-tag);
         color: var(--text-footer);
         font-size: 0.85rem;
-        margin-top: 4rem;
       }
       [data-theme="dark"] .site-footer { background: var(--dark-bg); }
       .footer-social {
@@ -1097,13 +1110,6 @@ const path = Astro.url.pathname;
         width: 100%;
         box-sizing: border-box;
       }
-      .site-main:not(.home-main) .diocese-logo {
-        margin-top: clamp(2rem, 5vw, 4rem);
-      }
-      .site-main:has(.diocese-logo) + .site-footer {
-        margin-top: clamp(1rem, 2vw, 1.5rem);
-      }
-
       /* ── Diocese logo: single raster swaps src in JS; light = multiply; dark asset tuned for dark bg ── */
       .diocese-logo__img {
         display: block;
@@ -1371,9 +1377,8 @@ const path = Astro.url.pathname;
         .brand { gap: 10px; }
       }
       @media (max-width: 22.5em) {
-        .site-main { margin: 1.5rem auto; padding-inline: 1rem; }
+        .site-main { padding-inline: 1rem; }
 
-        .site-footer { margin-top: 2.5rem; }
         .footer-social { gap: 1.5rem; padding: 1rem; }
         .footer-social__link { font-size: 0.9rem; }
         .footer-nav {

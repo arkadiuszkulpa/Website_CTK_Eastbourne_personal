@@ -110,7 +110,6 @@ const posts = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
-    summary: z.string().optional(),
     pdfUrl: z.string().optional(),   // newsletter PDF link
     draft: z.boolean().default(false),
   }),
@@ -180,12 +179,6 @@ export default defineConfig({
             list: true,
             // Volunteers pick from these — no freeform typing needed
             options: ["newsletter", "news", "events", "announcements"],
-          },
-          {
-            type: "string",
-            name: "summary",
-            label: "Short summary (optional)",
-            ui: { component: "textarea" },
           },
           {
             type: "image",
@@ -613,7 +606,7 @@ Claude Code can work directly in the repo. Point it at the project and describe 
 
 > "Add a Mass Times page to the parish website that shows a weekly schedule table. Use the existing Base layout."
 
-> "Update the newsletter archive page to show the post summary under each title."
+> "Update the newsletter archive page to show a short excerpt from the post body under each title."
 
 > "Add a contact form to the homepage that emails the parish."
 

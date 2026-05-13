@@ -1,8 +1,8 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GroupCard from '../components/GroupCard.astro';
-import { isFreshPost } from '../utils/freshness';
+import PostCard from '../components/PostCard.astro';
 
 const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
@@ -17,14 +17,12 @@ const parishGroups = homepageEntry?.data.groups ?? [];
 const allNewsletters = await getCollection('posts', ({ data }) => data.status === 'published' && data.tags.includes('newsletter'));
 const latestNewsletter = sortByDate(allNewsletters)[0];
 
-type NewsletterEntry = typeof latestNewsletter;
-type PostEntry = (typeof latestPosts)[0];
-type Slide = { type: 'newsletter'; item: NewsletterEntry } | { type: 'post'; item: PostEntry };
+type HomepageSlide = { item: CollectionEntry<'posts'> };
 
-const slides: Slide[] = [
-  latestNewsletter ? { type: 'newsletter' as const, item: latestNewsletter } : null,
-  ...latestPosts.map(p => ({ type: 'post' as const, item: p })),
-].filter((s): s is Slide => s !== null);
+const slides: HomepageSlide[] = [
+  latestNewsletter ? { item: latestNewsletter } : null,
+  ...latestPosts.map((p) => ({ item: p })),
+].filter((s): s is HomepageSlide => s !== null);
 // Feature flag: SITE_MODE=legacy → redirect "/" to the recovered archive at /legacy/.
 // Only honoured on the main production branch; dev/preview builds always render the
 // new home regardless of SITE_MODE (the env var is set globally on Cloudflare).
@@ -38,7 +36,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 <Base
   title="Home"
   headerClass="home-header"
-  mainClass="home-main"
   footerClass="home-footer"
 >
   <section slot="hero" class="hero">
@@ -85,60 +82,24 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
         <div class="snap-track">
           <div class="snap-track__scroller" id="snap-track" role="list">
           {slides.length === 0 ? (
-            <article class="snap-slide news-card snap-slide--active" role="listitem">
-              <div class="card-link">
-                <span class="card-tag">Coming soon</span>
-                <h3 class="t-h3">New content on its way</h3>
-                <p class="t-body card-body">
+            <div class="snap-slide snap-slide--empty" role="listitem">
+              <div class="snap-empty-card">
+                <p class="snap-empty-card__eyebrow">Coming soon</p>
+                <h2 class="t-h2 snap-empty-card__title">New content on its way</h2>
+                <p class="t-body snap-empty-card__body">
                   Fresh news and newsletters will be appearing here shortly.
                   Visit the <a href="/latest/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
                 </p>
               </div>
-            </article>
+            </div>
           ) : slides.map((slide, i) => (
-            slide.type === 'newsletter' ? (
-              <article class:list={['snap-slide', 'news-card', 'newsletter-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
-                <a href="/newsletter/" class="card-link">
-                  <span class="card-tag">Newsletter</span>
-                  <h3 class="t-h3">
-                    {isFreshPost(slide.item.data.date) && (
-                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
-                    )}
-                    This week's newsletter is out
-                  </h3>
-                  <div class="card-footer">
-                    <time datetime={slide.item.data.date.toISOString()}>
-                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                    </time>
-                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
-                  </div>
-                </a>
-              </article>
-            ) : (
-              <article class:list={['snap-slide', 'news-card', { 'snap-slide--active': i === 0 }]} id={`snap-slide-${i}`} role="listitem">
-                <a href={`/latest/${slide.item.slug}`} class="card-link">
-                  {slide.item.data.tags.length > 0 && (
-                    <div class="card-tags" aria-label="Post tags">
-                      {slide.item.data.tags.map((tag) => (
-                        <span class="card-tag">{tag}</span>
-                      ))}
-                    </div>
-                  )}
-                  <h3 class="t-h3">
-                    {isFreshPost(slide.item.data.date) && (
-                      <span class="new-flag" data-fresh-since={slide.item.data.date.toISOString()}>New</span>
-                    )}
-                    {slide.item.data.title}
-                  </h3>
-                  <div class="card-footer">
-                    <time datetime={slide.item.data.date.toISOString()}>
-                      {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-                    </time>
-                    <span class="card-more">More<span aria-hidden="true"> →</span></span>
-                  </div>
-                </a>
-              </article>
-            )
+            <div
+              class="snap-slide"
+              id={`snap-slide-${i}`}
+              role="listitem"
+            >
+              <PostCard post={slide.item} />
+            </div>
           ))}
           </div>
         </div>
@@ -226,7 +187,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
         if (j === i) d.setAttribute('aria-current', 'true');
         else d.removeAttribute('aria-current');
       });
-      slides.forEach((s, j) => s.classList.toggle('snap-slide--active', j === i));
       if (prevBtn) prevBtn.disabled = i === 0;
       if (nextBtn) nextBtn.disabled = i === total - 1;
       if (statusEl) statusEl.textContent = `Slide ${i + 1} of ${total}`;
@@ -360,8 +320,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     align-items: center;
     justify-content: flex-start;
     text-align: center;
-    max-width: 680px;
-    margin: clamp(2rem, 6vw, 5rem) auto 0;
+    gap: clamp(1rem, 2.2vw, 1.625rem);
   }
 
   .hero__diocese {
@@ -371,7 +330,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--text-diocese-tagline);
-    margin: 0 0 16px;
+    margin: 0;
   }
 
   .hero__title {
@@ -381,7 +340,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: var(--accent);
     line-height: 1.15;
     letter-spacing: -0.01em;
-    margin: 0 0 12px;
+    margin: 0;
   }
 
   .hero__location {
@@ -399,18 +358,14 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     height: 2px;
     background: var(--gold);
     border-radius: 2px;
-    margin: 0 0 24px;
+    margin: 0;
   }
 
   /* ── mobile <768px ── */
   @media (max-width: 47.9375em) {
     .hero__buttons { flex-direction: column; align-items: center; }
-    .home-main,
     .hero,
-    .snap-section,
-    .snap-inner,
-    .slider-wrapper,
-    .snap-track {
+    .snap-section {
       max-width: 100%;
       overflow-x: clip;
     }
@@ -467,7 +422,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     font-family: 'Playfair Display', Georgia, serif;
     font-weight: 700;
     color: var(--accent);
-    margin: clamp(2rem, 5vw, 3.5rem) 0 2rem;
+    margin: 0;
     text-align: center;
   }
 
@@ -476,40 +431,23 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   /* ── Carousel layout ── */
-  .home-main {
-    margin-top: 0;
-    margin-bottom: 0;
-    max-width: 100%;
-    width: 100%;
-  }
   .home-footer { margin-top: 0; background: var(--bg-tag); color: var(--fg); }
   html[data-theme="dark"] .home-footer { background: var(--dark-bg); color: var(--text-footer); }
 
-  /* Slider block: full-width panel; track gutter via --sl-track-gutter. */
+  /* Slider block: zamknięty w site-main (72rem). */
   .snap-section {
-    --sl-track-gutter: clamp(14px, 4.5vw, 22px);
-    margin: 0;
-    width: 100%;
     background: var(--sl-bg);
     box-sizing: border-box;
   }
 
-  /* Phone: keep natural flow to avoid horizontal page drift */
-  @media (max-width: 47.9375em) {
-    .snap-section {
-      position: static;
-      transform: none;
-      width: 100%;
-      max-width: 100%;
-    }
-  }
-
-  /* Max-width centred container */
+  /* Ta sama szerokość co .groups-inner — pełna szerokość obszaru site-main (karty w jednej linii). */
   .snap-inner {
     position: relative;
-    max-width: 1140px;
-    margin: 0 auto;
-    padding: 0 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 2.4vw, 1.625rem);
   }
 
   /*
@@ -540,13 +478,13 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     -ms-overflow-style: none;
     outline: none;
     gap: var(--snap-gap);
-    /* Ten sam gutter co mobile: cień karty nie jest obcinany; lewy odstęp spójny na każdym device */
-    padding: 2.25rem var(--sl-track-gutter, clamp(14px, 4.5vw, 22px)) 2.25rem;
-    scroll-padding-inline: var(--sl-track-gutter, clamp(14px, 4.5vw, 22px));
+    padding-block: clamp(0.75rem, 2.5vw, 1.125rem);
+    padding-inline: 0;
+    scroll-padding-inline: 0;
   }
   .snap-track__scroller::-webkit-scrollbar { display: none; }
 
-  /* Mobile nadpisuje tylko gap/peek; inline padding toru z bazowej reguły (--sl-track-gutter). */
+  /* Mobile nadpisuje tylko gap/peek. */
   .snap-slide {
     flex: 0 0 100%;
     scroll-snap-align: start;
@@ -604,153 +542,136 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   @media (prefers-reduced-motion: reduce) {
     .snap-track__scroller { scroll-behavior: auto; }
     .snap-slide { transition: none; }
-    .news-card {
+    .snap-slide:not(.snap-slide--empty) {
       transition: background 0.15s ease, border-color 0.15s ease;
     }
   }
-  @media (prefers-reduced-motion: reduce) and (min-width: 48em) {
-    .snap-slide.news-card.snap-slide--active {
-      transform: none;
-    }
-  }
 
-  /* ── Cards ── */
-  .news-card {
-    background: var(--sl-card-bg);
-    border: none;
+  /*
+    Slide shell matches LatestPostList `.latest-list__item` so PostCard looks identical to /latest/.
+    PostCard supplies `.post-card`; carousel sizing stays on `.snap-slide`.
+  */
+  .snap-slide:not(.snap-slide--empty) {
     border-radius: 10px;
-    padding: 0;
-    min-height: 220px;
-    box-shadow: var(--sl-card-elevation);
-    transform: translateY(0);
-    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease, transform 0.22s ease;
-  }
-  /* Dark: jak mega nav — selektor musi być html[data-theme], żeby scoped Astro nie psuł [data-theme] */
-  html[data-theme="dark"] .news-card {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .snap-slide:first-child .news-card {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Lift on active card (tablet+) */
-  @media (min-width: 48em) {
-    .snap-slide.news-card.snap-slide--active {
-      position: relative;
-      z-index: 2;
-      transform: translateY(-6px);
-    }
-  }
-
-  .card-link {
+    border: none;
+    background: rgba(200, 151, 58, 0.1);
+    box-shadow:
+      0 2px 7px -1px rgba(44, 59, 42, 0.07),
+      0 1px 3px -1px rgba(160, 120, 50, 0.05);
+    overflow: visible;
     display: flex;
     flex-direction: column;
-    height: 100%;
-    padding: 0.875rem;
-    text-decoration: none;
-    color: var(--sl-text);
-    -webkit-font-smoothing: antialiased;
-    outline: none;
-    border-radius: 12px;
+    min-height: 220px;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.22s ease,
+      transform 0.22s ease;
   }
-  .card-link:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; border-radius: 12px; }
 
-  .card-tag {
-    display: inline-block;
+  .snap-slide:not(.snap-slide--empty):hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 3px 10px -1px rgba(44, 59, 42, 0.09),
+      0 1px 3px -1px rgba(160, 120, 50, 0.06);
+  }
+
+  html[data-theme='dark'] .snap-slide:not(.snap-slide--empty) {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.14);
+  }
+
+  html[data-theme='dark'] .snap-slide:not(.snap-slide--empty):hover {
+    box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.22);
+  }
+
+  .snap-slide:not(.snap-slide--empty) :global(.post-card) {
+    border-bottom: none;
+    padding: 0;
+    flex: 1;
+    min-height: 0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .snap-slide:not(.snap-slide--empty) :global(.post-card__link:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* Empty state: same outer shell, padded inner (no PostCard) */
+  .snap-slide.snap-slide--empty {
+    border-radius: 10px;
+    border: none;
+    background: rgba(200, 151, 58, 0.1);
+    box-shadow:
+      0 2px 7px -1px rgba(44, 59, 42, 0.07),
+      0 1px 3px -1px rgba(160, 120, 50, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+  }
+
+  html[data-theme='dark'] .snap-slide.snap-slide--empty {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.14);
+  }
+
+  .snap-empty-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: clamp(0.875rem, 2.2vw, 1.25rem);
+    color: var(--news-card-body);
+  }
+
+  .snap-empty-card__eyebrow {
+    margin: 0;
     font-family: 'Poppins', sans-serif;
-    font-size: 0.75rem;
+    font-size: 0.65rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: var(--sl-tag-color);
-    background: var(--sl-tag-bg);
-    border-radius: 4px;
-    padding: 0.2rem 0.55rem;
-    margin-bottom: 0.75rem;
-    width: fit-content;
-    align-self: flex-end;
-    margin-left: auto;
-  }
-
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.4rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .card-tags .card-tag {
-    margin-bottom: 0;
-    margin-left: 0;
-    align-self: auto;
-  }
-
-  .new-flag {
-    display: inline-block;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #fff;
-    background: var(--gold);
+    color: #5c4a3a;
+    background: rgba(180, 145, 70, 0.22);
     border-radius: 4px;
     padding: 0.15rem 0.45rem;
-    margin-right: 0.5rem;
-    vertical-align: middle;
+    width: fit-content;
   }
 
-  .news-card h3 {
-    margin: 0 0 0.45rem;
-    font-family: 'Playfair Display', Georgia, serif;
-    color: var(--sl-title);
+  html[data-theme='dark'] .snap-empty-card__eyebrow {
+    color: var(--text-light);
+    background: rgba(255, 255, 255, 0.12);
   }
 
-  .news-card time {
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    color: var(--sl-time);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .snap-empty-card__title {
     margin: 0;
+    color: var(--news-card-title);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.35;
   }
 
-  .card-body { color: var(--sl-text); margin: 0.2rem 0 0; }
-  .card-body a { color: var(--sl-accent); }
+  html[data-theme='dark'] .snap-empty-card__title {
+    color: var(--news-card-title);
+  }
 
-  .card-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-family: 'Inter', 'Lato', sans-serif;
-    font-size: 0.8125rem;
-    font-weight: 600;
+  .snap-empty-card__body {
+    margin: 0;
+    flex: 1;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .snap-empty-card__body a {
     color: var(--accent);
-    transition: color 0.2s ease;
-    white-space: nowrap;
   }
-  .card-link:hover .card-more {
+
+  html[data-theme='dark'] .snap-empty-card__body a {
     color: var(--gold);
-  }
-
-  .card-footer {
-    margin-top: auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 0.75rem;
-  }
-
-  /* Newsletter: ta sama powierzchnia i tag co karty postów (.card-tag / --sl-tag-*) */
-  .newsletter-card {
-    background: var(--sl-card-bg);
-  }
-  html[data-theme="dark"] .news-card.newsletter-card {
-    background: rgba(255, 255, 255, 0.04);
   }
 
   /* Jedna wyśrodkowana grupa: ◀ + kropki + ▶ (wszystkie ekrany) */
@@ -763,16 +684,10 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     align-items: center;
     align-content: center;
     gap: clamp(2px, 1.2vw, 10px);
-    margin: 1.75rem auto 0;
+    margin: 0;
     width: 100%;
     padding-inline: clamp(6px, 2.5vw, 20px);
     box-sizing: border-box;
-  }
-
-  @media (min-width: 48em) {
-    .snap-controls {
-      margin-top: 2.25rem;
-    }
   }
 
   .snap-arrow {
@@ -900,7 +815,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   @media (max-width: 47.9375em) {
     .snap-section { scroll-margin-top: 60px; }
     .snap-controls {
-      margin-top: 1rem;
       gap: 4px;
       padding-inline: 4px;
     }
@@ -958,38 +872,26 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     --sl-dot:               #C8D4C2;
   }
 
-  /* Dark: karta = cały <a> — globalne `a { color: var(--accent) }` (#3D5040) ginie na --bg; wymuszamy czytelny kolor */
-  html[data-theme="dark"] .snap-section .card-link {
-    color: var(--fg);
-  }
-  html[data-theme="dark"] .snap-section .news-card h3 {
-    color: var(--news-card-title);
-  }
-  html[data-theme="dark"] .snap-section .news-card time {
-    color: var(--news-card-meta);
-  }
-  html[data-theme="dark"] .snap-section .card-more {
-    color: var(--gold);
-  }
-  html[data-theme="dark"] .snap-section .card-link:hover .card-more {
-    color: var(--text-light);
-  }
+  /* Dark: listing-style shell uses concrete fills above; PostCard tokens handle inner copy */
 
   /* ── Groups Section ── */
   .groups-section {
-    padding: clamp(1.5rem, 4vw, 2.5rem) 0;
+    padding: 0;
+    margin: 0;
     background: var(--bg);
   }
 
   .groups-inner {
-    max-width: 72rem;
-    margin: 0 auto;
-    padding-inline: clamp(1rem, 4vw, 1.5rem);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(1rem, 2.4vw, 1.625rem);
   }
 
   .groups-heading {
     text-align: center;
-    margin: 0 0 0.5rem;
+    margin: 0;
     color: var(--accent);
   }
 
@@ -999,7 +901,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 
   .groups-sub {
     text-align: center;
-    margin: 0 0 2.5rem;
+    margin: 0;
     color: var(--muted);
   }
 
@@ -1011,6 +913,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.5rem;
+    margin: 0;
+    margin-top: clamp(0.5rem, 1.5vw, 1.125rem);
+  }
+
+  .groups-section :global(.group-card) {
+    margin: 0;
   }
 
   @media (min-width: 48em) {
@@ -1021,6 +929,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   @media (min-width: 64em) {
+    .groups-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 80em) {
     .groups-grid {
       grid-template-columns: repeat(4, 1fr);
     }

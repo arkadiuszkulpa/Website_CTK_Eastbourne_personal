@@ -95,3 +95,4 @@ export function forNewsletterListing(entry: PostEntry): boolean {
 export function forNewsletterDetail(entry: PostEntry): boolean {
   return entry.data.status !== 'draft' && isNewsletter(entry) && hasAttachment(entry);
 }
+

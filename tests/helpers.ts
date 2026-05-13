@@ -195,7 +195,6 @@ export function buildTestPostMarkdown(title: string, body: string): string {
     `title: ${title}`,
     'date: 2026-04-30T00:00:00Z',
     'tags: []',
-    "summary: ''",
     'status: draft',
     '---',
     '',

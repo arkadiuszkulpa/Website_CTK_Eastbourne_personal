@@ -20,8 +20,15 @@ const iconMap = {
 };
 
 const style = iconMap[icon];
-const resolvedHref = linkHref ?? (contact ? `mailto:${contact}` : undefined);
+const trimmedLink = linkHref?.trim();
+const trimmedContact = contact?.trim();
+const resolvedHref = trimmedLink
+  ? trimmedLink
+  : trimmedContact
+    ? `mailto:${trimmedContact}`
+    : undefined;
 const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
+const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 ---
 
 <article class="group-card">
@@ -40,22 +47,56 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
       <span class="group-card__icon">{style.emoji}</span>
     </div>
   )}
-  <div class="group-card__content">
+  <div class:list={['group-card__content', { 'group-card__content--no-actions': !resolvedHref }]}>
     <h3 class="group-card__title">{title}</h3>
     <p class="group-card__desc">{description}</p>
-    <div class="group-card__actions">
-      {resolvedHref && (
+    {resolvedHref && (
+      <div class="group-card__actions">
         <a
           href={resolvedHref}
           class="group-card__link"
           target={isExternal ? '_blank' : undefined}
           rel={isExternal ? 'noopener noreferrer' : undefined}
         >
+          {isEmail && (
+            <svg
+              class="group-card__link-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          )}
+          {isExternal && (
+            <svg
+              class="group-card__link-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          )}
           {contactLabel || contact}
-          <span aria-hidden="true"> →</span>
         </a>
-      )}
-    </div>
+      </div>
+    )}
   </div>
 </article>
 
@@ -64,6 +105,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     display: flex;
     flex-direction: column;
     height: 100%;
+    gap: clamp(0.75rem, 2.25vw, 1.25rem);
     border-radius: 10px;
     border: none;
     box-shadow: 0 6px 22px rgba(44, 59, 42, 0.09), 0 2px 8px rgba(160, 120, 50, 0.06);
@@ -104,11 +146,14 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
   .group-card__content {
     flex: 1;
     display: grid;
-    grid-template-rows: minmax(3.1rem, auto) 1fr auto;
-    gap: 0.75rem;
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(0.5rem, 1.5vw, 0.75rem);
     min-height: 0;
-    padding: 0 1.25rem 1.25rem;
-    border-radius: 0 0 10px 10px;
+    padding: 0 clamp(1rem, 2.5vw, 1.25rem) clamp(1rem, 2vw, 1.25rem);
+  }
+
+  .group-card__content--no-actions {
+    grid-template-rows: auto 1fr;
   }
 
   .group-card__title {
@@ -117,7 +162,6 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     font-weight: 600;
     color: var(--accent);
     margin: 0;
-    padding-top: 1.25rem;
     line-height: 1.35;
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -147,9 +191,6 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
       overflow: visible;
       -webkit-line-clamp: unset;
     }
-    .group-card__content {
-      padding: 0 1.5rem 1.5rem;
-    }
   }
 
   @media (min-width: 48em) {
@@ -167,8 +208,6 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     align-items: center;
     align-self: flex-end;
     gap: 0.3rem;
-    padding: 0.35rem 0;
-    min-height: 44px;
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--accent);
@@ -180,8 +219,18 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
     color: var(--gold);
   }
 
+  .group-card__link-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .group-card__link:hover .group-card__link-icon {
+    transform: translateY(-1px);
+  }
+
   .group-card__actions {
-    min-height: 44px;
     display: flex;
     justify-content: flex-end;
     align-items: flex-end;

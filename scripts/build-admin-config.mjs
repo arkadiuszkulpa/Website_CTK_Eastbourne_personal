@@ -218,7 +218,6 @@ export function renderCollections(site) {
         label: Homepage Settings
         file: src/content/homepage/index.json
         fields:
-          - { label: "Hero Background Image", name: heroImage, widget: image, required: false }
           - label: "Parish groups (Get Involved)"
             name: groups
             widget: list
@@ -248,6 +247,8 @@ export function renderCollections(site) {
         label: Site Settings
         file: src/content/siteSettings/index.json
         fields:
+          - { label: "Logo (Light Mode)", name: logoLight, widget: image, required: false, hint: "Shown in header on light theme. Recommended: 180x60px or similar ratio." }
+          - { label: "Logo (Dark Mode)", name: logoDark, widget: image, required: false, hint: "Shown in header on dark theme. Recommended: 180x60px or similar ratio." }
           - label: Posts Per Page
             name: postsPerPage
             widget: number
@@ -270,8 +271,7 @@ export function renderCollections(site) {
       - { label: Title, name: title, widget: string, required: true }
       - { label: Date, name: date, widget: datetime, required: true }
 ${tagsField}
-      - { label: Summary, name: summary, widget: text, required: false }
-      - { label: Image, name: image, widget: image, required: false, hint: "Displays at the top of the post. Supports jpg, png, webp, etc." }
+      - { label: Image, name: image, widget: image, required: false, hint: "Shown on the individual post page only (not on Latest). jpg, png, webp, etc." }
       - { label: Attachment, name: attachment, widget: file, required: false, hint: "Optional file (PDF, image, document, etc.)" }
       - label: Status
         name: status

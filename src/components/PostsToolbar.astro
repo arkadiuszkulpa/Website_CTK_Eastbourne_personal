@@ -1,0 +1,338 @@
+---
+interface Props {
+  availableTags: string[];
+  activeTag?: string;
+}
+
+const { availableTags, activeTag = '' } = Astro.props;
+
+const uid = crypto.randomUUID();
+const btnId = `filter-btn-${uid}`;
+const menuId = `filter-menu-${uid}`;
+---
+
+<div class="toolbar-row">
+  <div class="filter-wrapper">
+    <button
+      class="filter-btn"
+      id={btnId}
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-controls={menuId}
+      type="button"
+    >
+      <svg
+        class="filter-icon"
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+      </svg>
+      Filter
+      <!-- Chevron down (closed) -->
+      <svg
+        class="filter-chevron filter-chevron-down"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+      <!-- Chevron up (open) -->
+      <svg
+        class="filter-chevron filter-chevron-up"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+
+    <div class="filter-menu" id={menuId} role="menu" hidden>
+      <a
+        href="/latest/"
+        role="menuitem"
+        class:list={['filter-option', { active: !activeTag }]}
+      >
+        All Posts
+      </a>
+
+      {availableTags.map((tag, index) => (
+        <a
+          href={`/latest/tag/${tag}/`}
+          role="menuitem"
+          class:list={['filter-option', { active: activeTag === tag, 'has-separator': index > 0 }]}
+        >
+          {tag}
+        </a>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .toolbar-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 2rem;
+  }
+
+  .filter-wrapper {
+    position: relative;
+  }
+
+  /* Button — styl jak PaginationNav (Button.astro primary + sm) */
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 0.7rem;
+    background: transparent;
+    border: 2px solid var(--fg);
+    color: var(--fg);
+    font-size: 0.75rem;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    min-height: 40px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: border-color 0.3s, color 0.3s;
+  }
+
+  .filter-btn:hover,
+  .filter-btn[aria-expanded='true'] {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .filter-btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .filter-icon {
+    flex-shrink: 0;
+  }
+
+  /* Chevron icons */
+  .filter-chevron {
+    flex-shrink: 0;
+  }
+
+  .filter-chevron-down {
+    display: block;
+  }
+
+  .filter-chevron-up {
+    display: none;
+  }
+
+  .filter-btn[aria-expanded='true'] .filter-chevron-down {
+    display: none;
+  }
+
+  .filter-btn[aria-expanded='true'] .filter-chevron-up {
+    display: block;
+  }
+
+  /* Dropdown menu */
+  .filter-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 160px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(200, 151, 58, 0.35);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    z-index: 50;
+    overflow: hidden;
+    animation: dropIn 0.15s ease forwards;
+  }
+
+  @keyframes dropIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Filter options */
+  .filter-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: background 0.12s, color 0.12s;
+    text-transform: capitalize;
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+
+  /* Separator between options */
+  .filter-option.has-separator {
+    border-top: 1px solid rgba(200, 151, 58, 0.15);
+  }
+
+  .filter-option:hover {
+    background: rgba(200, 151, 58, 0.08);
+    color: var(--gold);
+  }
+
+  .filter-option:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+
+  .filter-option.active {
+    color: var(--gold);
+    font-weight: 600;
+    background: rgba(200, 151, 58, 0.1);
+  }
+
+  /* Checkmark for active option */
+  .filter-option.active::before {
+    content: '✓';
+    font-size: 0.75rem;
+    color: var(--gold);
+    width: 1rem;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+
+  .filter-option:not(.active)::before {
+    content: '';
+    width: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Dark mode */
+  :global([data-theme='dark']) .filter-btn {
+    border-color: var(--text-light);
+    color: var(--text-light);
+  }
+
+  :global([data-theme='dark']) .filter-btn:hover,
+  :global([data-theme='dark']) .filter-btn[aria-expanded='true'] {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  :global([data-theme='dark']) .filter-menu {
+    background: var(--bg-section);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  :global([data-theme='dark']) .filter-option {
+    color: var(--text-light);
+  }
+
+  :global([data-theme='dark']) .filter-option.has-separator {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  :global([data-theme='dark']) .filter-option:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--gold);
+  }
+
+  :global([data-theme='dark']) .filter-option.active {
+    background: rgba(200, 151, 58, 0.15);
+    color: var(--gold);
+  }
+
+  /* Desktop */
+  @media (min-width: 64em) {
+    .filter-btn {
+      padding: 0 0.85rem;
+      font-size: 0.8125rem;
+      min-height: 44px;
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 47.9375em) {
+    .toolbar-row {
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-menu {
+      min-width: 140px;
+    }
+
+    .filter-option {
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8125rem;
+    }
+  }
+</style>
+
+<script>
+  const wrappers = document.querySelectorAll<HTMLElement>('.filter-wrapper');
+
+  wrappers.forEach((wrapper) => {
+    const btn = wrapper.querySelector<HTMLButtonElement>('.filter-btn');
+    const menu = wrapper.querySelector<HTMLElement>('.filter-menu');
+
+    if (!btn || !menu) return;
+
+    const openMenu = () => {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    };
+
+    const closeMenu = () => {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    };
+
+    btn.addEventListener('click', (e: MouseEvent) => {
+      e.stopPropagation();
+      menu.hidden ? openMenu() : closeMenu();
+    });
+
+    document.addEventListener('click', () => {
+      closeMenu();
+    });
+
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeMenu();
+        btn.focus();
+      }
+    });
+  });
+</script>
