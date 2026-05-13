@@ -22,7 +22,7 @@ const newsletters = allNewsletters
       {newsletters.map((post) => {
         const isFresh = isFreshPost(post.data.date);
         return (
-          <Card as="li" class="newsletter-card">
+          <Card as="li" class="newsletter-card" padding="clamp(0.875rem, 2.2vw, 1.25rem)">
             {isFresh && (
               <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
             )}
