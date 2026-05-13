@@ -33,7 +33,7 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 ---
 
-<Card as="article" padding="0">
+<Card as="article" padding="0" class="group-card">
   {imageSrc ? (
     <img
       src={imageSrc}
@@ -47,7 +47,7 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
       <span class="group-card__icon">{style.emoji}</span>
     </div>
   )}
-  <div>
+  <div class="group-card__content">
     <h3>{title}</h3>
     <p>{description}</p>
     {resolvedHref && (
@@ -102,6 +102,36 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 <style>
   article {
     margin: 0;
+    height: 100%;
+  }
+
+  .group-card__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .group-card__content > div {
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
+  .group-card__content a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .group-card__content a:hover {
+    color: #755528;
+  }
+
+  :global([data-theme='dark']) .group-card__content a:hover {
+    color: #C8D4C2;
   }
 
   img {

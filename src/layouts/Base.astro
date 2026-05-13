@@ -262,14 +262,14 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
           class="footer-social__link"
           aria-label="Facebook"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987H7.898V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
           </svg>
           Facebook
         </a>
         <span class="footer-social__divider"></span>
         <a href="/contact/" class="footer-social__link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
           Contact
@@ -286,8 +286,8 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       </nav>
 
       <div class="footer-bar">
-        <p>&copy; {new Date().getFullYear()} Christ the King &amp; St. Joachim&apos;s in Eastbourne.</p>
-        <p>All rights reserved.</p>
+        <p class="footer-text">&copy; {new Date().getFullYear()} Christ the King &amp; St. Joachim&apos;s in Eastbourne.</p>
+        <p class="footer-text">All rights reserved.</p>
       </div>
     </footer>
 
@@ -368,7 +368,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         --news-card-meta: rgba(245, 240, 232, 0.78);
       }
       [data-theme="dark"] body { color: var(--fg); background: var(--bg); }
-      [data-theme="dark"] p { color: #C8D4C2; }
+      [data-theme="dark"] p, [data-theme="dark"] li { color: #C8D4C2; }
       [data-theme="dark"] h1 { color: #E8A84A; }
       [data-theme="dark"] h2 { color: #C8D4C2; }
       [data-theme="dark"] h3 { color: #e8a84aba; }
@@ -434,7 +434,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         margin: 0;
       }
 
-      p {
+      p, li {
         font-family: 'Inter', sans-serif;
         color: #6B5744;
         font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
@@ -442,6 +442,13 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         line-height: 1.65;
         margin: 0;
       }
+
+      time {
+        color: #6B5744;
+        font-size: clamp(0.7rem, 0.62rem + 0.25vw, 0.8rem);
+        letter-spacing: 0.04em;
+      }
+      [data-theme='dark'] time { color: #C8D4C2; }
 
       /* ── Typography classes (mobile-first, fluid via clamp).
          Apply explicitly to elements: .t-h1/.t-h2/.t-h3 for headings,
@@ -1062,11 +1069,18 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         border-radius: 6px;
         color: var(--accent);
         text-decoration: none;
-        font-size: 0.95rem;
+        font-size: clamp(1rem, 0.88rem + 0.45vw, 1.125rem);
         font-weight: 600;
         letter-spacing: 0.03em;
         transition: color 0.15s;
       }
+      .footer-social__link svg {
+        width: 1em;
+        height: 1em;
+        flex-shrink: 0;
+        display: block;
+      }
+
       .footer-social__link:hover { color: var(--gold); }
       .footer-social__link:focus-visible {
         outline: 2px solid var(--gold);
@@ -1091,7 +1105,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         .footer-nav {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          column-gap: clamp(1.35rem, 4vw, 2.5rem);
+          column-gap: clamp(2.25rem, 9vw, 4.25rem);
           row-gap: 0.2rem;
           max-width: 46rem;
           margin-inline: auto;
@@ -1105,7 +1119,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       /* desktop 1024px+: single row or wrap with wider horizontal gap */
       @media (min-width: 64em) {
         .footer-nav {
-          gap: 0.35rem clamp(1rem, 2.5vw, 1.75rem);
+          gap: 0.35rem clamp(1.75rem, 4vw, 3rem);
         }
         .footer-nav a { flex: 0 0 auto; text-align: left; }
       }
@@ -1116,7 +1130,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         min-height: 44px;
         color: var(--accent);
         text-decoration: none;
-        font-size: 0.78rem;
+        font-size: clamp(0.8125rem, 0.7rem + 0.55vw, 1rem);
         line-height: 1.2;
         transition: color 0.15s;
       }
@@ -1131,10 +1145,18 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       .footer-bar {
         text-align: center;
         color: var(--text-copyright);
-        font-size: 0.75rem;
       }
-      .footer-bar p { margin: 0; }
-      .footer-bar p:not(:last-child) { margin-bottom: 0.08rem; }
+      .footer-bar .footer-text {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(0.65625rem, 0.52rem + 1vw, 1rem);
+        font-weight: 400;
+        line-height: 1.45;
+        color: inherit;
+      }
+      .footer-bar .footer-text:not(:last-child) {
+        margin-bottom: 0.08rem;
+      }
 
       /* ── Diocese logo block: centered ── */
       .diocese-logo {
@@ -1406,15 +1428,12 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         .site-main { padding-inline: 1rem; }
 
         .footer-social { gap: 1.5rem; }
-        .footer-social__link { font-size: 0.9rem; }
         .footer-nav {
           gap: 0.12rem;
         }
         .footer-nav a {
-          font-size: 0.85rem;
           line-height: 1.38;
         }
-        .footer-bar { font-size: 0.78rem; }
       }
 
 

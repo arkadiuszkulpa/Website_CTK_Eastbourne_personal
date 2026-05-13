@@ -38,9 +38,7 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     {excerpt ? <p>{excerpt}</p> : null}
 
     <div class="post-card__footer">
-      <p>
-        <time datetime={post.data.date.toISOString()}>{dateLabel}</time>
-      </p>
+      <time datetime={post.data.date.toISOString()}>{dateLabel}</time>
       <a href={href}>
         More<span class="post-card__footer-arrow" aria-hidden="true">→</span>
       </a>
@@ -142,23 +140,18 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
   .post-card__footer {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
     margin-top: auto;
   }
 
-  .post-card__footer p {
-    color: var(--news-card-meta);
-    margin: 0;
-    font-size: 0.65rem;
-    letter-spacing: 0.04em;
+  .post-card__footer time {
     flex-shrink: 0;
   }
 
   .post-card__footer a {
     display: inline-flex;
-    align-self: flex-end;
     align-items: center;
     gap: 0.25rem;
   }
@@ -169,7 +162,11 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
   }
 
   .post-card__footer a:hover {
-    color: var(--gold);
+    color: #755528;
+  }
+
+  :global([data-theme='dark']) .post-card__footer a:hover {
+    color: #C8D4C2;
   }
 
   .post-card__footer a:hover .post-card__footer-arrow {

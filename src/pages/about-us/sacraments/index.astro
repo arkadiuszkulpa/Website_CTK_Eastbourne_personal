@@ -11,41 +11,57 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   <div class="sacraments-grid">
 
-    <Card class="sacrament-card">
+    <Card hover={false} class="sacrament-card">
       <h3>Baptism</h3>
       <p>Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/">contact</a> the Parish Priest or Parish Deacon to arrange this.</p>
     </Card>
 
-    <Card class="sacrament-card">
+    <Card hover={false} class="sacrament-card">
       <h3>Eucharist</h3>
       <p>The Eucharist is at the heart of the Church's life. Believers receive the body, blood, soul and divinity of Christ. First Communion programmes for children aged 7+ run from September through to Summer, and include parent meetings, children's sessions, communal celebrations and family activities.</p>
     </Card>
 
-    <Card class="sacrament-card">
+    <Card hover={false} class="sacrament-card">
       <h3>Confirmation</h3>
       <p>Confirmation perfects the grace received at Baptism. The programme is for those aged 14+ (Year 10) and involves a series of meetings and a weekend retreat.</p>
     </Card>
 
-    <Card class="sacrament-card">
+    <Card hover={false} class="sacrament-card">
       <h3>Marriage</h3>
       <p>Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact</a> us well in advance of your intended date.</p>
     </Card>
 
-    <Card class="sacrament-card">
+    <Card hover={false} class="sacrament-card">
       <h3>Reconciliation</h3>
       <p>Also known as Confession, Reconciliation is a healing sacrament through which God's forgiveness is given to those who are truly sorry for their sins. Times for Confession are available before weekend Masses — please see the weekly newsletter for details.</p>
     </Card>
 
-    <Card class="sacrament-card">
+    <Card hover={false} class="sacrament-card">
       <h3>Anointing of the Sick</h3>
       <p>The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact</a> the parish if you or a loved one would benefit from this sacrament.</p>
     </Card>
 
-    <Card class="sacrament-card">
+    <Card hover={false} class="sacrament-card">
       <h3>Holy Orders</h3>
       <p>Holy Orders is the sacrament of ordained ministry — priesthood and diaconate. Those who feel called to explore a vocation are encouraged to speak with the Parish Priest or contact the Diocesan Vocations Director:</p>
-      <p><strong>Rev Con Foley</strong><br />Tel: 01932 842643</p>
+      <p><strong>Rev Con Foley</strong></p>
       <div class="holy-orders-actions">
+        <a href="tel:01932842643">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+          <span>01932 842643</span>
+        </a>
         <a href="mailto:vocations@dabnet.org">
           <svg
             width="18"
@@ -107,20 +123,13 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     margin-bottom: 2rem;
   }
 
-  .sacrament-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  :global(.sacrament-card) {
+    gap: 0.625rem;
   }
 
   .sacraments-grid h2 {
     margin: 0;
     color: var(--fg);
-  }
-
-  .sacraments-grid p {
-    margin: 0;
-    color: var(--muted);
   }
 
   .sacraments-grid a {
@@ -134,12 +143,17 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
   .sacraments-grid p a {
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
   .sacraments-grid a:hover,
   .sacraments-grid a:focus-visible {
-    filter: brightness(0.85);
+    color: #755528;
+  }
+
+  :global([data-theme="dark"]) .sacraments-grid a:hover,
+  :global([data-theme="dark"]) .sacraments-grid a:focus-visible {
+    color: #C8D4C2;
   }
 
   .sacraments-grid + p {

@@ -28,7 +28,7 @@ const newsletters = allNewsletters
             )}
             <h3>{post.data.title}</h3>
             <div class="newsletter-card__footer">
-              <time class="t-meta newsletter-card__date" datetime={post.data.date.toISOString()}>
+              <time class="newsletter-card__date" datetime={post.data.date.toISOString()}>
                 {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </time>
               <a
@@ -79,7 +79,7 @@ const newsletters = allNewsletters
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: clamp(2.5rem, 8vw, 4.25rem);
   }
 
   .new-flag {
@@ -112,16 +112,16 @@ const newsletters = allNewsletters
   }
 
   .newsletter-card__date {
-    color: var(--muted);
     flex-shrink: 0;
   }
 
   .newsletter-card__footer {
     margin-top: auto;
+    padding-top: clamp(1.25rem, 3.5vw, 2rem);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: clamp(1rem, 2.5vw, 1.5rem);
   }
 
   .newsletter-card__footer a {
@@ -133,16 +133,17 @@ const newsletters = allNewsletters
   }
 
   .newsletter-card__footer a svg {
-    transition: transform 0.2s ease;
     flex-shrink: 0;
   }
 
-  .newsletter-card__footer a:hover {
-    color: var(--gold);
+  .newsletter-card__footer a:hover,
+  .newsletter-card__footer a:focus-visible {
+    color: #755528;
   }
 
-  .newsletter-card__footer a:hover svg {
-    transform: translateY(2px);
+  :global([data-theme='dark']) .newsletter-card__footer a:hover,
+  :global([data-theme='dark']) .newsletter-card__footer a:focus-visible {
+    color: #C8D4C2;
   }
 
 </style>

@@ -9,7 +9,7 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   <p>We need to remember that the parish is our community of faith to which I belong — not just a service I access.</p>
 
-  <Card class="help-card">
+  <Card hover={false} class="help-card">
     <p>The parish can only run effectively if parishioners offer help where it is needed. We are currently looking for volunteers to assist with the following:</p>
     <ul class="help-card__list">
       <li>Parents to volunteer to help support and lead children's liturgy in both churches</li>
@@ -62,15 +62,20 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     color: var(--accent);
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
   .help-card ~ p a:hover,
   .help-card ~ p a:focus-visible {
-    filter: brightness(0.85);
+    color: #755528;
   }
 
   :global([data-theme="dark"]) .help-card ~ p a {
     color: var(--gold);
+  }
+
+  :global([data-theme="dark"]) .help-card ~ p a:hover,
+  :global([data-theme="dark"]) .help-card ~ p a:focus-visible {
+    color: #C8D4C2;
   }
 </style>

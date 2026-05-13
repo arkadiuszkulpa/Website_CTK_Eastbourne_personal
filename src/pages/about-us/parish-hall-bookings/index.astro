@@ -10,22 +10,27 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
   <p>The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
 
   <div class="booking-info">
-    <Card class="info-card">
+    <Card hover={false} class="info-card">
       <h3>Contact</h3>
-      <p>For enquiries and bookings, please call:</p>
-      <p><a href="tel:01323760257">01323 760257</a></p>
+      <p>For enquiries and bookings:</p>
+      <a href="tel:01323760257" class="info-card__action">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>01323 760257</span>
+      </a>
     </Card>
 
-    <Card class="info-card">
+    <Card hover={false} class="info-card">
       <h3>Pricing</h3>
       <ul class="info-card__list">
-        <li><strong>£20 per hour</strong></li>
+        <li>£20 per hour</li>
         <li>+ £1.50 per hour for insurance (unless you have your own public liability cover)</li>
         <li>A deposit is required to confirm your booking</li>
       </ul>
     </Card>
 
-    <Card class="info-card">
+    <Card hover={false} class="info-card">
       <h3>Conditions of Hire</h3>
       <p>Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
     </Card>
@@ -56,28 +61,13 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     }
   }
 
-  .info-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .booking-info h2 {
-    margin: 0;
-    color: var(--fg);
-  }
-
-  .booking-info .t-body {
-    margin: 0;
-    color: var(--muted);
+  :global(.info-card) {
+    gap: 0.625rem;
   }
 
   .info-card__list {
     margin: 0;
     padding-left: 1.25rem;
-    color: var(--muted);
-    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
-    line-height: 1.65;
   }
 
   .info-card__list li {
@@ -89,32 +79,22 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     margin-bottom: 0;
   }
 
-  .info-card a[href^="tel:"] {
-    color: var(--fg);
-    text-decoration: none;
-    font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.5rem);
-    font-weight: 700;
-    font-family: 'Playfair Display', Georgia, serif;
-  }
-
-  .info-card a[href^="tel:"]:hover {
-    color: var(--gold);
-  }
-
-  p {
-    color: var(--muted);
+  .info-card__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
   }
 
   p a {
     color: var(--accent);
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
   p a:hover,
   p a:focus-visible {
-    filter: brightness(0.85);
+    color: #755528;
   }
 
   :global([data-theme="dark"]) p a {
@@ -123,6 +103,6 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   :global([data-theme="dark"]) p a:hover,
   :global([data-theme="dark"]) p a:focus-visible {
-    filter: brightness(0.85);
+    color: #C8D4C2;
   }
 </style>

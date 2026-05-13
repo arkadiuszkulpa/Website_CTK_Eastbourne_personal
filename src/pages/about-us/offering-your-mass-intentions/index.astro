@@ -15,11 +15,11 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
   <p>A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
 
   <div class="intention-cards">
-    <Card class="intention-card">
+    <Card hover={false} class="intention-card">
       <h3>Diocesan Policy</h3>
       <p>The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
     </Card>
-    <Card class="intention-card">
+    <Card hover={false} class="intention-card">
       <h3>Guidelines</h3>
       <ul class="intention-card__list">
         <li>Only one Mass offering per Mass is permitted.</li>
@@ -38,11 +38,15 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
 <style>
   .notice {
-    background: var(--gold-light);
+    background: rgba(200, 151, 58, 0.1);
     border-left: 4px solid var(--gold);
     border-radius: 0 8px 8px 0;
     padding: 1.25rem 1.5rem;
     margin: 1.5rem 0 2rem;
+  }
+
+  :global([data-theme="dark"]) .notice {
+    background: rgba(255, 255, 255, 0.04);
   }
 
   .notice p {
@@ -65,33 +69,17 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     margin: 1.5rem 0 2rem;
   }
 
-  .intention-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .intention-cards h2 {
-    margin: 0;
-    color: var(--fg);
-  }
-
-  .intention-cards .t-body {
-    margin: 0;
-    color: var(--muted);
+  :global(.intention-card) {
+    gap: 0.625rem;
   }
 
   .intention-card__list {
     margin: 0;
     padding-left: 1.25rem;
-    color: var(--muted);
-    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
-    line-height: 1.65;
   }
 
   .intention-card__list li {
     margin-bottom: 0.6rem;
-    line-height: inherit;
   }
 
   .intention-card__list li:last-child {
@@ -104,20 +92,16 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     }
   }
 
-  p {
-    color: var(--muted);
-  }
-
   p a {
     color: var(--accent);
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
   p a:hover,
   p a:focus-visible {
-    filter: brightness(0.85);
+    color: #755528;
   }
 
   :global([data-theme="dark"]) p a {
@@ -126,7 +110,7 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 
   :global([data-theme="dark"]) p a:hover,
   :global([data-theme="dark"]) p a:focus-visible {
-    filter: brightness(0.85);
+    color: #C8D4C2;
   }
 
   .intention-cards ~ p:last-of-type {

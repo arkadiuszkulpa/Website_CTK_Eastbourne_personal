@@ -214,12 +214,12 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
     color: var(--accent);
     font-weight: 600;
     text-decoration: none;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
   .card__contact-line a:hover,
   .card__contact-line a:focus-visible {
-    filter: brightness(0.85);
+    color: var(--gold);
   }
 
   .card__contact-line a:focus-visible {
@@ -229,12 +229,12 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
   }
 
   :global([data-theme='dark']) .card__contact-line a {
-    color: var(--gold);
+    color: var(--text-light);
   }
 
   :global([data-theme='dark']) .card__contact-line a:hover,
   :global([data-theme='dark']) .card__contact-line a:focus-visible {
-    filter: brightness(0.85);
+    color: var(--gold);
   }
   .card__actions {
     display: flex;
@@ -247,17 +247,15 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--gold);
     text-decoration: none;
     transition: color 0.2s ease;
-    line-height: 1.3;
   }
 
   .card__map-link:hover,
   .card__map-link:focus-visible {
-    color: var(--gold);
+    color: var(--accent);
   }
 
   .card__map-link:focus-visible {
@@ -270,12 +268,6 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
     width: 16px;
     height: 16px;
     flex-shrink: 0;
-    transition: transform 0.2s ease;
-  }
-
-  .card__map-link:hover .card__map-icon,
-  .card__map-link:focus-visible .card__map-icon {
-    transform: translateY(-2px);
   }
 
   :global([data-theme='dark']) .card__map-link {
@@ -284,6 +276,6 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
 
   :global([data-theme='dark']) .card__map-link:hover,
   :global([data-theme='dark']) .card__map-link:focus-visible {
-    filter: brightness(1.12);
+    color: var(--text-light);
   }
 </style>
