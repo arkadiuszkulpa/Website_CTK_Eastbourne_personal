@@ -262,14 +262,14 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
           class="footer-social__link"
           aria-label="Facebook"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987H7.898V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
           </svg>
           Facebook
         </a>
         <span class="footer-social__divider"></span>
         <a href="/contact/" class="footer-social__link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
           Contact
@@ -286,13 +286,13 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       </nav>
 
       <div class="footer-bar">
-        <p>&copy; {new Date().getFullYear()} Christ the King &amp; St. Joachim&apos;s in Eastbourne.</p>
-        <p>All rights reserved.</p>
+        <p class="footer-text">&copy; {new Date().getFullYear()} Christ the King &amp; St. Joachim&apos;s in Eastbourne.</p>
+        <p class="footer-text">All rights reserved.</p>
       </div>
     </footer>
 
     <div class="cookie-bar" id="cookie-bar" role="alert" aria-live="polite">
-      <p class="cookie-bar__text">
+      <p>
         This site uses only essential cookies to keep it working properly. No tracking or advertising cookies are used.
         <a href="/cookie-policy/" class="cookie-bar__link">Read more</a>
       </p>
@@ -319,29 +319,22 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         --dark-bg: #2C3B2A;
         --gold: #C8973A;
         --gold-light: #F5E6C8;
-        --secondary: #4A6741;
         --brown: #8C6B3E;
         --text-light: #FAF6EF;
-        --text-nav: #6B5744;
         --text-footer: #6B5744;
         --text-footer-link: #B8872A;
         --text-copyright: #8C6B3E;
-        --border-dark: #4A6741;
         --divider-dark: #8C6B3E;
-        --overlay-soft: rgba(44,59,42,0.08);
         --text-subtle: #9B8B7A;
-        --text-diocese-tagline: var(--brown);
         --overlay-accent-08: rgba(42,58,42,0.08);
-        --overlay-accent-15: rgba(42,58,42,0.15);
         --overlay-accent-18: rgba(42,58,42,0.18);
         --overlay-white-07: rgba(255,255,255,0.07);
         --overlay-white-08: rgba(255,255,255,0.08);
         --overlay-white-12: rgba(255,255,255,0.12);
-        --overlay-white-14: rgba(255,255,255,0.14);
-        /* News carousel / gold-tint cards — same tokens as .snap-section --sl-* on home */
-        --news-card-title: #2c241c;
         --news-card-body: #3d3429;
         --news-card-meta: #5a4838;
+        /* All `h3` / `.t-h3`: ~22px (1.375rem) floor on mobile → max 26px (1.625rem) */
+        --type-h3-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
       }
 
       /* ── Dark mode ── */
@@ -357,34 +350,29 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         --dark-bg: #222D22;
         --gold: #E8A84A;
         --gold-light: #3D3020;
-        --secondary: #4A6741;
         --brown: #A07848;
         --text-light: #C8D4C2;
-        --text-nav: #8FA88A;
         --text-footer: #8FA88A;
         --text-footer-link: #A07840;
         --text-copyright: #A8BFA5;
-        --border-dark: #3D5040;
         --divider-dark: #3D5040;
-        --overlay-soft: rgba(255,255,255,0.08);
         --text-subtle: #5C7A58;
-        --text-diocese-tagline: #B9CEB4;
+        /* Footer diocese raster: darken toward paragraph copy (--muted) */
+        --diocese-logo-filter: brightness(0.68) contrast(1.12) saturate(0.82);
         --overlay-accent-08: rgba(255,255,255,0.07);
-        --overlay-accent-15: rgba(255,255,255,0.14);
         --overlay-accent-18: rgba(255,255,255,0.12);
         --overlay-white-07: rgba(255,255,255,0.07);
         --overlay-white-08: rgba(255,255,255,0.08);
         --overlay-white-12: rgba(255,255,255,0.12);
-        --overlay-white-14: rgba(255,255,255,0.14);
-        --news-card-title: var(--text-light);
         --news-card-body: var(--fg);
         --news-card-meta: rgba(245, 240, 232, 0.78);
       }
       [data-theme="dark"] body { color: var(--fg); background: var(--bg); }
-      [data-theme="dark"] p { color: var(--muted); }
-      [data-theme="dark"] h1 {
-        color: var(--gold);
-      }
+      [data-theme="dark"] p, [data-theme="dark"] li { color: #C8D4C2; }
+      [data-theme="dark"] h1 { color: #E8A84A; }
+      [data-theme="dark"] h2 { color: #C8D4C2; }
+      [data-theme="dark"] h3 { color: #e8a84aba; }
+      [data-theme="dark"] h4 { color: #C8D4C2; }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       html {
@@ -407,10 +395,13 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       h1, h2, h3, h4 {
         font-family: 'Playfair Display', Georgia, serif;
       }
-      /* Non-size element defaults (color/margin/line-height) — font-size handled by .t-* classes below. */
       h1 {
-        color: var(--accent);
-        line-height: 1.2;
+        font-family: 'Poppins', sans-serif;
+        color: #222D22;
+        font-size: clamp(2rem, 0.95rem + 4.5vw, 3.35rem);
+        font-weight: 700;
+        line-height: 1.34;
+        letter-spacing: -0.01em;
         margin: 0;
       }
       /* Center all H1 headings across all pages. */
@@ -418,22 +409,52 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         text-align: center;
       }
       h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #755528;
+        font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
         line-height: 1.3;
         margin: 0;
+        text-align: center;
       }
       h3 {
+        font-family: 'Poppins', sans-serif;
+        color: #2A3A2A;
+        font-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
+        font-weight: 600;
         line-height: 1.35;
         margin: 0;
       }
       h4 {
+        font-family: 'Poppins', sans-serif;
+        color: #E8A84A;
+        font-size: clamp(0.6875rem, 0.9vw, 0.75rem);
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
         margin: 0;
       }
+
+      p, li {
+        font-family: 'Inter', sans-serif;
+        color: #6B5744;
+        font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+        font-weight: 400;
+        line-height: 1.65;
+        margin: 0;
+      }
+
+      time {
+        color: #6B5744;
+        font-size: clamp(0.7rem, 0.62rem + 0.25vw, 0.8rem);
+        letter-spacing: 0.04em;
+      }
+      [data-theme='dark'] time { color: #C8D4C2; }
 
       /* ── Typography classes (mobile-first, fluid via clamp).
          Apply explicitly to elements: .t-h1/.t-h2/.t-h3 for headings,
          .t-body for body copy, .t-lead for intro paragraphs, .t-meta for small/meta text. */
       /* Mobile baseline matches iOS Human Interface Guidelines (Dynamic Type, "Large").
-         Large Title 34 / Title1 28 / Title2 22 / Title3 20 / Body 17 / Footnote 13.
+         Large Title 34 / Title1 28 / Title2 22 / Title3 ~22px mobile → max 26px / Body 17 / Footnote 13.
          Scales fluidly up to larger sizes for iPad and desktop. */
       .t-h1 {
         font-size: clamp(2.125rem, 1.6rem + 1.75vw, 3rem);
@@ -442,10 +463,12 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       .t-h2 {
         font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
         line-height: 1.3;
+        margin: 0;
       }
       .t-h3 {
-        font-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.75rem);
+        font-size: var(--type-h3-size);
         line-height: 1.35;
+        margin: 0;
       }
       .t-body {
         font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
@@ -484,7 +507,15 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
           border-radius: 12px;
         }
       }
-      a { color: var(--accent); }
+      a {
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(0.875rem, 0.82rem + 0.25vw, 1rem);
+        font-weight: 600;
+        color: #222D22;
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      [data-theme="dark"] a { color: #E8A84A; }
 
       /* ── Fluid media (MDN Responsive design): never overflow container ── */
       img:not(.group-card__img):not(.brand-logo), picture, video {
@@ -493,7 +524,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       }
       .group-card__img {
         max-width: 100%;
-        height: 100%;
+        height: auto;
       }
       .brand-logo {
         height: 44px;
@@ -868,14 +899,21 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       [data-theme="dark"] .mega-about-title { color: var(--text-light); }
       .mega-about-desc {
         font-size: 0.75rem;
-        color: var(--text-subtle);
+        color: var(--accent);
+        font-weight: 500;
         font-family: 'Inter', sans-serif;
         line-height: 1.4;
       }
       .mega-about-sub {
         font-size: 0.8rem;
-        color: var(--text-subtle);
+        color: var(--accent);
+        font-weight: 500;
         font-family: 'Inter', sans-serif;
+      }
+      [data-theme="dark"] .mega-about-desc,
+      [data-theme="dark"] .mega-about-sub {
+        color: var(--muted);
+        font-weight: 400;
       }
 
       .mega-empty {
@@ -1000,12 +1038,17 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         display: flex;
         flex-direction: column;
         gap: clamp(2rem, 4vw, 3rem);
-        padding-block: clamp(1.5rem, 3vw, 2.5rem);
+        padding-block: clamp(3rem, 6vw, 5rem);
       }
       .site-main > * {
         margin-block: 0;
       }
       .site-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: clamp(0.85rem, 2.2vw, 1.5rem);
+        padding-block: clamp(1rem, 2.5vw, 1.75rem);
         background: var(--bg-tag);
         color: var(--text-footer);
         font-size: 0.85rem;
@@ -1016,7 +1059,6 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         justify-content: center;
         align-items: center;
         gap: 2rem;
-        padding: 1rem;
       }
       .footer-social__link {
         display: inline-flex;
@@ -1027,11 +1069,18 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         border-radius: 6px;
         color: var(--accent);
         text-decoration: none;
-        font-size: 0.95rem;
+        font-size: clamp(1rem, 0.88rem + 0.45vw, 1.125rem);
         font-weight: 600;
         letter-spacing: 0.03em;
         transition: color 0.15s;
       }
+      .footer-social__link svg {
+        width: 1em;
+        height: 1em;
+        flex-shrink: 0;
+        display: block;
+      }
+
       .footer-social__link:hover { color: var(--gold); }
       .footer-social__link:focus-visible {
         outline: 2px solid var(--gold);
@@ -1050,14 +1099,13 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         flex-wrap: wrap;
         justify-content: center;
         gap: 0.35rem 0.25rem;
-        padding: 1rem 1.5rem 1.5rem;
       }
       /* tablet 768px–1023px: 2 links per row */
       @media (min-width: 48em) and (max-width: 63.9375em) {
         .footer-nav {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          column-gap: 1rem;
+          column-gap: clamp(2.25rem, 9vw, 4.25rem);
           row-gap: 0.2rem;
           max-width: 46rem;
           margin-inline: auto;
@@ -1068,8 +1116,11 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
           text-align: center;
         }
       }
-      /* desktop 1024px+: single row; comfortable spacing (base below) */
+      /* desktop 1024px+: single row or wrap with wider horizontal gap */
       @media (min-width: 64em) {
+        .footer-nav {
+          gap: 0.35rem clamp(1.75rem, 4vw, 3rem);
+        }
         .footer-nav a { flex: 0 0 auto; text-align: left; }
       }
       .footer-nav a {
@@ -1079,8 +1130,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
         min-height: 44px;
         color: var(--accent);
         text-decoration: none;
-        font-size: 0.78rem;
-        padding: 0.45rem 0.35rem;
+        font-size: clamp(0.8125rem, 0.7rem + 0.55vw, 1rem);
         line-height: 1.2;
         transition: color 0.15s;
       }
@@ -1093,13 +1143,20 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       [data-theme="dark"] .footer-nav a { color: var(--text-footer-link); }
       [data-theme="dark"] .footer-nav a:hover { color: var(--text-footer); }
       .footer-bar {
-        padding: 0.9rem 1.5rem;
         text-align: center;
         color: var(--text-copyright);
-        font-size: 0.75rem;
       }
-      .footer-bar p { margin: 0; }
-      .footer-bar p:not(:last-child) { margin-bottom: 0.08rem; }
+      .footer-bar .footer-text {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(0.65625rem, 0.52rem + 1vw, 1rem);
+        font-weight: 400;
+        line-height: 1.45;
+        color: inherit;
+      }
+      .footer-bar .footer-text:not(:last-child) {
+        margin-bottom: 0.08rem;
+      }
 
       /* ── Diocese logo block: centered ── */
       .diocese-logo {
@@ -1123,24 +1180,17 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       html[data-theme='dark'] .diocese-logo__img {
         mix-blend-mode: normal;
         opacity: 1;
-        filter: contrast(1.08) brightness(1.03);
+        filter: var(--diocese-logo-filter);
       }
 
       /* ── Tablet md: 768px+ ── */
       @media (min-width: 48em) {
         .site-header { padding: 0 2.5rem; }
-        .footer-nav { padding: 1.25rem 2.5rem 1.75rem; }
-        .footer-bar { padding: 1rem 2.5rem; }
       }
 
-      /* Footer legal links: compact on sub-desktop (md padding above was too airy) */
+      /* Footer legal links: tighter line-height on sub-desktop */
       @media (max-width: 63.9375em) {
-        .footer-nav {
-          gap: 0.14rem 0.1rem;
-          padding: 0.55rem 1.25rem 0.68rem;
-        }
         .footer-nav a {
-          padding: 0.35rem 0.22rem;
           line-height: 1.38;
         }
       }
@@ -1149,12 +1199,10 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
           flex-direction: column;
           align-items: center;
           gap: 0.08rem;
-          padding: 0.45rem 1.25rem 0.6rem;
         }
         .footer-nav a {
           width: 100%;
           max-width: 22rem;
-          padding: 0.2rem 0.3rem;
           line-height: 1.32;
         }
       }
@@ -1379,38 +1427,15 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       @media (max-width: 22.5em) {
         .site-main { padding-inline: 1rem; }
 
-        .footer-social { gap: 1.5rem; padding: 1rem; }
-        .footer-social__link { font-size: 0.9rem; }
+        .footer-social { gap: 1.5rem; }
         .footer-nav {
           gap: 0.12rem;
-          padding: 0.45rem 1rem 0.6rem;
         }
         .footer-nav a {
-          padding: 0.14rem 0.35rem;
-          font-size: 0.85rem;
           line-height: 1.38;
         }
-        .footer-bar { padding: 0.9rem 1.25rem; font-size: 0.78rem; }
       }
 
-      .newsletter-list { list-style: none; padding: 0; }
-      .newsletter-list li {
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .pdf-link {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        margin-left: 0.75rem;
-        padding: 0.4rem 0.6rem;
-        font-size: 0.9rem;
-        border-radius: 4px;
-      }
-      .pdf-link:focus-visible {
-        outline: 2px solid var(--gold);
-        outline-offset: 2px;
-      }
 
       /* ── Cookie banner ── */
       .cookie-bar {
@@ -1431,7 +1456,7 @@ const logoLight = siteSettingsEntry?.data?.logoLight ?? '/uploads/branding/logo-
       .cookie-bar.visible {
         display: flex;
       }
-      .cookie-bar__text {
+      .cookie-bar p {
         margin: 0;
         font-family: 'Poppins', sans-serif;
         font-size: 0.8rem;

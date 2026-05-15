@@ -717,17 +717,32 @@ Colours are managed via CSS custom properties in `src/layouts/Base.astro`. Light
 | Token name | Role / usage | Light mode | Dark mode |
 |---|---|---|---|
 | `--fg` | Primary text | `#3D2B1A` | `#C8D4C2` |
-| `--muted` | Secondary text | `#6B5744` | `#8FA88A` |
+| `--muted` | Secondary / meta text | `#6B5744` | `#8FA88A` |
 | `--accent` | Interactive accent | `#2C3B2A` | `#3D5040` |
 | `--bg` | Page background | `#EDE3D4` | `#2A3A2A` |
-| `--bg-surface` | Card/surface background | `#FAF6EF` | `#1F2A1F` |
+| `--bg-surface` | Card / surface background | `#FAF6EF` | `#1F2A1F` |
 | `--bg-section` | Tinted section background | `#E3D6BF` | `#324532` |
-| `--bg-tag` | Header/footer/tag surfaces | `#DDD1BC` | `#1A241A` |
+| `--bg-tag` | Header / footer / tag surfaces | `#DDD1BC` | `#1A241A` |
 | `--border` | Default border | `#C9BBA2` | `#3D5040` |
+| `--dark-bg` | Deep dark accent | `#2C3B2A` | `#222D22` |
 | `--gold` | Gold accent / CTA hover | `#C8973A` | `#E8A84A` |
+| `--gold-light` | Gold tint / highlight | `#F5E6C8` | `#3D3020` |
+| `--brown` | Brown accent | `#8C6B3E` | `#A07848` |
+| `--text-light` | Light text on dark surfaces | `#FAF6EF` | `#C8D4C2` |
+| `--text-footer` | Footer body text | `#6B5744` | `#8FA88A` |
 | `--text-footer-link` | Footer links | `#B8872A` | `#A07840` |
-| `--text-copyright` | Fine print/copyright | `#8C6B3E` | `#5C7A58` |
-| `--overlay-soft` | Soft dark-mode panel tint | `rgba(44,59,42,0.08)` | `rgba(255,255,255,0.08)` |
+| `--text-copyright` | Fine print / copyright | `#8C6B3E` | `#A8BFA5` |
+| `--divider-dark` | Divider line on dark bg | `#8C6B3E` | `#3D5040` |
+| `--text-subtle` | Subtle / placeholder text | `#9B8B7A` | `#5C7A58` |
+| `--overlay-accent-08` | Accent overlay 8% | `rgba(42,58,42,0.08)` | `rgba(255,255,255,0.07)` |
+| `--overlay-accent-18` | Accent overlay 18% | `rgba(42,58,42,0.18)` | `rgba(255,255,255,0.12)` |
+| `--overlay-white-07` | White overlay 7% | `rgba(255,255,255,0.07)` | same |
+| `--overlay-white-08` | White overlay 8% | `rgba(255,255,255,0.08)` | same |
+| `--overlay-white-12` | White overlay 12% | `rgba(255,255,255,0.12)` | same |
+| `--news-card-body` | News card body text | `#3d3429` | `var(--fg)` |
+| `--news-card-meta` | News card meta text | `#5a4838` | `rgba(245,240,232,0.78)` |
+| `--diocese-logo-filter` | Diocese logo image filter | — | `brightness(0.68) contrast(1.12) saturate(0.82)` |
+| `--type-h3-size` | h3 fluid font size | `clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem)` | same |
 
 #### Ready-to-use CSS
 
@@ -741,10 +756,24 @@ Colours are managed via CSS custom properties in `src/layouts/Base.astro`. Light
   --bg-section: #E3D6BF;
   --bg-tag: #DDD1BC;
   --border: #C9BBA2;
+  --dark-bg: #2C3B2A;
   --gold: #C8973A;
+  --gold-light: #F5E6C8;
+  --brown: #8C6B3E;
+  --text-light: #FAF6EF;
+  --text-footer: #6B5744;
   --text-footer-link: #B8872A;
   --text-copyright: #8C6B3E;
-  --overlay-soft: rgba(44,59,42,0.08);
+  --divider-dark: #8C6B3E;
+  --text-subtle: #9B8B7A;
+  --overlay-accent-08: rgba(42,58,42,0.08);
+  --overlay-accent-18: rgba(42,58,42,0.18);
+  --overlay-white-07: rgba(255,255,255,0.07);
+  --overlay-white-08: rgba(255,255,255,0.08);
+  --overlay-white-12: rgba(255,255,255,0.12);
+  --news-card-body: #3d3429;
+  --news-card-meta: #5a4838;
+  --type-h3-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
 }
 
 [data-theme="dark"] {
@@ -756,10 +785,24 @@ Colours are managed via CSS custom properties in `src/layouts/Base.astro`. Light
   --bg-section: #324532;
   --bg-tag: #1A241A;
   --border: #3D5040;
+  --dark-bg: #222D22;
   --gold: #E8A84A;
+  --gold-light: #3D3020;
+  --brown: #A07848;
+  --text-light: #C8D4C2;
+  --text-footer: #8FA88A;
   --text-footer-link: #A07840;
-  --text-copyright: #5C7A58;
-  --overlay-soft: rgba(255,255,255,0.08);
+  --text-copyright: #A8BFA5;
+  --divider-dark: #3D5040;
+  --text-subtle: #5C7A58;
+  --overlay-accent-08: rgba(255,255,255,0.07);
+  --overlay-accent-18: rgba(255,255,255,0.12);
+  --overlay-white-07: rgba(255,255,255,0.07);
+  --overlay-white-08: rgba(255,255,255,0.08);
+  --overlay-white-12: rgba(255,255,255,0.12);
+  --news-card-body: var(--fg);
+  --news-card-meta: rgba(245,240,232,0.78);
+  --diocese-logo-filter: brightness(0.68) contrast(1.12) saturate(0.82);
 }
 ```
 

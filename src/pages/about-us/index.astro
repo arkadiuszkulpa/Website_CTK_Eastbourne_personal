@@ -1,31 +1,32 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
 import DioceseLogo from '../../components/DioceseLogo.astro';
 ---
 
 <Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne.">
-  <h1 class="t-h1">Parish Churches</h1>
+  <h1>Parish Churches</h1>
   <div class="churches-grid">
-    <div class="church-card church-card--ctk">
-      <h2 class="t-h2">The Church of Christ the King</h2>
-      <p class="t-body church-area">The Langney area of Eastbourne</p>
+    <Card hover={false} padding="1.5rem" class="church-card church-card--ctk">
+      <h3>The Church of Christ the King</h3>
+      <p>The Langney area of Eastbourne</p>
       <div class="church-images">
         <img src="/uploads/about/ctk-exterior-panorama.jpg" alt="Christ the King church exterior panorama" width="1024" height="239" loading="lazy" decoding="async" />
         <img src="/uploads/about/ctk-exterior-2.jpg" alt="Christ the King church exterior" width="768" height="629" loading="lazy" decoding="async" />
         <img src="/uploads/about/ctk-altar.jpg" alt="Christ the King church altar" width="326" height="486" loading="lazy" decoding="async" />
       </div>
-    </div>
+    </Card>
 
-    <div class="church-card church-card--sj">
-      <h2 class="t-h2">The Church of St. Joachim</h2>
-      <p class="t-body church-area">The Hampden Park area of Eastbourne</p>
+    <Card hover={false} padding="1.5rem" class="church-card church-card--sj">
+      <h3>The Church of St. Joachim</h3>
+      <p>The Hampden Park area of Eastbourne</p>
       <div class="church-images">
         <img src="/uploads/about/sj-exterior.jpg" alt="St Joachim church exterior" width="768" height="500" loading="lazy" decoding="async" />
         <img src="/uploads/about/sj-interior.jpg" alt="St Joachim church interior" width="911" height="634" loading="lazy" decoding="async" />
       </div>
-    </div>
+    </Card>
   </div>
-  <p class="t-body contact-note">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
+  <p>If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
   <DioceseLogo />
 </Base>
@@ -37,72 +38,56 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
     gap: 1.5rem;
   }
 
-  .contact-note {
-    color: var(--muted);
-  }
-  .contact-note a {
-    color: var(--gold);
+  .churches-grid ~ p a {
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
-  .contact-note a:hover,
-  .contact-note a:focus-visible {
-    filter: brightness(0.85);
+  .churches-grid ~ p a:hover,
+  .churches-grid ~ p a:focus-visible {
+    color: #755528;
   }
 
-  :global([data-theme="dark"]) .contact-note {
-    color: var(--muted);
-  }
-  :global([data-theme="dark"]) .contact-note a {
+  :global([data-theme="dark"]) .churches-grid ~ p a {
     color: var(--gold);
   }
-
-  /*
-    Ta sama powierzchnia co karty „Latest News” na stronie głównej (.news-card / .snap-section).
-    Light: złoty tint + obramowanie + lekki cień; dark: rgba fill jak mega nav, bez cienia.
-  */
+  :global([data-theme="dark"]) .churches-grid ~ p a:hover,
+  :global([data-theme="dark"]) .churches-grid ~ p a:focus-visible {
+    color: #C8D4C2;
+  }
   .church-card {
-    border-radius: 10px;
-    padding: 1.5rem;
-    background: rgba(200, 151, 58, 0.1);
     border: 1px solid rgba(200, 151, 58, 0.35);
-    box-shadow:
-      0 6px 22px rgba(44, 59, 42, 0.09),
-      0 2px 8px rgba(160, 120, 50, 0.06);
   }
 
-  :global([data-theme="dark"]) .church-card {
-    background: rgba(255, 255, 255, 0.04);
+  :global([data-theme=”dark”]) .church-card {
     border: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow: none;
   }
 
-  .church-card h2 {
+  .churches-grid h2 {
     margin: 0 0 0.4rem;
     text-align: center;
     color: var(--fg);
   }
 
-  :global([data-theme="dark"]) .church-card h2 {
+  :global([data-theme="dark"]) .churches-grid h2 {
     color: var(--text-light);
   }
 
-  .church-area {
+  :global(.church-card) h3 {
     text-align: center;
-    margin: 0 0 1.25rem;
-    color: var(--muted);
-    font-style: italic;
+    margin-bottom: 0.5rem;
   }
 
-  :global([data-theme="dark"]) .church-area {
-    color: rgba(245, 240, 232, 0.78);
+  :global(.church-card) p {
+    text-align: center;
+    margin: 0 0 2rem;
   }
 
   .church-images {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 1.25rem;
   }
 
   .church-images img {

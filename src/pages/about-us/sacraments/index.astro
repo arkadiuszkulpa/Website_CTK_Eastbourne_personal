@@ -1,64 +1,118 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
 import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
 <Base title="Holy Sacraments" description="Learn about the seven sacraments of the Catholic Church celebrated at Christ the King and St Joachim's, Eastbourne.">
-  <h1 class="t-h1">Holy Sacraments</h1>
+  <h1>Holy Sacraments</h1>
 
-  <p class="t-lead intro">Sacraments are ceremonies pointing to what is sacred, significant and important for Christians. They are celebrations of Christian tradition, life and hope — with dimensions of past, present and future.</p>
+  <p>Sacraments are ceremonies pointing to what is sacred, significant and important for Christians. They are celebrations of Christian tradition, life and hope — with dimensions of past, present and future.</p>
 
   <div class="sacraments-grid">
 
-    <div class="sacrament-card">
-      <h2 class="t-h2">Baptism</h2>
-      <p class="t-body">Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/" class="contact-link">contact</a> the Parish Priest or Parish Deacon to arrange this.</p>
-    </div>
+    <Card hover={false} class="sacrament-card">
+      <h3>Baptism</h3>
+      <p>Baptism involves dying to the fallen world and rebirth into God's kingdom. Parents wishing to baptise their child are asked to attend a preparation meeting beforehand. Please <a href="/contact/">contact</a> the Parish Priest or Parish Deacon to arrange this.</p>
+    </Card>
 
-    <div class="sacrament-card">
-      <h2 class="t-h2">Eucharist</h2>
-      <p class="t-body">The Eucharist is at the heart of the Church's life. Believers receive the body, blood, soul and divinity of Christ. First Communion programmes for children aged 7+ run from September through to Summer, and include parent meetings, children's sessions, communal celebrations and family activities.</p>
-    </div>
+    <Card hover={false} class="sacrament-card">
+      <h3>Eucharist</h3>
+      <p>The Eucharist is at the heart of the Church's life. Believers receive the body, blood, soul and divinity of Christ. First Communion programmes for children aged 7+ run from September through to Summer, and include parent meetings, children's sessions, communal celebrations and family activities.</p>
+    </Card>
 
-    <div class="sacrament-card">
-      <h2 class="t-h2">Confirmation</h2>
-      <p class="t-body">Confirmation perfects the grace received at Baptism. The programme is for those aged 14+ (Year 10) and involves a series of meetings and a weekend retreat.</p>
-    </div>
+    <Card hover={false} class="sacrament-card">
+      <h3>Confirmation</h3>
+      <p>Confirmation perfects the grace received at Baptism. The programme is for those aged 14+ (Year 10) and involves a series of meetings and a weekend retreat.</p>
+    </Card>
 
-    <div class="sacrament-card">
-      <h2 class="t-h2">Marriage</h2>
-      <p class="t-body">Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact</a> us well in advance of your intended date.</p>
-    </div>
+    <Card hover={false} class="sacrament-card">
+      <h3>Marriage</h3>
+      <p>Marriage is a covenant that mirrors Christ's love for the Church. Preparation is offered through Marriage Care. Please <a href="/contact/">contact</a> us well in advance of your intended date.</p>
+    </Card>
 
-    <div class="sacrament-card">
-      <h2 class="t-h2">Reconciliation</h2>
-      <p class="t-body">Also known as Confession, Reconciliation is a healing sacrament through which God's forgiveness is given to those who are truly sorry for their sins. Times for Confession are available before weekend Masses — please see the weekly newsletter for details.</p>
-    </div>
+    <Card hover={false} class="sacrament-card">
+      <h3>Reconciliation</h3>
+      <p>Also known as Confession, Reconciliation is a healing sacrament through which God's forgiveness is given to those who are truly sorry for their sins. Times for Confession are available before weekend Masses — please see the weekly newsletter for details.</p>
+    </Card>
 
-    <div class="sacrament-card">
-      <h2 class="t-h2">Anointing of the Sick</h2>
-      <p class="t-body">The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact</a> the parish if you or a loved one would benefit from this sacrament.</p>
-    </div>
+    <Card hover={false} class="sacrament-card">
+      <h3>Anointing of the Sick</h3>
+      <p>The Anointing of the Sick brings God's healing power to those who are seriously ill or preparing for surgery. Please <a href="/contact/">contact</a> the parish if you or a loved one would benefit from this sacrament.</p>
+    </Card>
 
-    <div class="sacrament-card">
-      <h2 class="t-h2">Holy Orders</h2>
-      <p class="t-body">Holy Orders is the sacrament of ordained ministry — priesthood and diaconate. Those who feel called to explore a vocation are encouraged to speak with the Parish Priest or contact the Diocesan Vocations Director:</p>
-      <p class="t-body"><strong>Rev Con Foley</strong><br>
-      Tel: 01932 842643<br>
-      Email: <a href="mailto:vocations@dabnet.org">vocations@dabnet.org</a><br>
-      <a href="https://www.abdiocese.org.uk/faith/vocations" target="_blank" rel="noopener noreferrer">Diocese of Arundel &amp; Brighton — Vocations</a></p>
-    </div>
+    <Card hover={false} class="sacrament-card">
+      <h3>Holy Orders</h3>
+      <p>Holy Orders is the sacrament of ordained ministry — priesthood and diaconate. Those who feel called to explore a vocation are encouraged to speak with the Parish Priest or contact the Diocesan Vocations Director:</p>
+      <p><strong>Rev Con Foley</strong></p>
+      <div class="holy-orders-actions">
+        <a href="tel:01932842643">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+          <span>01932 842643</span>
+        </a>
+        <a href="mailto:vocations@dabnet.org">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span>vocations@dabnet.org</span>
+        </a>
+        <a
+          href="https://www.abdiocese.org.uk/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Diocese of Arundel &amp; Brighton</span>
+        </a>
+      </div>
+    </Card>
 
   </div>
 
-  <p class="t-meta footnote">The Latin word <em>sacramentum</em> means "a sign of the sacred." Catholics and Orthodox Christians recognise seven sacraments.</p>
+  <p>The Latin word <em>sacramentum</em> means "a sign of the sacred." Catholics and Orthodox Christians recognise seven sacraments.</p>
 
   <DioceseLogo />
 </Base>
 
 <style>
   .intro {
-    margin-bottom: 2.5rem;
     color: var(--muted);
   }
 
@@ -69,44 +123,40 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     margin-bottom: 2rem;
   }
 
-  .sacrament-card {
-    background: var(--bg-section);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--gold);
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
+  :global(.sacrament-card) {
+    gap: 0.625rem;
   }
 
-  .sacrament-card h2 {
-    margin: 0 0 0.6rem;
+  .sacraments-grid h2 {
+    margin: 0;
     color: var(--fg);
   }
 
-  .sacrament-card p {
-    margin: 0 0 0.5rem;
-    color: var(--muted);
+  .sacraments-grid a {
+    color: var(--accent);
   }
 
-  .sacrament-card p:last-child { margin-bottom: 0; }
-
-  .sacrament-card p a {
-    color: inherit;
-  }
-
-  .sacrament-card p .contact-link {
+  :global([data-theme='dark']) .sacraments-grid a {
     color: var(--gold);
+  }
+
+  .sacraments-grid p a {
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
-  .sacrament-card p .contact-link:hover,
-  .sacrament-card p .contact-link:focus-visible {
-    filter: brightness(0.85);
+  .sacraments-grid a:hover,
+  .sacraments-grid a:focus-visible {
+    color: #755528;
   }
 
-  .footnote {
-    color: var(--muted);
+  :global([data-theme="dark"]) .sacraments-grid a:hover,
+  :global([data-theme="dark"]) .sacraments-grid a:focus-visible {
+    color: #C8D4C2;
+  }
+
+  .sacraments-grid + p {
     border-top: 1px solid var(--border);
     padding-top: 1.25rem;
     font-style: italic;
@@ -118,13 +168,22 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     }
   }
 
-  /* Dark mode: improve link visibility in cards */
-  [data-theme="dark"] .sacrament-card p .contact-link {
-    color: var(--gold);
-  }
-  [data-theme="dark"] .sacrament-card p .contact-link:hover,
-  [data-theme="dark"] .sacrament-card p .contact-link:focus-visible {
-    filter: brightness(0.85);
+  .holy-orders-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0;
   }
 
+  .holy-orders-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .holy-orders-actions a svg {
+    flex-shrink: 0;
+  }
 </style>

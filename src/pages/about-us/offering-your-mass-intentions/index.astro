@@ -1,42 +1,52 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
 import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
 <Base title="Offering Your Mass Intentions" description="Information about offering Mass intentions at Christ the King and St Joachim's, Eastbourne.">
-  <h1 class="t-h1">Offering Your Mass Intentions</h1>
+  <h1>Offering Your Mass Intentions</h1>
 
   <div class="notice">
-    <p class="t-lead"><em>"Even the semblance of trafficking or trading is to be entirely excluded from Mass offerings."</em><br>
+    <p><em>"Even the semblance of trafficking or trading is to be entirely excluded from Mass offerings."</em><br>
     <span class="t-meta notice-source">— Canon 947</span></p>
   </div>
 
-  <p class="t-body">A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
+  <p>A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
 
-  <h2 class="t-h2">Diocesan Policy</h2>
-  <p class="t-body">The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
+  <div class="intention-cards">
+    <Card hover={false} class="intention-card">
+      <h3>Diocesan Policy</h3>
+      <p>The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
+    </Card>
+    <Card hover={false} class="intention-card">
+      <h3>Guidelines</h3>
+      <ul class="intention-card__list">
+        <li>Only one Mass offering per Mass is permitted.</li>
+        <li>The Diocesan guideline is <strong>£10</strong> per offering, though more or less may be given depending on your circumstances.</li>
+        <li>Requested dates cannot always be guaranteed — your intention may be scheduled for the nearest available date, which may be a weekday Mass rather than the specific date you requested.</li>
+      </ul>
+    </Card>
+  </div>
 
-  <h2 class="t-h2">Guidelines</h2>
-  <ul>
-    <li>Only one Mass offering per Mass is permitted.</li>
-    <li>The Diocesan guideline is <strong>£10</strong> per offering, though more or less may be given depending on your circumstances.</li>
-    <li>Requested dates cannot always be guaranteed — your intention may be scheduled for the nearest available date, which may be a weekday Mass rather than the specific date you requested.</li>
-  </ul>
+  <p>If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
-  <p class="t-body">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
-
-  <p class="t-body signature">— Fr Neil</p>
+  <p>— Fr Neil</p>
 
   <DioceseLogo />
 </Base>
 
 <style>
   .notice {
-    background: var(--gold-light);
+    background: rgba(200, 151, 58, 0.1);
     border-left: 4px solid var(--gold);
     border-radius: 0 8px 8px 0;
     padding: 1.25rem 1.5rem;
     margin: 1.5rem 0 2rem;
+  }
+
+  :global([data-theme="dark"]) .notice {
+    background: rgba(255, 255, 255, 0.04);
   }
 
   .notice p {
@@ -52,41 +62,58 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
     margin-top: 0.4rem;
   }
 
-  h2 {
-    margin-top: 2rem;
-    margin-bottom: 0.5rem;
+  .intention-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin: 1.5rem 0 2rem;
   }
 
-  ul {
+  :global(.intention-card) {
+    gap: 0.625rem;
+  }
+
+  .intention-card__list {
+    margin: 0;
     padding-left: 1.25rem;
-    margin: 0.75rem 0 1.25rem;
   }
 
-  ul li {
+  .intention-card__list li {
     margin-bottom: 0.6rem;
-    line-height: 1.6;
-    color: var(--muted);
   }
 
-  p {
-    color: var(--muted);
+  .intention-card__list li:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 47.9375em) {
+    .intention-cards {
+      grid-template-columns: 1fr;
+    }
   }
 
   p a {
-    color: var(--gold);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
-  p a:hover {
-    filter: brightness(0.85);
+  p a:hover,
+  p a:focus-visible {
+    color: #755528;
   }
 
-  .signature {
-    margin-top: 2rem;
+  :global([data-theme="dark"]) p a {
+    color: var(--gold);
+  }
+
+  :global([data-theme="dark"]) p a:hover,
+  :global([data-theme="dark"]) p a:focus-visible {
+    color: #C8D4C2;
+  }
+
+  .intention-cards ~ p:last-of-type {
     font-style: italic;
-    color: var(--muted);
   }
-
 </style>

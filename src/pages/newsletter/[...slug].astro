@@ -24,19 +24,19 @@ const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
 
 <Base title={post.data.title} description={description}>
   <article>
-    <h1 class="t-h1">{post.data.title}</h1>
-    <p class="t-meta meta">
+    <h1>{post.data.title}</h1>
+    <p>
       <time datetime={post.data.date.toISOString()}>
         {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
       </time>
     </p>
 
-    <p class="t-body"><a href={pdfUrl} class="pdf-link" target="_blank" rel="noopener noreferrer">Download PDF</a></p>
+    <p><a href={pdfUrl} target="_blank" rel="noopener noreferrer">Download PDF</a></p>
 
     <Content />
   </article>
 
-  <p class="t-body"><a href="/newsletter/">← Back to newsletters</a></p>
+  <p><a href="/newsletter/">← Back to newsletters</a></p>
 
   <style>
     .meta { color: var(--muted); margin-bottom: 1.5rem; }

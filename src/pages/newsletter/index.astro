@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Button from '../../components/Button.astro';
+import Card from '../../components/Card.astro';
 import { forNewsletterListing } from '../../content/filters';
 import { isFreshPost } from '../../utils/freshness';
 
@@ -12,49 +12,40 @@ const newsletters = allNewsletters
 ---
 
 <Base title="Parish Weekly Newsletter">
-  <h1 class="t-h1">Parish Weekly Newsletter</h1>
-  <p class="t-lead newsletter-desc">Each week we publish our parish newsletter with mass times, notices, and parish news. Click any issue to read it online, or use the <strong>PDF</strong> button to download and print a copy.</p>
+  <h1>Parish Weekly Newsletter</h1>
+  <p>Each week we publish our parish newsletter with mass times, notices, and parish news. Click any issue to read it online, or use the <strong>PDF</strong> button to download and print a copy.</p>
 
   {newsletters.length === 0 ? (
-    <p class="t-body">No newsletters published yet.</p>
+    <p>No newsletters published yet.</p>
   ) : (
-    <ul class="newsletter-list">
-      {newsletters.map((post, i) => {
-        const pdfUrl = post.data.attachment!;
+    <ul class="newsletter-grid">
+      {newsletters.map((post) => {
+        const isFresh = isFreshPost(post.data.date);
         return (
-          <li class={`newsletter-card${i === 0 ? ' newsletter-card--new' : ''}`}>
-            <a
-              href={pdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="newsletter-card__link"
-            >
-              <span class="newsletter-card__title">
-                {isFreshPost(post.data.date) && (
-                  <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
-                )}
-                {post.data.title}
-              </span>
+          <Card as="li" class="newsletter-card" padding="clamp(0.875rem, 2.2vw, 1.25rem)">
+            {isFresh && (
+              <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
+            )}
+            <h3>{post.data.title}</h3>
+            <div class="newsletter-card__footer">
               <time class="newsletter-card__date" datetime={post.data.date.toISOString()}>
                 {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </time>
-            </a>
-            <Button
-              href={pdfUrl}
-              variant="cta"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="newsletter-card__download"
-              download
-              aria-label={`Download ${post.data.title} PDF`}
-            >
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" width="12" height="12">
-                <path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
-              PDF
-            </Button>
-          </li>
+              <a
+                href={post.data.attachment!}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+                aria-label={`Download ${post.data.title} PDF`}
+              >
+                PDF
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" width="12" height="12">
+                  <path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </a>
+            </div>
+          </Card>
         );
       })}
     </ul>
@@ -62,146 +53,97 @@ const newsletters = allNewsletters
 </Base>
 
 <style>
-  .newsletter-desc {
-    color: var(--muted);
-  }
 
-  .newsletter-list {
+  .newsletter-grid {
     list-style: none;
     padding: 0;
-    margin: 0 auto;
-    width: 100%;
-    max-width: 860px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
   }
 
-  .newsletter-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg);
-    transition: background 0.2s ease;
-  }
-
-  .newsletter-card:hover {
-    background: color-mix(in srgb, var(--accent) 4%, var(--bg));
-  }
-
-  /* Lewa krawędź jak tło przycisku PDF (btn--cta): jasny motyw = ciemna zieleń, dark = złoto */
-  .newsletter-card--new {
-    border-left: 4px solid #2a3a2a;
-  }
-
-  :global([data-theme='dark']) .newsletter-card--new {
-    border-left-color: #c8973a;
-  }
-
-  .newsletter-card__link {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    text-decoration: none;
-    color: var(--fg);
-  }
-
-  .newsletter-card__link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: 4px;
-  }
-
-  .newsletter-card__title {
-    font-weight: 600;
-    color: var(--fg);
-    font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.05rem);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .new-flag {
-    display: inline-block;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #fff;
-    background: var(--gold);
-    border-radius: 4px;
-    padding: 0.15rem 0.45rem;
-    margin-right: 0.5rem;
-    vertical-align: middle;
-  }
-
-  .newsletter-card__date {
-    font-size: clamp(0.7rem, 0.66rem + 0.2vw, 0.8rem);
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-  }
-
-  .newsletter-card__download {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    flex-shrink: 0;
-  }
-
-  [data-theme="dark"] .newsletter-card__link {
-    color: #8FA88A;
-  }
-
-  [data-theme="dark"] .newsletter-card__download svg path {
-    stroke: #3D2B1A;
+  @media (max-width: 63.9375em) {
+    .newsletter-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 
   @media (max-width: 47.9375em) {
-    .newsletter-card {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .newsletter-card__link {
-      align-self: stretch;
-      width: 100%;
-    }
-
-    .newsletter-card__download {
-      width: fit-content;
-      max-width: 100%;
-    }
-
-    .newsletter-card__download:global(.btn--cta) {
-      min-height: 40px;
-      padding: 0.3rem 0.55rem;
-      letter-spacing: 0.085em;
-    }
-
-    .newsletter-card__download svg {
-      width: 10px;
-      height: 10px;
+    .newsletter-grid {
+      grid-template-columns: 1fr;
     }
   }
 
-  @media (max-width: 22.5em) {
-    .newsletter-card__download:global(.btn--cta) {
-      min-height: 40px;
-      padding: 0.25rem 0.45rem;
-    }
-
-    .newsletter-card__download svg {
-      width: 9px;
-      height: 9px;
-    }
+  .newsletter-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 8vw, 4.25rem);
   }
+
+  .new-flag {
+    position: absolute;
+    top: clamp(0.5rem, 1.6vw, 0.75rem);
+    left: clamp(0.5rem, 1.6vw, 0.75rem);
+    z-index: 2;
+    display: inline-block;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 4px;
+    padding: 0.22rem 0.55rem;
+    line-height: 1.2;
+    transform: rotate(-4deg);
+    transform-origin: top left;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.18),
+      0 1px 2px rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+  }
+
+  :global([data-theme='dark']) .new-flag {
+    background: var(--gold);
+    color: #2A1F12;
+  }
+
+  .newsletter-card__date {
+    flex-shrink: 0;
+  }
+
+  .newsletter-card__footer {
+    margin-top: auto;
+    padding-top: clamp(1.25rem, 3.5vw, 2rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  .newsletter-card__footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .newsletter-card__footer a svg {
+    flex-shrink: 0;
+  }
+
+  .newsletter-card__footer a:hover,
+  .newsletter-card__footer a:focus-visible {
+    color: #755528;
+  }
+
+  :global([data-theme='dark']) .newsletter-card__footer a:hover,
+  :global([data-theme='dark']) .newsletter-card__footer a:focus-visible {
+    color: #C8D4C2;
+  }
+
 </style>

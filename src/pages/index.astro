@@ -39,32 +39,30 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   footerClass="home-footer"
 >
   <section slot="hero" class="hero">
-    <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
-    <h1 class="hero__title">The parish of Christ the King<br />with St. Joachim's</h1>
-    <p class="hero__location">Eastbourne</p>
+    <h4>Diocese of Arundel &amp; Brighton</h4>
+    <h1>The parish of <br class="hero__title-br hero__title-br--mobile-only" aria-hidden="true" />Christ the King<br />with St. Joachim's</h1>
+    <h4>Eastbourne</h4>
   </section>
 
   {/* Get Involved: `homepage.groups` from CMS */}
   {parishGroups.length > 0 && (
   <section class="groups-section">
-    <div class="groups-inner">
-      <h2 class="groups-heading t-h2">Get Involved</h2>
-      <p class="groups-sub t-body">Join one of our parish groups and deepen your faith</p>
-      <div class="groups-grid">
-        {parishGroups.map((group, i) => (
-          <GroupCard
-            key={`${group.title}-${i}`}
-            title={group.title}
-            icon={group.icon}
-            description={group.description}
-            contact={group.contact}
-            contactLabel={group.contactLabel}
-            linkHref={group.linkHref}
-            imageSrc={group.imageSrc}
-            imageAlt={group.imageAlt}
-          />
-        ))}
-      </div>
+    <h2>Get Involved</h2>
+    <p>Join one of our parish groups and deepen your faith</p>
+    <div class="groups-grid">
+      {parishGroups.map((group, i) => (
+        <GroupCard
+          key={`${group.title}-${i}`}
+          title={group.title}
+          icon={group.icon}
+          description={group.description}
+          contact={group.contact}
+          contactLabel={group.contactLabel}
+          linkHref={group.linkHref}
+          imageSrc={group.imageSrc}
+          imageAlt={group.imageAlt}
+        />
+      ))}
     </div>
   </section>
   )}
@@ -76,7 +74,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     aria-roledescription="carousel"
   >
     <div class="snap-inner">
-      <h2 class="t-h2 section-heading">Latest News</h2>
+      <h2>Latest News</h2>
       <p id="snap-carousel-status" class="snap-carousel-status" aria-live="polite" aria-atomic="true"></p>
       <div class="slider-wrapper">
         <div class="snap-track">
@@ -84,9 +82,9 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
           {slides.length === 0 ? (
             <div class="snap-slide snap-slide--empty" role="listitem">
               <div class="snap-empty-card">
-                <p class="snap-empty-card__eyebrow">Coming soon</p>
-                <h2 class="t-h2 snap-empty-card__title">New content on its way</h2>
-                <p class="t-body snap-empty-card__body">
+                <p>Coming soon</p>
+                <h3>New content on its way</h3>
+                <p>
                   Fresh news and newsletters will be appearing here shortly.
                   Visit the <a href="/latest/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
                 </p>
@@ -323,35 +321,16 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     gap: clamp(1rem, 2.2vw, 1.625rem);
   }
 
-  .hero__diocese {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(0.6875rem, 0.9vw, 0.75rem);
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-diocese-tagline);
-    margin: 0;
+  .hero__title-br--mobile-only {
+    display: none;
   }
 
-  .hero__title {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(1.75rem, 4vw, 3.25rem);
-    font-weight: 700;
-    color: var(--accent);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    margin: 0;
+  @media (max-width: 47.9375em) {
+    .hero__title-br--mobile-only {
+      display: block;
+    }
   }
 
-  .hero__location {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(0.6875rem, 1vw, 0.875rem);
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin: 0;
-  }
 
   .hero__divider {
     width: 48px;
@@ -415,19 +394,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-  }
-
-  /* ── Section heading ── */
-  .section-heading {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-weight: 700;
-    color: var(--accent);
-    margin: 0;
-    text-align: center;
-  }
-
-  html[data-theme="dark"] .section-heading {
-    color: var(--gold);
   }
 
   /* ── Carousel layout ── */
@@ -628,7 +594,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: var(--news-card-body);
   }
 
-  .snap-empty-card__eyebrow {
+  .snap-empty-card p:first-child {
     margin: 0;
     font-family: 'Poppins', sans-serif;
     font-size: 0.65rem;
@@ -642,39 +608,27 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     width: fit-content;
   }
 
-  html[data-theme='dark'] .snap-empty-card__eyebrow {
+  html[data-theme='dark'] .snap-empty-card p:first-child {
     color: var(--text-light);
     background: rgba(255, 255, 255, 0.12);
   }
 
-  .snap-empty-card__title {
-    margin: 0;
-    color: var(--news-card-title);
-    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
-    line-height: 1.35;
-  }
-
-  html[data-theme='dark'] .snap-empty-card__title {
-    color: var(--news-card-title);
-  }
-
-  .snap-empty-card__body {
+  .snap-empty-card p:last-child {
     margin: 0;
     flex: 1;
     font-size: 0.95rem;
     line-height: 1.5;
-    color: var(--muted);
   }
 
-  .snap-empty-card__body a {
+  .snap-empty-card p:last-child a {
     color: var(--accent);
   }
 
-  html[data-theme='dark'] .snap-empty-card__body a {
+  html[data-theme='dark'] .snap-empty-card p:last-child a {
     color: var(--gold);
   }
 
-  /* Jedna wyśrodkowana grupa: ◀ + kropki + ▶ (wszystkie ekrany) */
+  /* Sterowanie karuzelą: ukryte na telefonie (gest); od tabletu ◀ + kropki + ▶ */
   .snap-controls {
     position: relative;
     z-index: 1;
@@ -691,7 +645,7 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   }
 
   .snap-arrow {
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     position: static;
@@ -752,6 +706,12 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     color: rgba(200, 212, 194, 0.45);
   }
   .snap-arrow:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+
+  @media (min-width: 48em) {
+    .snap-arrow {
+      display: flex;
+    }
+  }
 
   /* ── Dots (ciasno obok siebie; razem ze strzałkami w wyśrodkowanym flexie .snap-controls) ── */
   .snap-dots {
@@ -815,28 +775,13 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   @media (max-width: 47.9375em) {
     .snap-section { scroll-margin-top: 60px; }
     .snap-controls {
-      gap: 4px;
-      padding-inline: 4px;
-    }
-    .snap-arrow {
-      width: 44px;
-      height: 44px;
-    }
-    .snap-arrow svg {
-      width: 12px;
-      height: 12px;
-    }
-    .snap-dot {
-      width: 44px;
-      height: 44px;
+      display: none;
     }
   }
 
   /* ── Dark mode overrides ── */
   html[data-theme="dark"] .hero          { background: var(--bg); }
-  html[data-theme="dark"] .hero__title   { color: var(--text-light); }
-  html[data-theme="dark"] .hero__location { color: var(--gold); }
-  html[data-theme="dark"] .hero__divider  { background: var(--gold); }
+html[data-theme="dark"] .hero__divider  { background: var(--gold); }
 
   html[data-theme="dark"] .snap-section {
     --sl-bg:                var(--bg);
@@ -879,34 +824,15 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     padding: 0;
     margin: 0;
     background: var(--bg);
-  }
-
-  .groups-inner {
-    margin: 0;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: clamp(1rem, 2.4vw, 1.625rem);
   }
 
-  .groups-heading {
+  .groups-section > p {
     text-align: center;
     margin: 0;
-    color: var(--accent);
-  }
-
-  html[data-theme="dark"] .groups-heading {
-    color: var(--gold);
-  }
-
-  .groups-sub {
-    text-align: center;
-    margin: 0;
-    color: var(--muted);
-  }
-
-  html[data-theme="dark"] .groups-sub {
-    color: var(--text-light);
   }
 
   .groups-grid {
@@ -914,7 +840,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     grid-template-columns: 1fr;
     gap: 1.5rem;
     margin: 0;
-    margin-top: clamp(0.5rem, 1.5vw, 1.125rem);
   }
 
   .groups-section :global(.group-card) {
@@ -925,18 +850,6 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
     .groups-grid {
       grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem;
-    }
-  }
-
-  @media (min-width: 64em) {
-    .groups-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (min-width: 80em) {
-    .groups-grid {
-      grid-template-columns: repeat(4, 1fr);
     }
   }
 

@@ -1,0 +1,57 @@
+---
+interface Props {
+  as?: string;
+  hover?: boolean;
+  padding?: string;
+  class?: string;
+}
+
+const { as: Tag = 'div', hover = true, padding = '1.25rem 1.5rem', class: className } = Astro.props;
+---
+
+<Tag class:list={['card', { 'card--hover': hover }, className]} style={`--card-padding: ${padding}`}>
+  <slot />
+</Tag>
+
+<style>
+  .card {
+    border-radius: 10px;
+    background: rgba(200, 151, 58, 0.1);
+    box-shadow:
+      0 6px 22px rgba(44, 59, 42, 0.09),
+      0 2px 8px rgba(160, 120, 50, 0.06);
+    overflow: hidden;
+    padding: var(--card-padding);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card--hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card--hover:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 12px 32px rgba(44, 59, 42, 0.15),
+      0 4px 12px rgba(160, 120, 50, 0.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card--hover {
+      transition: none;
+    }
+    .card--hover:hover {
+      transform: none;
+    }
+  }
+
+  :global([data-theme='dark']) .card {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
+  }
+
+  :global([data-theme='dark']) .card--hover:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+</style>

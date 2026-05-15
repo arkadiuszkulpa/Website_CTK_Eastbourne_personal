@@ -11,11 +11,11 @@ const posts = buildArchiveListing(publishedPosts, archivedPosts);
 ---
 
 <Base title="News Archive">
-  <h1 class="t-h1">News Archive</h1>
-  <p class="t-lead archive-desc">Older parish news, sorted by date.</p>
+  <h1>News Archive</h1>
+  <p>Older parish news, sorted by date.</p>
 
   {posts.length === 0 ? (
-    <p class="t-body">No archived posts yet.</p>
+    <p>No archived posts yet.</p>
   ) : (
     <LatestPostList posts={posts} />
   )}
@@ -26,11 +26,7 @@ const posts = buildArchiveListing(publishedPosts, archivedPosts);
 </Base>
 
 <style>
-  .archive-desc {
-    color: var(--muted);
-  }
-
-  .back-link {
+.back-link {
     margin-top: 2rem;
     display: flex;
     justify-content: flex-end;

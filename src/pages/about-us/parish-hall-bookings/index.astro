@@ -1,34 +1,42 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
 import DioceseLogo from '../../../components/DioceseLogo.astro';
 ---
 
 <Base title="Parish Hall Bookings" description="Book the parish hall at Christ the King, Eastbourne. Contact us for availability and pricing.">
-  <h1 class="t-h1">Parish Hall Bookings</h1>
+  <h1>Parish Hall Bookings</h1>
 
-  <p class="t-body">The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
+  <p>The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
 
   <div class="booking-info">
-    <div class="info-card">
-      <h2 class="t-h2">Contact</h2>
-      <p class="t-body">For enquiries and bookings, please call:</p>
-      <p class="phone"><a href="tel:01323760257">01323 760257</a></p>
-    </div>
+    <Card hover={false} class="info-card">
+      <h3>Contact</h3>
+      <p>For enquiries and bookings:</p>
+      <a href="tel:01323760257" class="info-card__action">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>01323 760257</span>
+      </a>
+    </Card>
 
-    <div class="info-card">
-      <h2 class="t-h2">Pricing</h2>
-      <ul>
-        <li><strong>£20 per hour</strong></li>
+    <Card hover={false} class="info-card">
+      <h3>Pricing</h3>
+      <ul class="info-card__list">
+        <li>£20 per hour</li>
         <li>+ £1.50 per hour for insurance (unless you have your own public liability cover)</li>
         <li>A deposit is required to confirm your booking</li>
       </ul>
-    </div>
+    </Card>
+
+    <Card hover={false} class="info-card">
+      <h3>Conditions of Hire</h3>
+      <p>Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
+    </Card>
   </div>
 
-  <h2 class="t-h2">Conditions of Hire</h2>
-  <p class="t-body">Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
-
-  <p class="t-body">If you have any other questions, please <a href="/contact/">contact us</a>.</p>
+  <p>If you have any other questions, please <a href="/contact/">contact us</a>.</p>
 
   <DioceseLogo />
 </Base>
@@ -36,83 +44,65 @@ import DioceseLogo from '../../../components/DioceseLogo.astro';
 <style>
   .booking-info {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 1.25rem;
     margin: 2rem 0;
   }
 
-  @media (max-width: 47.9375em) {
+  @media (min-width: 48em) {
     .booking-info {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
     }
   }
 
-  .info-card {
-    background: var(--bg-section);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1.25rem 1.5rem;
+  @media (min-width: 64em) {
+    .booking-info {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 
-  .info-card h2 {
-    margin: 0 0 0.75rem;
+  :global(.info-card) {
+    gap: 0.625rem;
   }
 
-  .info-card p {
-    margin: 0 0 0.5rem;
+  .info-card__list {
+    margin: 0;
+    padding-left: 1.25rem;
   }
 
-  .phone {
-    font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.5rem);
-    font-weight: 700;
-    font-family: 'Playfair Display', Georgia, serif;
+  .info-card__list li {
+    margin-bottom: 0.5rem;
+    line-height: inherit;
   }
 
-  .phone a {
-    color: var(--fg);
-    text-decoration: none;
+  .info-card__list li:last-child {
+    margin-bottom: 0;
   }
 
-  .phone a:hover { color: var(--gold); }
-
-  p {
-    color: var(--muted);
+  .info-card__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
   }
 
   p a {
-    color: var(--gold);
+    color: var(--accent);
     text-decoration: none;
     font-weight: 600;
-    transition: filter 0.2s ease;
+    transition: color 0.2s ease;
   }
 
-  p a:hover {
-    filter: brightness(0.85);
+  p a:hover,
+  p a:focus-visible {
+    color: #755528;
   }
 
-  ul li {
-    color: var(--muted);
+  :global([data-theme="dark"]) p a {
+    color: var(--gold);
   }
 
-  .info-card ul {
-    padding-left: 1.25rem;
-    margin: 0;
+  :global([data-theme="dark"]) p a:hover,
+  :global([data-theme="dark"]) p a:focus-visible {
+    color: #C8D4C2;
   }
-
-  .info-card ul li {
-    margin-bottom: 0.5rem;
-    line-height: 1.55;
-  }
-
-  h2 {
-    margin-top: 2rem;
-    margin-bottom: 0.5rem;
-  }
-
-  @media (max-width: 47.9375em) {
-    .booking-info {
-      grid-template-columns: 1fr;
-    }
-  }
-
 </style>
