@@ -380,7 +380,7 @@ describe('renderConfig — collections', () => {
     );
   });
 
-  it('emits the homepage hero image field and editable parish groups list', () => {
+  it('emits the homepage navbar logo file and groups file', () => {
     const cfg = parseConfig(
       typedRenderConfig({
         site: fixture,
@@ -389,9 +389,18 @@ describe('renderConfig — collections', () => {
         buildBranch: 'main',
       }),
     );
-    const homepageFile = cfg.collections[0].files?.[0];
-    expect(homepageFile?.file).toBe('src/content/homepage/index.json');
-    const groupsField = (homepageFile?.fields as Array<Record<string, unknown>>)?.find(
+    const files = cfg.collections[0].files ?? [];
+    expect(files).toHaveLength(2);
+    const logoFile = files.find((f) => f.file === 'src/content/homepage/logo.json');
+    expect(logoFile).toMatchObject({ name: 'logo', label: 'Navbar logos' });
+    const logoLightField = (logoFile?.fields as Array<Record<string, unknown>>)?.find(
+      (f) => f.name === 'logoLight',
+    );
+    expect(logoLightField).toMatchObject({ widget: 'image', name: 'logoLight' });
+
+    const homepageIndex = files.find((f) => f.file === 'src/content/homepage/index.json');
+    expect(homepageIndex).toMatchObject({ name: 'index', label: 'Homepage — groups' });
+    const groupsField = (homepageIndex?.fields as Array<Record<string, unknown>>)?.find(
       (f) => f.name === 'groups',
     );
     expect(groupsField).toMatchObject({ name: 'groups', widget: 'list', required: false });

@@ -214,8 +214,14 @@ export function renderCollections(site) {
   - name: homepage
     label: Homepage
     files:
+      - name: logo
+        label: Navbar logos
+        file: src/content/homepage/logo.json
+        fields:
+          - { label: "Logo (Light Mode)", name: logoLight, widget: image, required: false, hint: "Shown in header on light theme. Recommended: 180x60px or similar ratio." }
+          - { label: "Logo (Dark Mode)", name: logoDark, widget: image, required: false, hint: "Shown in header on dark theme. Recommended: 180x60px or similar ratio." }
       - name: index
-        label: Homepage Settings
+        label: Homepage — groups
         file: src/content/homepage/index.json
         fields:
           - label: "Parish groups (Get Involved)"
@@ -247,8 +253,6 @@ export function renderCollections(site) {
         label: Site Settings
         file: src/content/siteSettings/index.json
         fields:
-          - { label: "Logo (Light Mode)", name: logoLight, widget: image, required: false, hint: "Shown in header on light theme. Recommended: 180x60px or similar ratio." }
-          - { label: "Logo (Dark Mode)", name: logoDark, widget: image, required: false, hint: "Shown in header on dark theme. Recommended: 180x60px or similar ratio." }
           - label: Posts Per Page
             name: postsPerPage
             widget: number
