@@ -1,9 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import DioceseLogo from '../../components/DioceseLogo.astro';
 ---
 
-<Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne.">
+<Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne." showDioceseLogo>
   <h1 class="t-h1">Parish Churches</h1>
   <div class="churches-grid">
     <div class="church-card church-card--ctk">
@@ -27,7 +26,6 @@ import DioceseLogo from '../../components/DioceseLogo.astro';
   </div>
   <p class="t-body contact-note">If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
 
-  <DioceseLogo />
 </Base>
 
 <style>

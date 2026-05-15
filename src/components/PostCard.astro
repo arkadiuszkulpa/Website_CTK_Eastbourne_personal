@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { plainTextExcerpt } from '../utils/excerpt';
 import { isFreshPost } from '../utils/freshness';
+import { formatDate } from '../utils/formatDate';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -12,11 +13,7 @@ const isNewsletter = post.data.tags.includes('newsletter');
 const href = isNewsletter ? `/newsletter/${post.slug}` : `/latest/${post.slug}`;
 const displayTags = post.data.tags.filter((t) => t !== 'newsletter');
 const isFresh = isFreshPost(post.data.date);
-const dateLabel = post.data.date.toLocaleDateString('en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
+const dateLabel = formatDate(post.data.date);
 const excerpt = plainTextExcerpt(post.body ?? '', 280);
 ---
 

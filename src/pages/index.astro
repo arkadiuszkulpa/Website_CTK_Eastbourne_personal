@@ -3,6 +3,13 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GroupCard from '../components/GroupCard.astro';
 import PostCard from '../components/PostCard.astro';
+import { loadSiteSettings } from '../lib/siteSettings';
+
+const { identity } = await loadSiteSettings();
+// Hero title can contain a literal "\n" (it's parsed from JSON) so we split
+// on it and render <br /> between lines — keeps the two-line layout while
+// letting an editor put the whole title on one line if they prefer.
+const heroTitleLines = identity.heroTitle.split('\n');
 
 const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
@@ -39,9 +46,16 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   footerClass="home-footer"
 >
   <section slot="hero" class="hero">
-    <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
-    <h1 class="hero__title">The parish of Christ the King<br />with St. Joachim's</h1>
-    <p class="hero__location">Eastbourne</p>
+    <p class="hero__diocese">{identity.heroDiocese}</p>
+    <h1 class="hero__title">
+      {heroTitleLines.map((line, i) => (
+        <>
+          {i > 0 && <br />}
+          {line}
+        </>
+      ))}
+    </h1>
+    <p class="hero__location">{identity.heroLocation}</p>
   </section>
 
   {/* Get Involved: `homepage.groups` from CMS */}

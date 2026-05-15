@@ -1,10 +1,18 @@
 ---
-/** Diocese crest + wordmark: one raster; `src` follows theme via sync in Base.astro (see `diocese-logo-img`). */
-const label = 'Diocese of Arundel and Brighton (opens in new tab)';
+/** Diocese crest + wordmark: one raster; `src` follows theme via sync in
+ *  SiteHeader's theme toggle (see #diocese-logo-img). Link target and
+ *  label come from `siteSettings.contact.diocese` so a CMS edit can
+ *  redirect the crest at every render site-wide without touching code.
+ */
+import { loadSiteSettings } from '../lib/siteSettings';
+
+const { contact } = await loadSiteSettings();
+const { name, url } = contact.diocese;
+const label = `${name} (opens in new tab)`;
 ---
 
 <div class="diocese-logo">
-  <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer" aria-label={label}>
+  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>
     <img
       id="diocese-logo-img"
       class="diocese-logo__img"

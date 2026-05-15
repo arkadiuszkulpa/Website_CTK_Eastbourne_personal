@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import { forNewsletterListing } from '../../content/filters';
 import { isFreshPost } from '../../utils/freshness';
+import { formatDate } from '../../utils/formatDate';
 
 const allNewsletters = await getCollection('posts', forNewsletterListing);
 const newsletters = allNewsletters
@@ -36,7 +37,7 @@ const newsletters = allNewsletters
                 {post.data.title}
               </span>
               <time class="newsletter-card__date" datetime={post.data.date.toISOString()}>
-                {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {formatDate(post.data.date)}
               </time>
             </a>
             <Button

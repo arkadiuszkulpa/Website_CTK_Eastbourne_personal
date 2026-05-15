@@ -1,9 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
+import { loadSiteSettings } from '../../lib/siteSettings';
 
-const mapsCtk = `https://maps.google.com/?q=Catholic+Church+Christ+King+3+Princes+Road+Langney+Eastbourne+BN23+6HT`;
-const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden+Park+Eastbourne+BN22+9NY`;
+const { contact } = await loadSiteSettings();
+const churches = contact.churches;
+const mapsLink = (query: string) =>
+  `https://maps.google.com/?q=${encodeURIComponent(query)}`;
 ---
 
 <Base title="Contact Us">
@@ -11,37 +14,34 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
 
   <div class="contact-layout">
 
-    <div class="churches-row">
-      <section class="card">
-        <h2 class="t-h2 card__name">Christ the King</h2>
-        <p class="t-body card__address">
-          Catholic Church of Christ the King<br />
-          3 Princes Rd, Langney<br />
-          Eastbourne BN23 6HT
-        </p>
-        <div class="card__actions">
-          <Button variant="cta" href={mapsCtk} target="_blank" rel="noopener noreferrer">See location</Button>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2 class="t-h2 card__name">St. Joachim's</h2>
-        <p class="t-body card__address">
-          St. Joachim's<br />
-          106 Brodrick Road, Hampden Park<br />
-          Eastbourne BN22 9NY
-        </p>
-        <div class="card__actions">
-          <Button variant="cta" href={mapsStJ} target="_blank" rel="noopener noreferrer">See location</Button>
-        </div>
-      </section>
+    <div class:list={['churches-row', { 'churches-row--single': churches.length === 1 }]}>
+      {churches.map((church) => (
+        <section class="card">
+          <h2 class="t-h2 card__name">{church.name}</h2>
+          <p class="t-body card__address">
+            {church.addressLines.map((line, i) => (
+              <>
+                {i > 0 && <br />}
+                {line}
+              </>
+            ))}
+          </p>
+          {church.mapsQuery && (
+            <div class="card__actions">
+              <Button variant="cta" href={mapsLink(church.mapsQuery)} target="_blank" rel="noopener noreferrer">
+                See location
+              </Button>
+            </div>
+          )}
+        </section>
+      ))}
     </div>
 
     <section class="card card--touch">
       <h2 class="t-h2 card__name">Get in Touch</h2>
       <p class="t-body card__address">
-        Phone: <a href="tel:01323760048">01323 760048</a><br />
-        Email: <a href="mailto:priest.ctk@icloud.com">priest.ctk@icloud.com</a>
+        Phone: <a href={`tel:${contact.phoneTel}`}>{contact.phoneDisplay}</a><br />
+        Email: <a href={`mailto:${contact.email}`}>{contact.email}</a>
       </p>
     </section>
 
@@ -55,14 +55,16 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
     gap: 1.5rem;
   }
 
-  /* Two church cards side by side on tablet+ */
+  /* Multi-church layout: side by side on tablet+, stacked on mobile. */
   .churches-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
   }
+  .churches-row--single {
+    grid-template-columns: 1fr;
+  }
 
-  /* All cards stacked on mobile */
   @media (max-width: 47.9375em) {
     .churches-row {
       grid-template-columns: 1fr;
