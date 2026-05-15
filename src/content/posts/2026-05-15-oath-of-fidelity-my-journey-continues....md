@@ -3,6 +3,7 @@ title: Oath of Fidelity - My Journey Continues...
 date: 2026-05-15T09:56:00
 tags:
   - announcement
+  - news
 image: /uploads/F351FE3E-BE90-43EA-AAF9-40C4CF48AF44_4_5005_c.jpeg
 attachment: ''
 status: published
