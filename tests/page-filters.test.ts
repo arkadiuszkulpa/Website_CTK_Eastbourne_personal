@@ -5,7 +5,7 @@
  * Pages call e.g. `getCollection('posts', forLatestListing)` — these
  * predicates decide what shows up on each listing/detail route. A
  * regression here means drafts leak to production, archived posts vanish
- * from the archive, or newsletters with no PDF render a broken download
+ * from the archive, or newsletters with no PDF breaking the listing PDF
  * link. None of these would fail the build, so without these tests the
  * filter logic has no automated coverage.
  */
@@ -17,7 +17,6 @@ import {
   forLatestDetail,
   forLatestListing,
   newsDetailBackLink,
-  forNewsletterDetail,
   forNewsletterListing,
 } from '../src/content/filters';
 import type { Post } from '../src/content/schemas';
@@ -69,7 +68,7 @@ describe('forLatestListing — what shows on /latest/', () => {
     expect(forLatestListing(fixtures.publishedNews)).toBe(true);
   });
 
-  it('excludes published newsletters (they have their own page)', () => {
+  it('excludes published newsletters (listed on /newsletter/ only)', () => {
     expect(forLatestListing(fixtures.publishedNewsletterWithPdf)).toBe(false);
     expect(forLatestListing(fixtures.publishedNewsletterNoPdf)).toBe(false);
   });
@@ -99,7 +98,7 @@ describe('forLatestDetail — what gets a /latest/<slug>/ detail page', () => {
     expect(forLatestDetail(fixtures.draftNewsletterWithPdf)).toBe(false);
   });
 
-  it('excludes newsletters (they have their own detail route)', () => {
+  it('excludes newsletters (no /latest/<slug>/ article URL)', () => {
     expect(forLatestDetail(fixtures.publishedNewsletterWithPdf)).toBe(false);
     expect(forLatestDetail(fixtures.archivedNewsletterWithPdf)).toBe(false);
   });
@@ -206,29 +205,6 @@ describe('forNewsletterListing — what shows on /newsletter/', () => {
   });
 });
 
-describe('forNewsletterDetail — what gets a /newsletter/<slug>/ detail page', () => {
-  it('includes published newsletters with attachment', () => {
-    expect(forNewsletterDetail(fixtures.publishedNewsletterWithPdf)).toBe(true);
-  });
-
-  it('includes archived newsletters with attachment (reachable by direct link)', () => {
-    expect(forNewsletterDetail(fixtures.archivedNewsletterWithPdf)).toBe(true);
-  });
-
-  it('excludes drafts', () => {
-    expect(forNewsletterDetail(fixtures.draftNewsletterWithPdf)).toBe(false);
-  });
-
-  it('excludes newsletters with no attachment', () => {
-    expect(forNewsletterDetail(fixtures.publishedNewsletterNoPdf)).toBe(false);
-  });
-
-  it('excludes non-newsletter posts', () => {
-    expect(forNewsletterDetail(fixtures.publishedNews)).toBe(false);
-    expect(forNewsletterDetail(fixtures.archivedNews)).toBe(false);
-  });
-});
-
 describe('coverage matrix — every fixture against every filter', () => {
   // Locks down the full rule table. If any cell flips, the test name
   // points straight at which (post-state, filter) pair changed behavior.
@@ -237,14 +213,12 @@ describe('coverage matrix — every fixture against every filter', () => {
     | 'forLatestListing'
     | 'forLatestDetail'
     | 'forArchive'
-    | 'forNewsletterListing'
-    | 'forNewsletterDetail';
+    | 'forNewsletterListing';
   const filters: Record<FilterName, (e: { data: Post }) => boolean> = {
     forLatestListing,
     forLatestDetail,
     forArchive,
     forNewsletterListing,
-    forNewsletterDetail,
   };
 
   const expected: Record<keyof typeof fixtures, Record<FilterName, boolean>> = {
@@ -253,49 +227,42 @@ describe('coverage matrix — every fixture against every filter', () => {
       forLatestDetail: true,
       forArchive: false,
       forNewsletterListing: false,
-      forNewsletterDetail: false,
     },
     publishedNewsletterWithPdf: {
       forLatestListing: false,
       forLatestDetail: false,
       forArchive: false,
       forNewsletterListing: true,
-      forNewsletterDetail: true,
     },
     publishedNewsletterNoPdf: {
       forLatestListing: false,
       forLatestDetail: false,
       forArchive: false,
       forNewsletterListing: false,
-      forNewsletterDetail: false,
     },
     draftNews: {
       forLatestListing: false,
       forLatestDetail: false,
       forArchive: false,
       forNewsletterListing: false,
-      forNewsletterDetail: false,
     },
     draftNewsletterWithPdf: {
       forLatestListing: false,
       forLatestDetail: false,
       forArchive: false,
       forNewsletterListing: false,
-      forNewsletterDetail: false,
     },
     archivedNews: {
       forLatestListing: false,
       forLatestDetail: true,
       forArchive: true,
       forNewsletterListing: false,
-      forNewsletterDetail: false,
     },
     archivedNewsletterWithPdf: {
       forLatestListing: false,
       forLatestDetail: false,
       forArchive: true,
       forNewsletterListing: false,
-      forNewsletterDetail: true,
     },
   };
 

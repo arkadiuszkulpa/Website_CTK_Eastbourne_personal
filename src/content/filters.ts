@@ -14,12 +14,11 @@
 //     anything beyond `LATEST_NEWS_MAX` newest also appears on
 //     /latest/archive/ alongside posts explicitly marked `archived`.
 //   - `archived` posts appear on /latest/archive/ (and still get
-//     /latest/<slug>/ if non-newsletter, or /newsletter/<slug>/ for
-//     newsletters with an attachment).
+//     /latest/<slug>/ when not tagged newsletter).
 //   - Newsletter posts (tagged 'newsletter' AND with an attachment URL)
-//     appear on /newsletter/ when published, with detail pages for
-//     anything non-draft. Tagged-newsletter posts without an attachment
-//     are deliberately excluded — they'd render a broken PDF link.
+//     appear on /newsletter/ when published only (listing + PDF links).
+//     There is no /newsletter/<slug>/ detail URL. Tagged-newsletter posts
+//     without an attachment are excluded from the listing — broken PDF.
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from './schemas';
 
@@ -89,10 +88,5 @@ export function forNewsletterListing(entry: PostEntry): boolean {
   return (
     entry.data.status === 'published' && isNewsletter(entry) && hasAttachment(entry)
   );
-}
-
-/** Has a generated /newsletter/<slug>/ detail page. Requires an attachment. */
-export function forNewsletterDetail(entry: PostEntry): boolean {
-  return entry.data.status !== 'draft' && isNewsletter(entry) && hasAttachment(entry);
 }
 

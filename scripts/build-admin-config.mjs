@@ -215,25 +215,19 @@ export function renderCollections(site) {
     label: Homepage
     files:
       - name: index
-        label: Homepage Settings
+        label: Groups
         file: src/content/homepage/index.json
         fields:
-          - label: "Parish groups (Get Involved)"
+          - label: "Groups"
+            label_singular: "Group"
             name: groups
             widget: list
             required: false
             summary: '{{fields.title}}'
-            hint: 'Cards on the home page. Upload an image per card or leave empty for the themed icon banner.'
+            hint: 'Cards on the home page. Upload an image per card or leave empty for the default placeholder.'
             fields:
               - { label: Title, name: title, widget: string, required: true }
               - { label: Description, name: description, widget: text, required: true }
-              - label: Icon style
-                name: icon
-                widget: select
-                required: true
-                default: prayer
-                options: [prayer, charity, ordinariate, youth]
-                hint: 'Shows when no image is set.'
               - { label: Image, name: imageSrc, widget: image, required: false }
               - { label: "Image description (alt text)", name: imageAlt, widget: string, required: false }
               - { label: Contact email, name: contact, widget: string, required: false }

@@ -7,7 +7,7 @@ import { z } from 'zod';
 export const homepageGroupSchema = z.object({
   title: z.string(),
   description: z.string(),
-  icon: z.enum(['prayer', 'charity', 'ordinariate', 'youth']),
+  icon: z.enum(['prayer', 'charity', 'ordinariate', 'youth']).optional(),
   /** Shown when `linkHref` is not set — mailto handled in `GroupCard`. */
   contact: z.string().optional(),
   contactLabel: z.string().optional(),
