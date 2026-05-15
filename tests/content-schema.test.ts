@@ -7,7 +7,7 @@
  * isolation (no Astro, no filesystem) so the failure modes are obvious.
  */
 import { describe, expect, it } from 'vitest';
-import { homepageSchema, postSchema } from '../src/content/schemas';
+import { homepageSchema, postSchema, siteSettingsSchema } from '../src/content/schemas';
 
 // Minimum required fields for a post; tests extend or omit from this base.
 function basePostInput(): Record<string, unknown> {
@@ -229,5 +229,77 @@ describe('homepageSchema', () => {
       groups: [{ title: 'T', description: 'D', icon: 'invalid' }],
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('siteSettingsSchema', () => {
+  it('accepts an empty object and fills every nested default', () => {
+    const result = siteSettingsSchema.safeParse({});
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    // Top-level defaults
+    expect(result.data.postsPerPage).toBe(5);
+    expect(result.data.logoLight).toBeUndefined();
+    expect(result.data.logoDark).toBeUndefined();
+    // Identity defaults exist and look like real parish strings, not stubs —
+    // the parish identity is the schema-level fallback if the JSON ever
+    // ships empty, so this test pins the fallback content as a contract.
+    expect(result.data.identity.siteTitle).toBe('Christ the King Eastbourne');
+    expect(result.data.identity.diocese).toBe('Diocese of Arundel & Brighton');
+    // Contact defaults
+    expect(result.data.contact.phoneTel).toBe('01323760048');
+    expect(result.data.contact.diocese.url).toBe('https://www.abdiocese.org.uk/');
+    expect(result.data.contact.churches).toEqual([]);
+    // Navigation defaults — the link arrays mirror the historical hand-written
+    // header/footer markup, so additions or removals here are intentional.
+    expect(result.data.navigation.primary.map((l) => l.href)).toEqual([
+      '/latest/',
+      '/newsletter/',
+      '/calendar/',
+      '/contact/',
+    ]);
+    expect(result.data.navigation.footer.map((l) => l.label)).toContain('Privacy');
+  });
+
+  it('lets provided values override identity defaults', () => {
+    const result = siteSettingsSchema.safeParse({
+      identity: { siteTitle: 'St Imaginary' },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.identity.siteTitle).toBe('St Imaginary');
+    // Other identity fields still come from defaults.
+    expect(result.data.identity.diocese).toBe('Diocese of Arundel & Brighton');
+  });
+
+  it('accepts a full churches array', () => {
+    const result = siteSettingsSchema.safeParse({
+      contact: {
+        churches: [
+          {
+            name: 'Test Church',
+            addressLines: ['1 Test Rd', 'Townsville'],
+            mapsQuery: 'Test Church Townsville',
+          },
+        ],
+      },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.contact.churches).toHaveLength(1);
+    expect(result.data.contact.churches[0].name).toBe('Test Church');
+    expect(result.data.contact.churches[0].addressLines).toHaveLength(2);
+  });
+
+  it('rejects a navigation entry missing href', () => {
+    const result = siteSettingsSchema.safeParse({
+      navigation: { primary: [{ label: 'Bad' }] },
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects an out-of-range postsPerPage', () => {
+    expect(siteSettingsSchema.safeParse({ postsPerPage: 0 }).success).toBe(false);
+    expect(siteSettingsSchema.safeParse({ postsPerPage: 21 }).success).toBe(false);
   });
 });

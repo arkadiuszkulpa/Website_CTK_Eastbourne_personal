@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Card from '../../components/Card.astro';
 import { forNewsletterListing } from '../../content/filters';
 import { isFreshPost } from '../../utils/freshness';
+import { formatDate } from '../../utils/formatDate';
 
 const allNewsletters = await getCollection('posts', forNewsletterListing);
 const newsletters = allNewsletters
@@ -29,7 +30,7 @@ const newsletters = allNewsletters
             <h3>{post.data.title}</h3>
             <div class="newsletter-card__footer">
               <time class="newsletter-card__date" datetime={post.data.date.toISOString()}>
-                {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {formatDate(post.data.date)}
               </time>
               <a
                 href={post.data.attachment!}

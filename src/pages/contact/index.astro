@@ -1,83 +1,60 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { loadSiteSettings } from '../../lib/siteSettings';
 
-const mapsCtk = `https://maps.google.com/?q=Catholic+Church+Christ+King+3+Princes+Road+Langney+Eastbourne+BN23+6HT`;
-const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden+Park+Eastbourne+BN22+9NY`;
+const { contact } = await loadSiteSettings();
+const churches = contact.churches;
+// Free-form maps query → real URL. encodeURIComponent for safety; the live
+// site has historically used `+` for spaces — both are equivalent to Google.
+const mapsLink = (query: string) =>
+  `https://maps.google.com/?q=${encodeURIComponent(query)}`;
 ---
 
 <Base title="Contact Us">
   <h1>Contact Us</h1>
 
   <div class="contact-cards">
-    <section class="card">
-      <h3>Christ the King</h3>
-      <p>
-        Catholic Church of Christ the King<br />
-        3 Princes Rd, Langney<br />
-        Eastbourne BN23 6HT
-      </p>
-      <div class="card__actions">
-        <a
-          class="card__map-link"
-          href={mapsCtk}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open Christ the King location in Google Maps"
-        >
-          <svg
-            class="card__map-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          Location
-        </a>
-      </div>
-    </section>
-
-    <section class="card">
-      <h3>St. Joachim's</h3>
-      <p>
-        St. Joachim's<br />
-        106 Brodrick Road, Hampden Park<br />
-        Eastbourne BN22 9NY
-      </p>
-      <div class="card__actions">
-        <a
-          class="card__map-link"
-          href={mapsStJ}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Open St Joachim's location in Google Maps"
-        >
-          <svg
-            class="card__map-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          Location
-        </a>
-      </div>
-    </section>
+    {churches.map((church) => (
+      <section class="card">
+        <h3>{church.name}</h3>
+        <p>
+          {church.addressLines.map((line, i) => (
+            <>
+              {i > 0 && <br />}
+              {line}
+            </>
+          ))}
+        </p>
+        {church.mapsQuery && (
+          <div class="card__actions">
+            <a
+              class="card__map-link"
+              href={mapsLink(church.mapsQuery)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${church.name} location in Google Maps`}
+            >
+              <svg
+                class="card__map-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              Location
+            </a>
+          </div>
+        )}
+      </section>
+    ))}
 
     <section class="card">
       <h3>Get in Touch</h3>
@@ -99,7 +76,7 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
               d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
             ></path>
           </svg>
-          <a href="tel:01323760048">01323 760048</a>
+          <a href={`tel:${contact.phoneTel}`}>{contact.phoneDisplay}</a>
         </div>
         <div class="card__contact-line">
           <svg
@@ -117,7 +94,7 @@ const mapsStJ = `https://maps.google.com/?q=St+Joachim+106+Brodrick+Road+Hampden
             <rect x="2" y="4" width="20" height="16" rx="2"></rect>
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
           </svg>
-          <a href="mailto:priest.ctk@icloud.com">priest.ctk@icloud.com</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
         </div>
       </div>
     </section>

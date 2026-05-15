@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Button from '../../components/Button.astro';
 import { forLatestDetail } from '../../content/filters';
 import { metaDescriptionFromBody } from '../../utils/excerpt';
+import { formatDate } from '../../utils/formatDate';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', forLatestDetail);
@@ -39,7 +40,7 @@ const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
       <Content />
       <div class="post-meta">
         <time datetime={post.data.date.toISOString()}>
-          {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+          {formatDate(post.data.date)}
         </time>
         {post.data.tags.filter(t => t !== 'newsletter').length > 0 && <span> · {post.data.tags.filter(t => t !== 'newsletter').join(', ')}</span>}
       </div>
