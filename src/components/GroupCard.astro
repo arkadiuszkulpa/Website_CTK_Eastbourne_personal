@@ -1,4 +1,6 @@
 ---
+import Card from './Card.astro';
+
 interface Props {
   title: string;
   description: string;
@@ -31,30 +33,27 @@ const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 ---
 
-<article class="group-card">
+<Card as="article" padding="0" class="group-card">
   {imageSrc ? (
-    <div class="group-card__image group-card__image--photo">
-      <img
-        src={imageSrc}
-        alt={imageAlt || title}
-        class="group-card__img"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
+    <img
+      src={imageSrc}
+      alt={imageAlt || title}
+      class="group-card__img"
+      loading="lazy"
+      decoding="async"
+    />
   ) : (
-    <div class="group-card__image" style={`background: ${style.bg}`} aria-hidden="true">
+    <div style={`background: ${style.bg}`} aria-hidden="true">
       <span class="group-card__icon">{style.emoji}</span>
     </div>
   )}
-  <div class:list={['group-card__content', { 'group-card__content--no-actions': !resolvedHref }]}>
-    <h3 class="group-card__title">{title}</h3>
-    <p class="group-card__desc">{description}</p>
+  <div class="group-card__content">
+    <h3>{title}</h3>
+    <p>{description}</p>
     {resolvedHref && (
-      <div class="group-card__actions">
+      <div>
         <a
           href={resolvedHref}
-          class="group-card__link"
           target={isExternal ? '_blank' : undefined}
           rel={isExternal ? 'noopener noreferrer' : undefined}
         >
@@ -98,160 +97,53 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
       </div>
     )}
   </div>
-</article>
+</Card>
 
 <style>
-  .group-card {
-    display: flex;
-    flex-direction: column;
+  article {
+    margin: 0;
     height: 100%;
-    gap: clamp(0.75rem, 2.25vw, 1.25rem);
-    border-radius: 10px;
-    border: none;
-    box-shadow: 0 6px 22px rgba(44, 59, 42, 0.09), 0 2px 8px rgba(160, 120, 50, 0.06);
-    background: rgba(200, 151, 58, 0.1);
-  }
-
-  .group-card__image {
-    height: clamp(170px, 18vw, 220px);
-    width: 100%;
-    overflow: hidden;
-  }
-
-  .group-card__image:not(.group-card__image--photo) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .group-card__image--photo {
-    background: transparent;
-    padding: 0;
-    border-radius: 10px 10px 0 0;
-  }
-
-  .group-card__image .group-card__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    display: block;
-    border-radius: 0;
-  }
-
-  .group-card__icon {
-    font-size: clamp(2rem, 5vw, 2.75rem);
   }
 
   .group-card__content {
+    display: flex;
+    flex-direction: column;
     flex: 1;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: clamp(0.5rem, 1.5vw, 0.75rem);
-    min-height: 0;
-    padding: 0 clamp(1rem, 2.5vw, 1.25rem) clamp(1rem, 2vw, 1.25rem);
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
   }
 
-  .group-card__content--no-actions {
-    grid-template-rows: auto 1fr;
-  }
-
-  .group-card__title {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(0.9375rem, 1.5vw, 1.125rem);
-    font-weight: 600;
-    color: var(--accent);
-    margin: 0;
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-
-  .group-card__desc {
-    font-family: 'Inter', sans-serif;
-    font-size: 0.9375rem;
-    font-weight: 400;
-    color: var(--muted);
-    line-height: 1.6;
-    margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 8;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  @media (max-width: 47.9375em) {
-    .group-card__image {
-      height: clamp(180px, 48vw, 240px);
-    }
-    .group-card__desc {
-      display: block;
-      overflow: visible;
-      -webkit-line-clamp: unset;
-    }
-  }
-
-  @media (min-width: 48em) {
-    .group-card__image {
-      width: 100%;
-    }
-    .group-card__img {
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .group-card__link {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-end;
-    gap: 0.3rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .group-card__link:hover {
-    color: var(--gold);
-  }
-
-  .group-card__link-icon {
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-  }
-
-  .group-card__link:hover .group-card__link-icon {
-    transform: translateY(-1px);
-  }
-
-  .group-card__actions {
+  .group-card__content > div {
+    margin-top: auto;
     display: flex;
     justify-content: flex-end;
     align-items: flex-end;
   }
 
-  /* Dark mode */
-  :global([data-theme='dark']) .group-card {
-    background: rgba(255, 255, 255, 0.04);
-    box-shadow: none;
+  .group-card__content a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
   }
 
-  :global([data-theme='dark']) .group-card__title {
-    color: var(--text-light);
+  .group-card__content a:hover {
+    color: #755528;
   }
 
-  :global([data-theme='dark']) .group-card__desc {
-    color: var(--text-light);
-    opacity: 0.8;
+  :global([data-theme='dark']) .group-card__content a:hover {
+    color: #C8D4C2;
   }
 
-  :global([data-theme='dark']) .group-card__link {
-    color: var(--gold);
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center;
+    margin: 0;
+  }
+
+  .group-card__icon {
+    font-size: clamp(2rem, 5vw, 2.75rem);
   }
 </style>

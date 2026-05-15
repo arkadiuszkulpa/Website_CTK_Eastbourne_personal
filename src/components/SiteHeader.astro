@@ -596,14 +596,21 @@ const { path, headerClass, logoLight, logoDark, brandAlt, primaryNav } = Astro.p
   [data-theme="dark"] .mega-about-title { color: var(--text-light); }
   .mega-about-desc {
     font-size: 0.75rem;
-    color: var(--text-subtle);
+    color: var(--accent);
+    font-weight: 500;
     font-family: 'Inter', sans-serif;
     line-height: 1.4;
   }
   .mega-about-sub {
     font-size: 0.8rem;
-    color: var(--text-subtle);
+    color: var(--accent);
+    font-weight: 500;
     font-family: 'Inter', sans-serif;
+  }
+  [data-theme="dark"] .mega-about-desc,
+  [data-theme="dark"] .mega-about-sub {
+    color: var(--muted);
+    font-weight: 400;
   }
 
   .mega-empty {

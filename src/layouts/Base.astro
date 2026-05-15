@@ -1,12 +1,11 @@
 ---
 /**
- * Shared page chrome. After the dev-branch refactor this file is a thin
- * wrapper: <head>, the early-paint theme script, and three composed
- * components — <SiteHeader />, <SiteFooter />, <CookieBar />. Everything
- * parish-specific (brand name, diocese, navbar links, footer links, the
- * Facebook URL, the contact email) is read from the `siteSettings`
- * collection so a single JSON edit propagates to every page that uses
- * this layout.
+ * Shared page chrome. After the refactor this file is a thin wrapper:
+ * <head>, the early-paint theme script, and three composed components —
+ * <SiteHeader />, <SiteFooter />, <CookieBar />. Everything parish-specific
+ * (brand name, diocese, navbar links, footer links, the Facebook URL, the
+ * contact email) is read from the `siteSettings` collection so a single
+ * JSON edit propagates to every page that uses this layout.
  *
  * Pages opt in to the diocese-logo footer block with `<Base showDioceseLogo>`
  * instead of importing `<DioceseLogo />` themselves — fewer imports,
@@ -118,13 +117,20 @@ const metaDescription = description ?? identity.description;
     <style is:global>
       /* ── Global resets & typography ─────────────────────────────────────
          Anything that affects every page's body / typography / article
-         content lives here. The header, footer, and cookie banner each
-         own their own <style is:global> in their component file. Theme
-         tokens (`:root`, `[data-theme=dark]`) come from styles/theme.css.
+         content lives here. Header, footer, and cookie banner each own
+         their own <style is:global> in their component file. Theme tokens
+         (`:root`, `[data-theme=dark]`) come from styles/theme.css. The
+         element-level type system (h1..h4, p, li, a, time) is opinionated
+         and parish-branded — pages that need a one-off treatment can still
+         layer on with their own scoped styles.
       */
       [data-theme="dark"] body { color: var(--fg); background: var(--bg); }
-      [data-theme="dark"] p { color: var(--muted); }
-      [data-theme="dark"] h1 { color: var(--gold); }
+      [data-theme="dark"] p, [data-theme="dark"] li { color: #C8D4C2; }
+      [data-theme="dark"] h1 { color: #E8A84A; }
+      [data-theme="dark"] h2 { color: #C8D4C2; }
+      [data-theme="dark"] h3 { color: #e8a84aba; }
+      [data-theme="dark"] h4 { color: #C8D4C2; }
+
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       html {
@@ -147,22 +153,64 @@ const metaDescription = description ?? identity.description;
         font-family: 'Playfair Display', Georgia, serif;
       }
       h1 {
-        color: var(--accent);
-        line-height: 1.2;
+        font-family: 'Poppins', sans-serif;
+        color: #222D22;
+        font-size: clamp(2rem, 0.95rem + 4.5vw, 3.35rem);
+        font-weight: 700;
+        line-height: 1.34;
+        letter-spacing: -0.01em;
         margin: 0;
       }
       .site-main h1 {
         text-align: center;
       }
-      h2 { line-height: 1.3; margin: 0; }
-      h3 { line-height: 1.35; margin: 0; }
-      h4 { margin: 0; }
+      h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #755528;
+        font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+        line-height: 1.3;
+        margin: 0;
+        text-align: center;
+      }
+      h3 {
+        font-family: 'Poppins', sans-serif;
+        color: #2A3A2A;
+        font-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
+        font-weight: 600;
+        line-height: 1.35;
+        margin: 0;
+      }
+      h4 {
+        font-family: 'Poppins', sans-serif;
+        color: #E8A84A;
+        font-size: clamp(0.6875rem, 0.9vw, 0.75rem);
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin: 0;
+      }
 
-      /* ── Typography classes (mobile-first, fluid via clamp).
+      p, li {
+        font-family: 'Inter', sans-serif;
+        color: #6B5744;
+        font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+        font-weight: 400;
+        line-height: 1.65;
+        margin: 0;
+      }
+
+      time {
+        color: #6B5744;
+        font-size: clamp(0.7rem, 0.62rem + 0.25vw, 0.8rem);
+        letter-spacing: 0.04em;
+      }
+      [data-theme='dark'] time { color: #C8D4C2; }
+
+      /* ── Typography utility classes (mobile-first, fluid via clamp).
          Apply explicitly to elements: .t-h1/.t-h2/.t-h3 for headings,
-         .t-body for body copy, .t-lead for intro paragraphs, .t-meta for small/meta text. */
-      /* Mobile baseline matches iOS Human Interface Guidelines (Dynamic Type, "Large").
-         Large Title 34 / Title1 28 / Title2 22 / Title3 20 / Body 17 / Footnote 13. */
+         .t-body for body copy, .t-lead for intro paragraphs, .t-meta for small/meta text.
+         Mobile baseline matches iOS Human Interface Guidelines (Dynamic Type, "Large").
+         Large Title 34 / Title1 28 / Title2 22 / Title3 ~22px mobile → max 26px / Body 17 / Footnote 13. */
       .t-h1 {
         font-size: clamp(2.125rem, 1.6rem + 1.75vw, 3rem);
         line-height: 1.2;
@@ -170,10 +218,12 @@ const metaDescription = description ?? identity.description;
       .t-h2 {
         font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
         line-height: 1.3;
+        margin: 0;
       }
       .t-h3 {
-        font-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.75rem);
+        font-size: var(--type-h3-size);
         line-height: 1.35;
+        margin: 0;
       }
       .t-body {
         font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
@@ -210,7 +260,15 @@ const metaDescription = description ?? identity.description;
           border-radius: 12px;
         }
       }
-      a { color: var(--accent); }
+      a {
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(0.875rem, 0.82rem + 0.25vw, 1rem);
+        font-weight: 600;
+        color: #222D22;
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      [data-theme="dark"] a { color: #E8A84A; }
 
       /* ── Fluid media: never overflow container ── */
       img:not(.group-card__img):not(.brand-logo), picture, video {
@@ -219,7 +277,7 @@ const metaDescription = description ?? identity.description;
       }
       .group-card__img {
         max-width: 100%;
-        height: 100%;
+        height: auto;
       }
 
       .site-main {
@@ -234,7 +292,7 @@ const metaDescription = description ?? identity.description;
         display: flex;
         flex-direction: column;
         gap: clamp(2rem, 4vw, 3rem);
-        padding-block: clamp(1.5rem, 3vw, 2.5rem);
+        padding-block: clamp(3rem, 6vw, 5rem);
       }
       .site-main > * {
         margin-block: 0;
@@ -261,30 +319,11 @@ const metaDescription = description ?? identity.description;
       html[data-theme='dark'] .diocese-logo__img {
         mix-blend-mode: normal;
         opacity: 1;
-        filter: contrast(1.08) brightness(1.03);
+        filter: var(--diocese-logo-filter);
       }
 
       @media (max-width: 22.5em) {
         .site-main { padding-inline: 1rem; }
-      }
-
-      .newsletter-list { list-style: none; padding: 0; }
-      .newsletter-list li {
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .pdf-link {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        margin-left: 0.75rem;
-        padding: 0.4rem 0.6rem;
-        font-size: 0.9rem;
-        border-radius: 4px;
-      }
-      .pdf-link:focus-visible {
-        outline: 2px solid var(--gold);
-        outline-offset: 2px;
       }
     </style>
 

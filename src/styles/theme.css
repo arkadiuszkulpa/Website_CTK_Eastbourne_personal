@@ -25,29 +25,23 @@
   --dark-bg: #2C3B2A;
   --gold: #C8973A;
   --gold-light: #F5E6C8;
-  --secondary: #4A6741;
   --brown: #8C6B3E;
   --text-light: #FAF6EF;
-  --text-nav: #6B5744;
   --text-footer: #6B5744;
   --text-footer-link: #B8872A;
   --text-copyright: #8C6B3E;
-  --border-dark: #4A6741;
   --divider-dark: #8C6B3E;
-  --overlay-soft: rgba(44,59,42,0.08);
   --text-subtle: #9B8B7A;
-  --text-diocese-tagline: var(--brown);
   --overlay-accent-08: rgba(42,58,42,0.08);
-  --overlay-accent-15: rgba(42,58,42,0.15);
   --overlay-accent-18: rgba(42,58,42,0.18);
   --overlay-white-07: rgba(255,255,255,0.07);
   --overlay-white-08: rgba(255,255,255,0.08);
   --overlay-white-12: rgba(255,255,255,0.12);
-  --overlay-white-14: rgba(255,255,255,0.14);
   /* News carousel / gold-tint cards — same tokens as .snap-section --sl-* on home */
-  --news-card-title: #2c241c;
   --news-card-body: #3d3429;
   --news-card-meta: #5a4838;
+  /* All `h3` / `.t-h3`: ~22px (1.375rem) floor on mobile → max 26px (1.625rem) */
+  --type-h3-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
 }
 
 /* ── Dark mode ── */
@@ -63,26 +57,20 @@
   --dark-bg: #222D22;
   --gold: #E8A84A;
   --gold-light: #3D3020;
-  --secondary: #4A6741;
   --brown: #A07848;
   --text-light: #C8D4C2;
-  --text-nav: #8FA88A;
   --text-footer: #8FA88A;
   --text-footer-link: #A07840;
   --text-copyright: #A8BFA5;
-  --border-dark: #3D5040;
   --divider-dark: #3D5040;
-  --overlay-soft: rgba(255,255,255,0.08);
   --text-subtle: #5C7A58;
-  --text-diocese-tagline: #B9CEB4;
+  /* Footer diocese raster: darken toward paragraph copy (--muted) */
+  --diocese-logo-filter: brightness(0.68) contrast(1.12) saturate(0.82);
   --overlay-accent-08: rgba(255,255,255,0.07);
-  --overlay-accent-15: rgba(255,255,255,0.14);
   --overlay-accent-18: rgba(255,255,255,0.12);
   --overlay-white-07: rgba(255,255,255,0.07);
   --overlay-white-08: rgba(255,255,255,0.08);
   --overlay-white-12: rgba(255,255,255,0.12);
-  --overlay-white-14: rgba(255,255,255,0.14);
-  --news-card-title: var(--text-light);
   --news-card-body: var(--fg);
   --news-card-meta: rgba(245, 240, 232, 0.78);
 }

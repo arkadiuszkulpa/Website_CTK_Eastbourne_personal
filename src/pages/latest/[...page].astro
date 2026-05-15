@@ -65,16 +65,16 @@ const { page, allTags = [], activeTag = '' } = Astro.props;
 ---
 
 <Base title="Parish Posts">
-  <h1 class="t-h1">Parish Posts</h1>
+  <h1>Parish Posts</h1>
 
   {activeTag ? (
-    <p class="t-body page-desc">
+    <p>
       Browsing posts from the <strong class="tag-name">"{activeTag}"</strong> category, newest first.
       Select a different category using the Filter button, or{' '}
-      <a href="/latest/" class="desc-link">all parish posts</a>.
+      <a href="/latest/">all parish posts</a>.
     </p>
   ) : (
-    <p class="t-body page-desc">
+    <p>
       Stay informed with everything happening at our Churches. Posts are listed from newest to oldest. Please use the Filter button on the right to find a specific category.
     </p>
   )}
@@ -82,7 +82,7 @@ const { page, allTags = [], activeTag = '' } = Astro.props;
   <PostsToolbar availableTags={allTags} activeTag={activeTag} />
 
   {page.data.length === 0 ? (
-    <p class="t-body empty-state">No posts found{activeTag ? ` with tag "${activeTag}"` : ''}.</p>
+    <p>No posts found{activeTag ? ` with tag "${activeTag}"` : ''}.</p>
   ) : (
     <>
       <LatestPostList posts={page.data} />
@@ -99,7 +99,6 @@ const { page, allTags = [], activeTag = '' } = Astro.props;
 <style>
   .page-desc {
     color: var(--muted);
-    margin-bottom: 1.5rem;
     line-height: 1.7;
   }
 
@@ -113,21 +112,21 @@ const { page, allTags = [], activeTag = '' } = Astro.props;
     color: var(--text-light);
   }
 
-  .desc-link {
+  p a {
     color: var(--accent);
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
-  .desc-link:hover {
+  p a:hover {
     color: var(--gold);
   }
 
-  :global([data-theme='dark']) .desc-link {
+  :global([data-theme='dark']) p a {
     color: var(--text-light);
   }
 
-  :global([data-theme='dark']) .desc-link:hover {
+  :global([data-theme='dark']) p a:hover {
     color: var(--gold);
   }
 
@@ -135,9 +134,5 @@ const { page, allTags = [], activeTag = '' } = Astro.props;
     text-align: center;
     padding: 2rem 0;
     color: var(--muted);
-  }
-
-  :global(.pagination-nav) {
-    margin-top: 3rem;
   }
 </style>

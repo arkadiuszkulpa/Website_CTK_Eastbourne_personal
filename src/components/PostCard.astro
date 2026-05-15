@@ -18,52 +18,29 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
 ---
 
 <article class="post-card">
-  <a href={href} class="post-card__link">
-    {isFresh && (
-      <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
-    )}
-    <div class="post-content">
-      {displayTags.length > 0 && (
-        <div class="post-tags" aria-label="Post tags">
-          {displayTags.map((tag) => (
-            <span class="post-tag">{tag}</span>
-          ))}
-        </div>
-      )}
-
-      <h2 class="t-h2 post-card__title">
-        {post.data.title}
-      </h2>
-
-      {excerpt ? <p class="post-card__excerpt">{excerpt}</p> : null}
-
-      <div class="post-card__footer">
-        <p class="t-meta meta">
-          <time datetime={post.data.date.toISOString()}>{dateLabel}</time>
-        </p>
-        <span class="post-card__footer-cta">
-          <svg
-            class="post-card__footer-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="7" y1="7" x2="17" y2="7"></line>
-            <line x1="7" y1="11" x2="17" y2="11"></line>
-            <line x1="7" y1="15" x2="13" y2="15"></line>
-          </svg>
-          Read more
-        </span>
+  {isFresh && (
+    <span class="new-flag" data-fresh-since={post.data.date.toISOString()}>New</span>
+  )}
+  <div class="post-content">
+    {displayTags.length > 0 && (
+      <div class="post-tags" aria-label="Post tags">
+        {displayTags.map((tag) => (
+          <span class="post-tag">{tag}</span>
+        ))}
       </div>
+    )}
+
+    <h3>{post.data.title}</h3>
+
+    {excerpt ? <p>{excerpt}</p> : null}
+
+    <div class="post-card__footer">
+      <time datetime={post.data.date.toISOString()}>{dateLabel}</time>
+      <a href={href}>
+        More<span class="post-card__footer-arrow" aria-hidden="true">→</span>
+      </a>
     </div>
-  </a>
+  </div>
 </article>
 
 <style>
@@ -74,16 +51,7 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    height: 100%;
-  }
-
-  .post-card__link {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: var(--news-card-body);
-    outline: none;
-    height: 100%;
+    flex: 1;
   }
 
   .post-content {
@@ -91,8 +59,9 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    gap: 0.625rem;
+    gap: 1rem;
     padding: clamp(0.875rem, 2.2vw, 1.25rem);
+    color: var(--news-card-body);
   }
 
   .post-tags {
@@ -123,13 +92,9 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     background: rgba(255, 255, 255, 0.12);
   }
 
-  .post-card__title {
-    margin: 0;
-    line-height: 1.35;
-    color: var(--news-card-title);
-    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  .post-content h3 {
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -162,11 +127,7 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
     color: #2A1F12;
   }
 
-  .post-card__excerpt {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: var(--muted);
+  .post-content > p {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -176,49 +137,37 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
   .post-card__footer {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
     margin-top: auto;
   }
 
-  .post-card .meta {
-    color: var(--news-card-meta);
-    margin: 0;
-    font-size: 0.65rem;
-    letter-spacing: 0.04em;
+  .post-card__footer time {
     flex-shrink: 0;
   }
 
-  .post-card__footer-cta {
+  .post-card__footer a {
     display: inline-flex;
-    align-self: flex-end;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: none;
-    transition: color 0.2s ease;
-    line-height: 1.3;
+    gap: 0.25rem;
   }
 
-  .post-card__footer-icon {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
+  .post-card__footer-arrow {
+    display: inline-block;
     transition: transform 0.2s ease;
   }
 
-  .post-card__link:hover .post-card__footer-cta {
-    color: var(--gold);
+  .post-card__footer a:hover {
+    color: #755528;
   }
 
-  .post-card__link:hover .post-card__footer-icon {
-    transform: translateY(-2px);
+  :global([data-theme='dark']) .post-card__footer a:hover {
+    color: #C8D4C2;
   }
 
-  :global([data-theme='dark']) .post-card__footer-cta {
-    color: var(--gold);
+  .post-card__footer a:hover .post-card__footer-arrow {
+    transform: translateX(3px);
   }
+
 </style>
