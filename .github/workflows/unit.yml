@@ -1,0 +1,92 @@
+name: unit
+
+# Fast checks for the Astro side of the repo (unit tests + build smoke).
+# No secrets needed, no live worker — safe to run on every PR including from
+# forks. The two jobs run in parallel; either failing fails the workflow.
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+    # CMS content edits don't change Astro types, build config, or test
+    # code — they can't break the unit/build jobs in any way Cloudflare's
+    # own build wouldn't also catch. Skip the workflow for content-only
+    # pushes (editor saves and media uploads). Mixed pushes still run.
+    paths-ignore:
+      - 'src/content/**'
+      - 'public/uploads/**'
+  workflow_dispatch:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: unit-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run unit tests
+        run: npm run test:unit
+
+  build:
+    # Build smoke test: catches Zod schema breakages, content-collection
+    # misconfig, broken page imports, and admin/config.yml generation
+    # failures — all before they hit Cloudflare's build of dev or main.
+    runs-on: ubuntu-latest
+    concurrency:
+      group: build-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      # build-admin-config.mjs reads this to pick a target branch. Mirrors
+      # what Cloudflare sets in production CI; for feature branches not in
+      # branchPolicy this exercises the inert-mode path, which still builds
+      # cleanly.
+      WORKERS_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Build the site
+        run: npm run build
+      - name: Verify expected pages were built
+        run: |
+          set -euo pipefail
+          missing=()
+          for path in \
+            dist/index.html \
+            dist/latest/index.html \
+            dist/newsletter/index.html \
+            dist/admin/index.html \
+            dist/admin/config.yml
+          do
+            [ -f "$path" ] || missing+=("$path")
+          done
+          # Individual post pages live at dist/latest/<slug>/index.html
+          # (status=published, not tagged newsletter) or under
+          # dist/newsletter/<slug>/ (newsletter tag + attachment). The repo
+          # always has at least one post in some published state, so an
+          # empty subtree across both means the content collection failed
+          # to render even though Astro reported success.
+          post_dirs=0
+          for parent in dist/latest dist/newsletter; do
+            [ -d "$parent" ] || continue
+            count=$(find "$parent" -mindepth 1 -maxdepth 1 -type d ! -name archive | wc -l)
+            post_dirs=$((post_dirs + count))
+          done
+          if [ "$post_dirs" -lt 1 ]; then
+            missing+=("post pages (no <slug>/ dirs under dist/latest or dist/newsletter)")
+          fi
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "Build smoke failed — missing expected output:" >&2
+            printf '  - %s\n' "${missing[@]}" >&2
+            exit 1
+          fi
+          echo "Build smoke OK ($post_dirs post directories rendered)."

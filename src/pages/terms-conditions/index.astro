@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Terms & Conditions">
+<Base title="Terms & Conditions" showDioceseLogo>
   <h1>Terms &amp; Conditions</h1>
 
   <p>The information published on the parishes of Christ the King Catholic Church, Eastbourne, and St. Joachim Catholic Church, Hampden Park website is provided as a service to users, to be used for informational purposes only.</p>
@@ -48,24 +48,14 @@ import Base from '../../layouts/Base.astro';
     <li>These terms shall be governed by and interpreted in accordance with the laws of England and Wales.</li>
   </ol>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
-    </a>
-  </div>
 </Base>
 
 <style>
   ol { padding-left: 1.25rem; }
   ol li { margin-bottom: 0.75rem; }
   ol li p { margin: 0.5rem 0; }
-  h2 { margin-top: 2rem; }
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+  h2 {
+    margin: 0;
+    padding: 0;
   }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
 </style>

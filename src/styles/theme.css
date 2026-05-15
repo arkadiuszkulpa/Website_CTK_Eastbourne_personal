@@ -1,0 +1,76 @@
+/* Theme tokens — the single home for every colour, surface, and breakpoint
+   width the rest of the site references via `var(--…)`. Lifted out of
+   `Base.astro` so the chrome components (`SiteHeader`, `SiteFooter`,
+   `CookieBar`) and any future "modify page elements" feature can read the
+   same palette without touching the layout file.
+
+   Breakpoints are em-based (MDN-recommended); duplicated as literals inside
+   @media rules elsewhere because media queries can't reference custom
+   properties. Read them in JS via getComputedStyle if you ever need the
+   numeric value at runtime. */
+
+:root {
+  --bp-tablet: 48em;   /* 768px @ default 16px root */
+  --bp-desktop: 64em;  /* 1024px @ default 16px root */
+
+  --fg: #3D2B1A;
+  --muted: #6B5744;
+  --accent: #2C3B2A;
+  --bg: #EDE3D4;
+  --bg-surface: #FAF6EF;
+  --bg-section: #E3D6BF;
+  --bg-tag: #DDD1BC;
+  --border: #C9BBA2;
+  --max: 72ch;
+  --dark-bg: #2C3B2A;
+  --gold: #C8973A;
+  --gold-light: #F5E6C8;
+  --brown: #8C6B3E;
+  --text-light: #FAF6EF;
+  --text-footer: #6B5744;
+  --text-footer-link: #B8872A;
+  --text-copyright: #8C6B3E;
+  --divider-dark: #8C6B3E;
+  --text-subtle: #9B8B7A;
+  --overlay-accent-08: rgba(42,58,42,0.08);
+  --overlay-accent-18: rgba(42,58,42,0.18);
+  --overlay-white-07: rgba(255,255,255,0.07);
+  --overlay-white-08: rgba(255,255,255,0.08);
+  --overlay-white-12: rgba(255,255,255,0.12);
+  /* News carousel / gold-tint cards — same tokens as .snap-section --sl-* on home */
+  --news-card-body: #3d3429;
+  --news-card-meta: #5a4838;
+  /* All `h3` / `.t-h3`: ~22px (1.375rem) floor on mobile → max 26px (1.625rem) */
+  --type-h3-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
+}
+
+/* ── Dark mode ── */
+[data-theme="dark"] {
+  --fg: #C8D4C2;
+  --muted: #8FA88A;
+  --accent: #3D5040;
+  --bg: #2A3A2A;
+  --bg-surface: #1F2A1F;
+  --bg-section: #324532;
+  --bg-tag: #1A241A;
+  --border: #3D5040;
+  --dark-bg: #222D22;
+  --gold: #E8A84A;
+  --gold-light: #3D3020;
+  --brown: #A07848;
+  --text-light: #C8D4C2;
+  --text-footer: #8FA88A;
+  --text-footer-link: #A07840;
+  --text-copyright: #A8BFA5;
+  --divider-dark: #3D5040;
+  --text-subtle: #5C7A58;
+  /* Footer diocese raster: darken toward paragraph copy (--muted) */
+  --diocese-logo-filter: brightness(0.68) contrast(1.12) saturate(0.82);
+  --overlay-accent-08: rgba(255,255,255,0.07);
+  --overlay-accent-18: rgba(255,255,255,0.12);
+  --overlay-white-07: rgba(255,255,255,0.07);
+  --overlay-white-08: rgba(255,255,255,0.08);
+  --overlay-white-12: rgba(255,255,255,0.12);
+  --news-card-body: var(--fg);
+  --news-card-meta: rgba(245, 240, 232, 0.78);
+}

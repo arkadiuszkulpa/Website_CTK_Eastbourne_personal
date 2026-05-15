@@ -1,0 +1,104 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+---
+
+<Base title="Parish Churches" description="We are a Catholic community of two churches: Christ the King in Langney and St Joachim's in Hampden Park, Eastbourne." showDioceseLogo>
+  <h1>Parish Churches</h1>
+  <div class="churches-grid">
+    <Card hover={false} padding="1.5rem" class="church-card church-card--ctk">
+      <h3>The Church of Christ the King</h3>
+      <p>The Langney area of Eastbourne</p>
+      <div class="church-images">
+        <img src="/uploads/about/ctk-exterior-panorama.jpg" alt="Christ the King church exterior panorama" width="1024" height="239" loading="lazy" decoding="async" />
+        <img src="/uploads/about/ctk-exterior-2.jpg" alt="Christ the King church exterior" width="768" height="629" loading="lazy" decoding="async" />
+        <img src="/uploads/about/ctk-altar.jpg" alt="Christ the King church altar" width="326" height="486" loading="lazy" decoding="async" />
+      </div>
+    </Card>
+
+    <Card hover={false} padding="1.5rem" class="church-card church-card--sj">
+      <h3>The Church of St. Joachim</h3>
+      <p>The Hampden Park area of Eastbourne</p>
+      <div class="church-images">
+        <img src="/uploads/about/sj-exterior.jpg" alt="St Joachim church exterior" width="768" height="500" loading="lazy" decoding="async" />
+        <img src="/uploads/about/sj-interior.jpg" alt="St Joachim church interior" width="911" height="634" loading="lazy" decoding="async" />
+      </div>
+    </Card>
+  </div>
+  <p>If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
+
+</Base>
+
+<style>
+  .churches-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .churches-grid ~ p a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+  .churches-grid ~ p a:hover,
+  .churches-grid ~ p a:focus-visible {
+    color: #755528;
+  }
+
+  :global([data-theme="dark"]) .churches-grid ~ p a {
+    color: var(--gold);
+  }
+  :global([data-theme="dark"]) .churches-grid ~ p a:hover,
+  :global([data-theme="dark"]) .churches-grid ~ p a:focus-visible {
+    color: #C8D4C2;
+  }
+  .church-card {
+    border: 1px solid rgba(200, 151, 58, 0.35);
+  }
+
+  :global([data-theme=”dark”]) .church-card {
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .churches-grid h2 {
+    margin: 0 0 0.4rem;
+    text-align: center;
+    color: var(--fg);
+  }
+
+  :global([data-theme="dark"]) .churches-grid h2 {
+    color: var(--text-light);
+  }
+
+  :global(.church-card) h3 {
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  :global(.church-card) p {
+    text-align: center;
+    margin: 0 0 2rem;
+  }
+
+  .church-images {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .church-images img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 47.9375em) {
+    .churches-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

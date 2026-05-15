@@ -1,0 +1,106 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+---
+
+<Base title="Parish Hall Bookings" description="Book the parish hall at Christ the King, Eastbourne. Contact us for availability and pricing." showDioceseLogo>
+  <h1>Parish Hall Bookings</h1>
+
+  <p>The parish hall at Christ the King is available to hire for a wide range of events and activities. It is a popular venue so please give as much notice as possible to avoid disappointment.</p>
+
+  <div class="booking-info">
+    <Card hover={false} class="info-card">
+      <h3>Contact</h3>
+      <p>For enquiries and bookings:</p>
+      <a href="tel:01323760257" class="info-card__action">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>01323 760257</span>
+      </a>
+    </Card>
+
+    <Card hover={false} class="info-card">
+      <h3>Pricing</h3>
+      <ul class="info-card__list">
+        <li>£20 per hour</li>
+        <li>+ £1.50 per hour for insurance (unless you have your own public liability cover)</li>
+        <li>A deposit is required to confirm your booking</li>
+      </ul>
+    </Card>
+
+    <Card hover={false} class="info-card">
+      <h3>Conditions of Hire</h3>
+      <p>Before booking, please read our <a href="/parish-hall-bookings/">Conditions of Hire</a>. You will be asked to confirm that you have read and agreed to these conditions when your booking is confirmed.</p>
+    </Card>
+  </div>
+
+  <p>If you have any other questions, please <a href="/contact/">contact us</a>.</p>
+
+</Base>
+
+<style>
+  .booking-info {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin: 2rem 0;
+  }
+
+  @media (min-width: 48em) {
+    .booking-info {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .booking-info {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  :global(.info-card) {
+    gap: 0.625rem;
+  }
+
+  .info-card__list {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .info-card__list li {
+    margin-bottom: 0.5rem;
+    line-height: inherit;
+  }
+
+  .info-card__list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .info-card__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  p a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  p a:hover,
+  p a:focus-visible {
+    color: #755528;
+  }
+
+  :global([data-theme="dark"]) p a {
+    color: var(--gold);
+  }
+
+  :global([data-theme="dark"]) p a:hover,
+  :global([data-theme="dark"]) p a:focus-visible {
+    color: #C8D4C2;
+  }
+</style>

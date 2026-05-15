@@ -1,0 +1,56 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Card from './Card.astro';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="latest-list">
+  {
+    posts.map((post) => (
+      <Card as="li" padding="0" class="latest-list__item">
+        <PostCard post={post} />
+      </Card>
+    ))
+  }
+</ul>
+
+<style>
+  .latest-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 48em) {
+    .latest-list {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .latest-list {
+      gap: 1.5rem;
+    }
+  }
+
+  .latest-list__item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .latest-list__item :global(.post-card) {
+    border-bottom: none;
+    padding: 0;
+  }
+
+</style>

@@ -1,27 +1,31 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import GroupCard from '../components/GroupCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { loadSiteSettings } from '../lib/siteSettings';
 
-const allPosts = await getCollection('posts', ({ data }) => data.status === 'published');
+const { identity } = await loadSiteSettings();
+
+const allPosts = await getCollection('posts', ({ data }) => data.status === 'published' && !data.tags.includes('newsletter'));
 const sortByDate = <T extends { data: { date: Date } }>(arr: T[]) =>
   arr.slice().sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const latestPosts = sortByDate(allPosts).slice(0, 3);
+const latestPosts = sortByDate(allPosts).slice(0, 4);
 
 const homepageEntry = await getEntry('homepage', 'index');
 const heroImage = homepageEntry?.data.heroImage ?? '';
+const parishGroups = homepageEntry?.data.groups ?? [];
 
-const allNewsletters = await getCollection('newsletters', ({ data }) => !data.draft);
+const allNewsletters = await getCollection('posts', ({ data }) => data.status === 'published' && data.tags.includes('newsletter'));
 const latestNewsletter = sortByDate(allNewsletters)[0];
 
-type NewsletterEntry = typeof latestNewsletter;
-type PostEntry = (typeof latestPosts)[0];
-type Slide = { type: 'newsletter'; item: NewsletterEntry } | { type: 'post'; item: PostEntry };
+type HomepageSlide = { item: CollectionEntry<'posts'> };
 
-const slides: Slide[] = [
-  latestNewsletter ? { type: 'newsletter' as const, item: latestNewsletter } : null,
-  ...latestPosts.map(p => ({ type: 'post' as const, item: p })),
-].filter((s): s is Slide => s !== null);
+const slides: HomepageSlide[] = [
+  latestNewsletter ? { item: latestNewsletter } : null,
+  ...latestPosts.map((p) => ({ item: p })),
+].filter((s): s is HomepageSlide => s !== null);
 // Feature flag: SITE_MODE=legacy → redirect "/" to the recovered archive at /legacy/.
 // Only honoured on the main production branch; dev/preview builds always render the
 // new home regardless of SITE_MODE (the env var is set globally on Cloudflare).
@@ -29,95 +33,101 @@ const buildBranch = import.meta.env.WORKERS_CI_BRANCH ?? import.meta.env.CF_PAGE
 if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   return Astro.redirect('/legacy/');
 }
+
 ---
 
-<Base title="Home" heroImage={heroImage}>
+<Base
+  title="Home"
+  headerClass="home-header"
+  footerClass="home-footer"
+>
   <section slot="hero" class="hero">
-    <div class="hero__split">
-      <div class="hero__left">
-        <div class="hero__left-inner">
-          <p class="hero__diocese">Diocese of Arundel &amp; Brighton</p>
-          <h1 class="hero__title">Christ the King</h1>
-          <p class="hero__location">Eastbourne</p>
-          <div class="hero__divider"></div>
-          <p class="hero__desc">A Roman Catholic parish in the Diocese of Arundel &amp; Brighton. You are most welcome here.</p>
-          <div class="hero__buttons">
-            <a href="#calendar" class="btn btn--dark">Calendar</a>
-          </div>
-        </div>
-      </div>
-      {heroImage && (
-        <div class="hero__right">
-          <img
-            src={heroImage}
-            alt="Christ the King Catholic Church Eastbourne"
-            class="hero__photo"
-            fetchpriority="high"
-          />
-          <div class="hero__photo-gradient"></div>
-        </div>
-      )}
-    </div>
+    {/* Diocese + location read from siteSettings; the title keeps its
+        bespoke mobile-only break (a visual concern that doesn't model
+        cleanly as plain text) — see identity.heroTitle in schemas.ts. */}
+    <h4>{identity.heroDiocese}</h4>
+    <h1>The parish of <br class="hero__title-br hero__title-br--mobile-only" aria-hidden="true" />Christ the King<br />with St. Joachim's</h1>
+    <h4>{identity.heroLocation}</h4>
   </section>
 
-  <section class="snap-section" aria-label="Latest parish posts">
-    <h2 class="section-heading">Latest posts</h2>
-    <div class="snap-track" id="snap-track" role="list">
-      {slides.length === 0 ? (
-        <article class="snap-slide news-card" role="listitem">
-          <div class="card-link">
-            <span class="card-tag">Coming soon</span>
-            <h3>New content on its way</h3>
-            <p class="card-body">
-              Fresh news and newsletters will be appearing here shortly.
-              Visit the <a href="/news/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
-            </p>
-          </div>
-        </article>
-      ) : slides.map((slide, i) => (
-        slide.type === 'newsletter' ? (
-          <article class="snap-slide news-card newsletter-card" id={`snap-slide-${i}`} role="listitem">
-            <a href="/newsletter/" class="card-link">
-              <span class="card-tag newsletter-tag">Newsletter</span>
-              <h3>This week's newsletter is out</h3>
-              <time datetime={slide.item.data.date.toISOString()}>
-                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </time>
-              <span class="read-more">Read Newsletter →</span>
-            </a>
-          </article>
-        ) : (
-          <article class="snap-slide news-card" id={`snap-slide-${i}`} role="listitem">
-            <a href={`/news/${slide.item.slug}`} class="card-link">
-              {slide.item.data.tags.length > 0 && (
-                <span class="card-tag">{slide.item.data.tags[0]}</span>
-              )}
-              <h3>{slide.item.data.title}</h3>
-              <time datetime={slide.item.data.date.toISOString()}>
-                {slide.item.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </time>
-              <span class="read-more">Read more →</span>
-            </a>
-          </article>
-        )
+  {/* Get Involved: `homepage.groups` from CMS */}
+  {parishGroups.length > 0 && (
+  <section class="groups-section">
+    <h2>Get Involved</h2>
+    <p>Join one of our parish groups and deepen your faith</p>
+    <div class="groups-grid">
+      {parishGroups.map((group, i) => (
+        <GroupCard
+          key={`${group.title}-${i}`}
+          title={group.title}
+          icon={group.icon}
+          description={group.description}
+          contact={group.contact}
+          contactLabel={group.contactLabel}
+          linkHref={group.linkHref}
+          imageSrc={group.imageSrc}
+          imageAlt={group.imageAlt}
+        />
       ))}
     </div>
+  </section>
+  )}
 
-    {slides.length > 1 && (
-      <div class="snap-dots" id="snap-dots" role="tablist" aria-label="Slide navigation">
-        {slides.map((_, i) => (
-          <button
-            class={`snap-dot${i === 0 ? ' active' : ''}`}
-            role="tab"
-            aria-label={`Go to slide ${i + 1}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-          ></button>
-        ))}
+  <section
+    class="snap-section"
+    id="latest-posts"
+    aria-label="Latest parish posts"
+    aria-roledescription="carousel"
+  >
+    <div class="snap-inner">
+      <h2>Latest News</h2>
+      <p id="snap-carousel-status" class="snap-carousel-status" aria-live="polite" aria-atomic="true"></p>
+      <div class="slider-wrapper">
+        <div class="snap-track">
+          <div class="snap-track__scroller" id="snap-track" role="list">
+          {slides.length === 0 ? (
+            <div class="snap-slide snap-slide--empty" role="listitem">
+              <div class="snap-empty-card">
+                <p>Coming soon</p>
+                <h3>New content on its way</h3>
+                <p>
+                  Fresh news and newsletters will be appearing here shortly.
+                  Visit the <a href="/latest/">News</a> and <a href="/newsletter/">Newsletters</a> pages to stay up to date.
+                </p>
+              </div>
+            </div>
+          ) : slides.map((slide, i) => (
+            <div
+              class="snap-slide"
+              id={`snap-slide-${i}`}
+              role="listitem"
+            >
+              <PostCard post={slide.item} />
+            </div>
+          ))}
+          </div>
+        </div>
       </div>
-    )}
-
-    <div class="snap-footer">
-      <a href="/news/" class="btn btn--dark">See all posts</a>
+      {slides.length > 1 && (
+        <div class="snap-controls" id="snap-controls">
+          <button class="snap-arrow snap-arrow--prev" id="snap-prev" type="button" aria-label="Previous slide" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="snap-dots" id="snap-dots" role="group" aria-label="Slides">
+            {slides.map((_, i) => (
+              <button
+                type="button"
+                class:list={['snap-dot', { active: i === 0 }]}
+                aria-label={`Go to slide ${i + 1} of ${slides.length}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              ></button>
+            ))}
+          </div>
+          <button class="snap-arrow snap-arrow--next" id="snap-next" type="button" aria-label="Next slide">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      )}
     </div>
   </section>
 </Base>
@@ -125,553 +135,755 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
 <script>
   const track = document.getElementById('snap-track') as HTMLElement | null;
   const slides = track?.querySelectorAll<HTMLElement>('.snap-slide');
-  const dots = document.querySelectorAll<HTMLElement>('#snap-dots .snap-dot');
+  const dots = document.querySelectorAll<HTMLButtonElement>('#snap-dots .snap-dot');
+  const prevBtn = document.getElementById('snap-prev') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('snap-next') as HTMLButtonElement | null;
   const section = track?.closest<HTMLElement>('.snap-section');
+  const statusEl = document.getElementById('snap-carousel-status');
 
   if (track && slides?.length && section) {
     const total = slides.length;
     let current = 0;
-    let autoplayInterval: ReturnType<typeof setInterval> | null = null;
-    let resumeTimeout: ReturnType<typeof setTimeout> | null = null;
-    let interacting = false;
-    let navigating = false;  // true when goTo triggered scroll (not a swipe)
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const desktopFull = window.matchMedia('(min-width: 1024px)');
+    let navigating = false;
+    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = reducedMotionMq.matches;
+    reducedMotionMq.addEventListener('change', () => {
+      reducedMotion = reducedMotionMq.matches;
+    });
+    const desktopFull = window.matchMedia('(min-width: 64em)');
+    const tabletOnly = window.matchMedia('(min-width: 48em) and (max-width: 63.9375em)');
 
     function isFullDesktop() { return desktopFull.matches; }
+    function shouldCenterSlides() { return tabletOnly.matches; }
 
-    // Scroll to slide + immediately set active state
+    /** Distance from slide centre to track viewport centre — works for both start-snap (phone) and centre-snap (tablet). */
+    function slideCentreDist(s: HTMLElement) {
+      const trackRect = track.getBoundingClientRect();
+      const slideRect = s.getBoundingClientRect();
+      const slideCenter = slideRect.left + slideRect.width / 2;
+      const viewportCenter = trackRect.left + trackRect.width / 2;
+      return Math.abs(slideCenter - viewportCenter);
+    }
+
     function goTo(i: number) {
-      const idx = (i + total) % total;
+      const idx = Math.max(0, Math.min(total - 1, i));
       setActive(idx);
-      navigating = true;  // block scroll listener from overriding
-      track.scrollTo({ left: slides[idx].offsetLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
+      navigating = true;
+      const slide = slides[idx];
+      const behavior = reducedMotion ? 'auto' : 'smooth';
+      let inline: ScrollLogicalAlignment = 'start';
+      if (isFullDesktop()) {
+        inline = 'start';
+      } else if (shouldCenterSlides()) {
+        inline = 'center';
+      }
+      slide.scrollIntoView({
+        inline,
+        block: 'nearest',
+        behavior,
+      });
     }
 
-    function startAutoplay() {
-      if (reducedMotion || isFullDesktop()) return;
-      if (autoplayInterval) clearInterval(autoplayInterval);
-      autoplayInterval = setInterval(() => goTo(current + 1), 5000);
-    }
-
-    function stopAutoplay() {
-      if (autoplayInterval) { clearInterval(autoplayInterval); autoplayInterval = null; }
-    }
-
-    function scheduleResume() {
-      if (reducedMotion || isFullDesktop()) return;
-      if (resumeTimeout) clearTimeout(resumeTimeout);
-      resumeTimeout = setTimeout(() => { interacting = false; startAutoplay(); }, 8000);
-    }
-
-    // Activate a slide + its dot explicitly
     function setActive(i: number) {
       current = i;
-      slides.forEach((s, j) => {
-        s.classList.toggle('is-focused', j === i);
-      });
       dots.forEach((d, j) => {
         d.classList.toggle('active', j === i);
-        d.setAttribute('aria-selected', String(j === i));
+        if (j === i) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
       });
+      if (prevBtn) prevBtn.disabled = i === 0;
+      if (nextBtn) nextBtn.disabled = i === total - 1;
+      if (statusEl) statusEl.textContent = `Slide ${i + 1} of ${total}`;
     }
 
-    // Stage/focus effect — only active in scroll mode
-    function syncFocusMode() {
-      if (isFullDesktop()) {
-        section.classList.remove('has-focus-effect');
-        slides.forEach(s => s.classList.remove('is-focused'));
-      } else {
-        section.classList.add('has-focus-effect');
-        // Always start from first slide when entering slider mode
+    let wasDesktop = isFullDesktop();
+
+    function onDesktopBreakpointChange() {
+      const desktop = isFullDesktop();
+      // Leaving desktop → carousel: jump to first slide.
+      if (wasDesktop && !desktop) {
         setActive(0);
-        track.scrollTo({ left: 0, behavior: 'instant' });
+        slides[0].scrollIntoView({ inline: shouldCenterSlides() ? 'center' : 'start', block: 'nearest', behavior: 'auto' });
+      } else if (!wasDesktop && desktop) {
+        goTo(current);
       }
+      wasDesktop = desktop;
     }
 
-    // Dot clicks
+    function onTabletBreakpointChange() {
+      if (isFullDesktop()) return;
+      goTo(current);
+    }
+
+    prevBtn?.addEventListener('click', () => { if (current > 0) goTo(current - 1); });
+    nextBtn?.addEventListener('click', () => { if (current < total - 1) goTo(current + 1); });
+
     dots.forEach((dot, i) => {
-      dot.addEventListener('click', () => {
-        interacting = true;
-        stopAutoplay();
-        goTo(i);
-        scheduleResume();
-      });
+      dot.addEventListener('click', () => goTo(i));
     });
 
-    // Pause on hover (desktop)
-    track.addEventListener('mouseenter', () => { interacting = true; stopAutoplay(); });
-    track.addEventListener('mouseleave', () => { scheduleResume(); });
-
-    // Pause on touch (mobile) — also clear navigating so swipe detection works
-    track.addEventListener('touchstart', () => { navigating = false; interacting = true; stopAutoplay(); }, { passive: true });
-    track.addEventListener('touchend', () => { scheduleResume(); }, { passive: true });
-
-    // Keyboard navigation
     track.setAttribute('tabindex', '0');
     track.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') { interacting = true; stopAutoplay(); goTo(current + 1); scheduleResume(); }
-      if (e.key === 'ArrowLeft')  { interacting = true; stopAutoplay(); goTo(current - 1); scheduleResume(); }
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      if (e.key === 'ArrowRight') goTo(current + 1);
+      else goTo(current - 1);
     });
 
-    // Scroll-end detection for swipe — debounced 120ms
-    // Skipped when goTo triggered the scroll (navigating = true)
+    function syncActiveFromScroll() {
+      if (navigating) { navigating = false; return; }
+      let closest = 0, minDist = Infinity;
+      slides.forEach((s, i) => {
+        const dist = slideCentreDist(s);
+        if (dist < minDist) { minDist = dist; closest = i; }
+      });
+      setActive(closest);
+    }
+
     let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
-    track.addEventListener('scroll', () => {
-      if (isFullDesktop()) return;
-      if (scrollEndTimer) clearTimeout(scrollEndTimer);
-      scrollEndTimer = setTimeout(() => {
-        if (navigating) {
-          // goTo already called setActive correctly; scroll may not have reached
-          // the target (last cards already visible) — don't override active state
-          navigating = false;
-          return;
-        }
-        // Swipe: find which slide is most aligned to left edge of track
-        let closest = 0;
-        let minDist = Infinity;
-        slides.forEach((s, i) => {
-          const dist = Math.abs(s.offsetLeft - track.scrollLeft);
-          if (dist < minDist) { minDist = dist; closest = i; }
-        });
-        setActive(closest);
-      }, 120);
-    }, { passive: true });
+    const useScrollEnd = 'onscrollend' in window;
+    if (useScrollEnd) {
+      track.addEventListener('scrollend', syncActiveFromScroll);
+    } else {
+      track.addEventListener('scroll', () => {
+        if (scrollEndTimer) clearTimeout(scrollEndTimer);
+        scrollEndTimer = setTimeout(syncActiveFromScroll, 120);
+      }, { passive: true });
+    }
 
-    // Adapt when viewport crosses 1200px breakpoint
-    desktopFull.addEventListener('change', () => {
-      syncFocusMode();
-      if (isFullDesktop()) stopAutoplay();
-      else startAutoplay();
-    });
-
-    const resizeObserver = new ResizeObserver(() => { syncFocusMode(); });
-    resizeObserver.observe(section);
-
-    syncFocusMode();
-    startAutoplay();
+    desktopFull.addEventListener('change', onDesktopBreakpointChange);
+    tabletOnly.addEventListener('change', onTabletBreakpointChange);
+    setActive(0);
   }
 </script>
 
+<script is:inline>
+  // Smooth scroll for hero buttons — offset by nav height
+  document.querySelectorAll('.js-smooth-scroll').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      const navHeight = document.querySelector('.site-header')?.offsetHeight ?? 56;
+      const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
+      window.scrollTo({ top: top, behavior: 'smooth' });
+    });
+  });
+</script>
+
 <style>
-  /* ── Hero ── */
+  /* ── Home: nad hero belka zlana z tłem; po scrollu w dół — jak .site-header na innych stronach ── */
+  /* :global — nagłówek renderuje Base.astro */
+  :global(.home-header) {
+    transition: background 0.38s ease, box-shadow 0.38s ease, border-color 0.38s ease;
+  }
+  :global(.home-header:not(.header--scrolled)) {
+    background: var(--bg);
+    box-shadow: none;
+  }
+  :global(html[data-theme="dark"] .home-header:not(.header--scrolled)) {
+    background: var(--bg);
+  }
+  :global(.home-header.header--scrolled) {
+    background: var(--bg-tag);
+    box-shadow: 0 2px 16px rgba(44, 59, 42, 0.12);
+  }
+  :global(html[data-theme="dark"] .home-header.header--scrolled) {
+    background: var(--dark-bg);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Mobile (≤1023px): linia pod belką dopiero po scrollu */
+  @media (max-width: 63.9375em) {
+    :global(.home-header:not(.header--scrolled)) {
+      border-bottom: 1px solid transparent;
+    }
+    :global(.home-header.header--scrolled) {
+      box-shadow: 0 4px 22px rgba(44, 59, 42, 0.22);
+      border-bottom: 1px solid rgba(44, 59, 42, 0.16);
+    }
+    :global(html[data-theme="dark"] .home-header.header--scrolled) {
+      box-shadow: 0 4px 28px rgba(0, 0, 0, 0.58);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  @media (max-width: 63.9375em) and (prefers-reduced-motion: reduce) {
+    :global(.home-header) {
+      transition-duration: 0.01ms;
+    }
+  }
+
+  /* ── Hero — content-driven height, groups section flows below ── */
   .hero {
-    position: relative;
+    background: var(--bg);
     display: flex;
     flex-direction: column;
-  }
-
-  .hero__split {
-    display: flex;
-    flex: 1;
-    min-height: calc(100vh - 64px);
-  }
-
-  /* ── Left column: text ── */
-  .hero__left {
-    flex: 1;
-    background: #FAF6EF;
-    display: flex;
     align-items: center;
-    /* fluid padding: scales with viewport width */
-    padding: clamp(40px, 4.5vw, 72px) clamp(28px, 3.5vw, 58px);
+    justify-content: flex-start;
+    text-align: center;
+    gap: clamp(1rem, 2.2vw, 1.625rem);
   }
 
-  .hero__left-inner {
-    display: flex;
-    flex-direction: column;
-    max-width: 460px;
+  .hero__title-br--mobile-only {
+    display: none;
   }
 
-  .hero__diocese {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(10px, 0.85vw, 12px);
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #8C6B3E;
-    margin: 0 0 16px;
+  @media (max-width: 47.9375em) {
+    .hero__title-br--mobile-only {
+      display: block;
+    }
   }
 
-  .hero__title {
-    font-family: 'Playfair Display', Georgia, serif;
-    /* fluid: 38px at 1024px → 56px at 1600px */
-    font-size: clamp(38px, 3.5vw, 56px);
-    font-weight: 700;
-    color: #2C3B2A;
-    line-height: 1.05;
-    letter-spacing: -0.01em;
-    margin: 0 0 8px;
-  }
-
-  .hero__location {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(11px, 0.95vw, 14px);
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #C8973A;
-    margin: 0 0 24px;
-  }
 
   .hero__divider {
     width: 48px;
     height: 2px;
-    background: #C8973A;
+    background: var(--gold);
     border-radius: 2px;
-    margin: 0 0 24px;
+    margin: 0;
   }
 
-  .hero__desc {
-    font-family: 'Poppins', sans-serif;
-    /* fluid: 15px at 1024px → 18px at 1500px */
-    font-size: clamp(15px, 1.2vw, 18px);
-    font-weight: 400;
-    color: #6B5744;
-    line-height: 1.85;
-    margin: 0 0 36px;
-  }
-
-  .hero__buttons {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  /* ── Right column: image ── */
-  .hero__right {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero__photo {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 30%;
-    display: block;
-  }
-
-  /* gradient transition — mobile only */
-  .hero__photo-gradient {
-    display: none;
-  }
-
-  /* ── Buttons ── */
-  .btn {
-    font-family: 'Poppins', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 13px 28px;
-    min-height: 44px;
-    min-width: 160px;
-    max-width: 280px;
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    display: inline-block;
-    box-sizing: border-box;
-    border: none;
-    letter-spacing: 0.02em;
-  }
-
-  .btn--dark {
-    background: #2C3B2A;
-    color: #FAF6EF;
-  }
-  .btn--dark:hover { background: #3D4E3B; }
-
-  .btn--outline-dark {
-    background: transparent;
-    color: #2C3B2A;
-    border: 1.5px solid #D9CDB8;
-  }
-  .btn--outline-dark:hover { background: #F0E9D8; border-color: #C8AD8A; }
-
-  /* ── md tablet 768–1023px: stacked vertical layout ── */
-  @media (max-width: 1023px) {
-    .hero__split {
-      flex-direction: column;
-      min-height: calc(100vh - 64px);
+  /* ── mobile <768px ── */
+  @media (max-width: 47.9375em) {
+    .hero__buttons { flex-direction: column; align-items: center; }
+    .hero,
+    .snap-section {
+      max-width: 100%;
+      overflow-x: clip;
     }
-    .hero__right {
-      order: -1;
-      flex: none;
-      height: 45vw;
-      min-height: 220px;
-      max-height: 360px;
-    }
-    .hero__photo { object-position: center 20%; }
-    .hero__photo-gradient {
-      display: block;
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 80px;
-      background: linear-gradient(to bottom, transparent, #FAF6EF);
-      pointer-events: none;
-    }
-    .hero__left {
-      flex: 1;
-      /* fluid padding: scales within the 768–1023px range */
-      padding: clamp(24px, 3.5vw, 40px) clamp(20px, 3.5vw, 36px) clamp(32px, 4.5vw, 52px);
-      align-items: center;
-      justify-content: center;
-    }
-    /* image on top → always center all text */
-    .hero__left-inner { align-items: center; text-align: center; max-width: 100%; }
-    .hero__divider { margin: 0 auto 24px; }
-    /* fluid titles for stacked layout — full viewport width */
-    .hero__title { font-size: clamp(28px, 4.5vw, 42px); }
-    .hero__diocese { font-size: clamp(10px, 1.2vw, 12px); }
-    .hero__location { font-size: clamp(11px, 1.4vw, 14px); }
-    .hero__desc { font-size: clamp(14px, 1.8vw, 17px); }
-    .hero__buttons { flex-direction: column; align-items: center; gap: 10px; }
   }
 
-  /* ── sm mobile <768px ── */
-  @media (max-width: 767px) {
-    .hero__split { min-height: calc(100vh - 60px); }
-    .hero__right { height: 48vw; max-height: 280px; }
-    .hero__left { padding: clamp(18px, 5vw, 28px) clamp(16px, 5vw, 24px) clamp(28px, 6vw, 40px); }
-    .hero__title { font-size: clamp(22px, 7vw, 34px); }
-    .hero__diocese { font-size: clamp(9px, 2.2vw, 11px); }
-    .hero__location { font-size: clamp(10px, 2.5vw, 13px); }
-    .hero__desc { font-size: clamp(13px, 3.5vw, 16px); }
-    /* image on top → keep buttons centered, not stretched */
-    .hero__buttons { align-items: center; }
-  }
-
-  /* ── Section heading ── */
-  .section-heading {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #2C3B2A;
-    margin: 0 0 2.5rem;
-    text-align: center;
-  }
-
-  /* ── News carousel ── */
-  /* Remove top gap between hero and slider */
-  :global(.site-main) {
-    margin-top: 0 !important;
-  }
-
+  /* ── Slider CSS variables — te same co mega nav (.mega-about-card w Base.astro) ── */
   .snap-section {
-    margin: 0 0 2rem;
-    /* full viewport width — same technique as hero */
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    padding: 2.5rem 1.5rem;
-    background: #EDE3D4;
+    --sl-bg:                var(--bg);
+    /* Light = mega-about-card default (złoty tint + ta sama obwódka) */
+    --sl-card-bg:           rgba(200, 151, 58, 0.1);
+    --sl-card-border:       rgba(200, 151, 58, 0.35);
+    --sl-card-shadow:       0 2px 12px rgba(44,59,42,0.07);
+    --sl-card-elevation:    0 6px 22px rgba(44, 59, 42, 0.09), 0 2px 8px rgba(160, 120, 50, 0.06);
+    --sl-card-hover-bg:     rgba(200, 151, 58, 0.1);
+    --sl-card-hover-shadow: 0 8px 26px rgba(44, 59, 42, 0.11);
+    --sl-heading:           var(--fg);
+    --sl-title:             var(--accent);
+    --sl-time:              var(--news-card-meta);
+    --sl-tag-color:         #5c4a3a;
+    --sl-tag-bg:            rgba(180, 145, 70, 0.22);
+    --sl-text:              var(--news-card-body);
+    --sl-btn-border:        rgba(44,59,42,0.3);
+    --sl-btn-color:         var(--fg);
+    --sl-btn-bg:            #2A3A2A;
+    --sl-btn-bg-hover:      #1A2A1A;
+    --sl-btn-text:          #C8D4C2;
+    --sl-arrow-border:      rgba(44,59,42,0.18);
+    --sl-arrow-color:       var(--fg);
+    --sl-arrow-bg:          rgba(44,59,42,0.04);
+    --sl-arrow-bg-solid:    #2A3A2A;
+    --sl-arrow-text-solid:  #F6F0E9;
+    --sl-accent:            var(--gold);
+    --sl-accent-contrast:   #3D2B1A;
+    --sl-hero-title:        #2A3A2A;
+    --sl-hero-scroll:       rgba(44,59,42,0.45);
+    --sl-dot:               #2A3A2A;
+  }
+
+  /* Screen-reader-only carousel announcements (slide X of Y) */
+  .snap-carousel-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Carousel layout ── */
+  .home-footer { margin-top: 0; background: var(--bg-tag); color: var(--fg); }
+  html[data-theme="dark"] .home-footer { background: var(--dark-bg); color: var(--text-footer); }
+
+  /* Slider block: zamknięty w site-main (72rem). */
+  .snap-section {
+    background: var(--sl-bg);
+    box-sizing: border-box;
+  }
+
+  /* Ta sama szerokość co .groups-inner — pełna szerokość obszaru site-main (karty w jednej linii). */
+  .snap-inner {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 2.4vw, 1.625rem);
+  }
+
+  /*
+    Outer .snap-track does not clip shadows; #snap-track (.snap-track__scroller) handles horizontal scroll.
+    .slider-wrapper stacks above .snap-controls so box-shadow can paint over dots/arrows (z-index).
+  */
+  .slider-wrapper {
+    position: relative;
+    z-index: 2;
+    overflow: visible;
   }
 
   .snap-track {
-    display: flex;
+    overflow: visible;
     width: 100%;
+  }
+
+  .snap-track__scroller {
+    --snap-gap: 1rem;
+    --snap-peek: clamp(2.25rem, 2.5vw, 3.25rem);
+    display: flex;
     overflow-x: scroll;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     -ms-overflow-style: none;
     outline: none;
+    gap: var(--snap-gap);
+    padding-block: clamp(0.75rem, 2.5vw, 1.125rem);
+    padding-inline: 0;
+    scroll-padding-inline: 0;
   }
+  .snap-track__scroller::-webkit-scrollbar { display: none; }
 
-  .snap-track::-webkit-scrollbar { display: none; }
-
-  /* Mobile default: 1 card, left-snapped — dot 1 = card 1 on left */
+  /* Mobile nadpisuje tylko gap/peek. */
   .snap-slide {
-    flex: 0 0 88%;
+    flex: 0 0 100%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
-    transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    flex-shrink: 0;
+    transition: opacity 0.28s ease, transform 0.28s ease;
   }
 
-  /* Stage effect: dim cards not in focus */
-  .snap-section.has-focus-effect .snap-slide {
-    opacity: 0.45;
-    transform: scale(0.95);
-  }
-  /* Focused card: full opacity, gold border, elevated shadow */
-  .snap-section.has-focus-effect .snap-slide.is-focused {
-    opacity: 1;
-    transform: scale(1);
-  }
-  .snap-section.has-focus-effect .snap-slide.is-focused .news-card {
-    border-left-color: #C8973A;
-    border-left-width: 4px;
-    background: #FAF6EF;
-    box-shadow: 0 8px 32px rgba(44,59,42,0.18);
-  }
-
-  /* md 768px+ (iPad): 3 cards + peek, 4 dots visible */
-  @media (min-width: 768px) {
-    .snap-track { gap: 16px; }
-    .snap-slide { flex: 0 0 calc(33.333% - 14px); }
-  }
-
-  /* lg 1024px+: all 4 cards, no scroll, no dots */
-  @media (min-width: 1024px) {
-    .snap-dots { display: none !important; }
-    .snap-section { padding: 3rem; }
-    .snap-track {
-      overflow-x: visible;
-      scroll-snap-type: none;
-      gap: 20px;
+  @media (max-width: 47.9375em) {
+    .snap-track__scroller {
+      --snap-gap: 0.75rem;
+      --snap-peek: clamp(2.75rem, 10vw, 4.25rem);
     }
     .snap-slide {
-      flex: 0 0 calc(25% - 15px);
-      opacity: 1 !important;
-      transform: none !important;
-      scroll-snap-align: none;
+      flex: 0 0 calc(100% - var(--snap-peek));
+      scroll-snap-align: start;
     }
   }
 
-  /* Active card = same as hover state */
-  .snap-section.has-focus-effect .snap-slide.is-focused .news-card {
-    background: #F0E9D8;
-    border-left-color: #8C6B3E;
-    box-shadow: 0 4px 20px rgba(44,59,42,0.13);
+  /* Tablet: 2 karty + fragment następnej (wszystkie slajdy ten sam ułamek — unika „szerszej” ostatniej w rzędzie) */
+  @media (min-width: 48em) and (max-width: 63.9375em) {
+    .snap-slide {
+      flex: 0 0 calc((100% - var(--snap-gap) - var(--snap-peek)) / 2);
+      scroll-snap-align: center;
+    }
+    .snap-slide:only-child {
+      flex: 0 0 100%;
+      scroll-snap-align: center;
+    }
+  }
+
+  /* Desktop: 3 karty + fragment kolejnej */
+  @media (min-width: 64em) {
+    .snap-track__scroller {
+      --snap-gap: 1.25rem;
+      --snap-peek: clamp(2rem, 2vw, 2.75rem);
+      overflow-x: auto;
+      scroll-snap-type: none;
+      gap: var(--snap-gap);
+      justify-content: flex-start;
+    }
+    .snap-slide {
+      flex: 0 0 calc((100% - 2 * var(--snap-gap) - var(--snap-peek)) / 3);
+      max-width: 360px;
+      opacity: 1;
+      transform: none;
+      scroll-snap-align: none;
+    }
+    .snap-slide:only-child {
+      flex: 0 0 100%;
+      max-width: min(360px, 100%);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .snap-track { scroll-behavior: auto; }
-    .snap-dot { transition: none; }
+    .snap-track__scroller { scroll-behavior: auto; }
     .snap-slide { transition: none; }
+    .snap-slide:not(.snap-slide--empty) {
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
   }
 
-  .news-card {
-    background: #FAF6EF;
-    border-left: 3px solid #C8973A;
-    border-radius: 0 8px 8px 0;
-    min-height: 220px;
-    box-shadow: 0 2px 12px rgba(44,59,42,0.07);
-    transition: box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  }
-
-  .news-card:hover {
-    background: #F0E9D8;
-    border-left-color: #8C6B3E;
-    box-shadow: 0 4px 20px rgba(44,59,42,0.13);
-  }
-
-  .card-link {
+  /*
+    Slide shell matches LatestPostList `.latest-list__item` so PostCard looks identical to /latest/.
+    PostCard supplies `.post-card`; carousel sizing stays on `.snap-slide`.
+  */
+  .snap-slide:not(.snap-slide--empty) {
+    border-radius: 10px;
+    border: none;
+    background: rgba(200, 151, 58, 0.1);
+    box-shadow:
+      0 2px 7px -1px rgba(44, 59, 42, 0.07),
+      0 1px 3px -1px rgba(160, 120, 50, 0.05);
+    overflow: visible;
     display: flex;
     flex-direction: column;
-    height: 100%;
-    padding: 1.5rem 1.5rem 1.5rem 1.75rem;
-    text-decoration: none;
-    color: #3D2B1A;
-    outline: none;
+    min-height: 220px;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.22s ease,
+      transform 0.22s ease;
   }
 
-  .card-link:focus-visible {
-    outline: 2px solid #C8973A;
+  .snap-slide:not(.snap-slide--empty):hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 3px 10px -1px rgba(44, 59, 42, 0.09),
+      0 1px 3px -1px rgba(160, 120, 50, 0.06);
+  }
+
+  html[data-theme='dark'] .snap-slide:not(.snap-slide--empty) {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.14);
+  }
+
+  html[data-theme='dark'] .snap-slide:not(.snap-slide--empty):hover {
+    box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.22);
+  }
+
+  .snap-slide:not(.snap-slide--empty) :global(.post-card) {
+    border-bottom: none;
+    padding: 0;
+    flex: 1;
+    min-height: 0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .snap-slide:not(.snap-slide--empty) :global(.post-card__link:focus-visible) {
+    outline: 2px solid var(--gold);
     outline-offset: 2px;
-    border-radius: 0 6px 6px 0;
+    border-radius: 8px;
   }
 
-  .card-tag {
-    display: inline-block;
+  /* Empty state: same outer shell, padded inner (no PostCard) */
+  .snap-slide.snap-slide--empty {
+    border-radius: 10px;
+    border: none;
+    background: rgba(200, 151, 58, 0.1);
+    box-shadow:
+      0 2px 7px -1px rgba(44, 59, 42, 0.07),
+      0 1px 3px -1px rgba(160, 120, 50, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+  }
+
+  html[data-theme='dark'] .snap-slide.snap-slide--empty {
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: 0 2px 6px -1px rgba(0, 0, 0, 0.14);
+  }
+
+  .snap-empty-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: clamp(0.875rem, 2.2vw, 1.25rem);
+    color: var(--news-card-body);
+  }
+
+  .snap-empty-card p:first-child {
+    margin: 0;
     font-family: 'Poppins', sans-serif;
     font-size: 0.65rem;
-    font-weight: 500;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: #8C6B3E;
-    background: #EDE3D4;
-    border-radius: 3px;
-    padding: 0.2rem 0.55rem;
-    margin-bottom: 0.75rem;
+    color: #5c4a3a;
+    background: rgba(180, 145, 70, 0.22);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
     width: fit-content;
   }
 
-  .news-card h3 {
-    margin: 0 0 0.4rem;
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.1rem;
-    line-height: 1.3;
-    color: #2C3B2A;
+  html[data-theme='dark'] .snap-empty-card p:first-child {
+    color: var(--text-light);
+    background: rgba(255, 255, 255, 0.12);
   }
 
-  .news-card time {
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: #8C6B3E;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 0.85rem;
+  .snap-empty-card p:last-child {
+    margin: 0;
+    flex: 1;
+    font-size: 0.95rem;
+    line-height: 1.5;
   }
 
-  .card-body {
-    font-size: 0.9rem;
-    color: #6B5744;
-    line-height: 1.6;
-    margin: 0.25rem 0 0;
+  .snap-empty-card p:last-child a {
+    color: var(--accent);
   }
 
-  .card-body a { color: #C8973A; }
-
-  .read-more {
-    display: block;
-    margin-top: auto;
-    padding-top: 1.1rem;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #C8973A;
-    letter-spacing: 0.04em;
+  html[data-theme='dark'] .snap-empty-card p:last-child a {
+    color: var(--gold);
   }
 
-  .newsletter-tag {
-    color: #2C3B2A;
-    background: #D9CDB8;
-  }
-
-  .snap-dots {
+  /* Sterowanie karuzelą: ukryte na telefonie (gest); od tabletu ◀ + kropki + ▶ */
+  .snap-controls {
+    position: relative;
+    z-index: 1;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+    gap: clamp(2px, 1.2vw, 10px);
+    margin: 0;
+    width: 100%;
+    padding-inline: clamp(6px, 2.5vw, 20px);
+    box-sizing: border-box;
+  }
+
+  .snap-arrow {
+    display: none;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    margin-top: 1.25rem;
+    position: static;
+    transform: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--sl-arrow-bg-solid);
+    border: 1px solid var(--sl-btn-border);
+    color: var(--sl-arrow-text-solid);
+    cursor: pointer;
+    padding: 0;
+    z-index: 3;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+  .snap-arrow svg {
+    width: 14px;
+    height: 14px;
+  }
+  html[data-theme="dark"] .snap-arrow {
+    background: var(--sl-arrow-bg-solid);
+    border-color: var(--sl-arrow-bg-solid);
+    color: var(--sl-arrow-text-solid);
+  }
+  .snap-arrow--prev { }
+  .snap-arrow--next { }
+  .snap-arrow:hover {
+    background: var(--sl-accent);
+    border-color: var(--sl-accent);
+    color: var(--sl-accent-contrast);
+  }
+  html[data-theme="dark"] .snap-arrow:hover {
+    background: var(--sl-accent);
+    border-color: var(--sl-accent);
+    color: var(--sl-accent-contrast);
+  }
+  .snap-arrow:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+    background: #9a9e9a;
+    border-color: rgba(44, 59, 42, 0.22);
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .snap-arrow:disabled:hover {
+    background: #9a9e9a;
+    border-color: rgba(44, 59, 42, 0.22);
+    color: rgba(255, 255, 255, 0.55);
+  }
+  html[data-theme="dark"] .snap-arrow:disabled {
+    background: #4a534a;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(200, 212, 194, 0.45);
+  }
+  html[data-theme="dark"] .snap-arrow:disabled:hover {
+    background: #4a534a;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(200, 212, 194, 0.45);
+  }
+  .snap-arrow:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+
+  @media (min-width: 48em) {
+    .snap-arrow {
+      display: flex;
+    }
+  }
+
+  /* ── Dots (ciasno obok siebie; razem ze strzałkami w wyśrodkowanym flexie .snap-controls) ── */
+  .snap-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    flex: 0 0 auto;
+    min-width: 0;
   }
 
   .snap-dot {
-    display: block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 1.5px solid #C8973A;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
     background: transparent;
     cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 50%;
+    transition: opacity 0.2s ease;
+  }
+  .snap-dot::after {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sl-dot);
+    transition: background 0.25s, transform 0.25s;
+  }
+  .snap-dot.active::after {
+    transform: scale(1.45);
+  }
+  .snap-dot:hover::after,
+  .snap-dot:focus-visible::after {
+    background: var(--sl-accent);
+  }
+  .snap-dot:focus-visible {
+    outline: 2px solid var(--sl-accent);
+    outline-offset: 2px;
+  }
+  html[data-theme="dark"] .snap-dot::after {
+    background: var(--sl-dot);
+  }
+  html[data-theme="dark"] .snap-dot.active::after {
+    background: var(--sl-dot);
+  }
+  html[data-theme="dark"] .snap-dot:hover::after {
+    background: var(--sl-accent);
+  }
+
+  .snap-section { scroll-margin-top: 56px; }
+  @media (min-width: 64em) {
+    .snap-section { scroll-margin-top: 64px; }
+  }
+  @media (max-width: 47.9375em) {
+    .snap-section { scroll-margin-top: 60px; }
+    .snap-controls {
+      display: none;
+    }
+  }
+
+  /* ── Dark mode overrides ── */
+  html[data-theme="dark"] .hero          { background: var(--bg); }
+html[data-theme="dark"] .hero__divider  { background: var(--gold); }
+
+  html[data-theme="dark"] .snap-section {
+    --sl-bg:                var(--bg);
+    /* Dark = [data-theme="dark"] .mega-about-card — rgba(255,255,255,0.04) / border 0.07 */
+    --sl-card-bg:           rgba(255, 255, 255, 0.04);
+    --sl-card-border:       rgba(255, 255, 255, 0.07);
+    /* Bez drop-shadow jak .mega-about-card — identyczny fill na tle var(--bg) */
+    --sl-card-shadow:       none;
+    --sl-card-elevation:    none;
+    --sl-card-hover-bg:     rgba(255, 255, 255, 0.04);
+    --sl-card-hover-shadow: none;
+    --sl-heading:           var(--fg);
+    /* Tekst z tokenów dark — unika „zgubienia” koloru względem globalnego a { accent } */
+    --sl-title:             var(--text-light);
+    --sl-time:              var(--news-card-meta);
+    --sl-tag-color:         var(--text-light);
+    --sl-tag-bg:            rgba(255, 255, 255, 0.12);
+    --sl-text:              var(--news-card-body);
+    --sl-btn-border:        rgba(61,80,64,0.6);
+    --sl-btn-color:         var(--muted);
+    --sl-arrow-border:      rgba(61,80,64,0.6);
+    --sl-arrow-color:       var(--muted);
+    --sl-arrow-bg:          rgba(255,255,255,0.04);
+    --sl-arrow-bg-solid:    #C8D4C2;
+    --sl-arrow-text-solid:  #222D22;
+    --sl-accent:            var(--gold);
+    --sl-accent-contrast:   #3D2B1A;
+    --sl-hero-title:        var(--fg);
+    --sl-hero-scroll:       rgba(200,212,194,0.45);
+    --sl-btn-bg:            #C8973A;
+    --sl-btn-bg-hover:      #B8872A;
+    --sl-btn-text:          #3D2B1A;
+    --sl-dot:               #C8D4C2;
+  }
+
+  /* Dark: listing-style shell uses concrete fills above; PostCard tokens handle inner copy */
+
+  /* ── Groups Section ── */
+  .groups-section {
     padding: 0;
     margin: 0;
-    flex-shrink: 0;
-    appearance: none;
-    -webkit-appearance: none;
-    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-  }
-
-  /* Active dot: filled dark green — clearly distinct from inactive gold ring */
-  .snap-dot.active {
-    background: #2C3B2A;
-    border-color: #2C3B2A;
-    transform: scale(1.5);
-  }
-
-  .snap-dot:focus-visible {
-    outline: 2px solid #C8973A;
-    outline-offset: 3px;
-  }
-
-  .snap-footer {
+    background: var(--bg);
     display: flex;
-    justify-content: center;
-    margin-top: 2.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(1rem, 2.4vw, 1.625rem);
   }
+
+  .groups-section > p {
+    text-align: center;
+    margin: 0;
+  }
+
+  .groups-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin: 0;
+  }
+
+  .groups-section :global(.group-card) {
+    margin: 0;
+  }
+
+  @media (min-width: 48em) {
+    .groups-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
 </style>
+
+<script>
+  // ── Scroll-aware header color (home page only) ──
+  const header = document.querySelector('.site-header') as HTMLElement | null;
+  if (!header) throw new Error('No header');
+
+  let ticking = false;
+
+  function updateHeader() {
+    // Skip when mega nav is open or scroll is locked (body fixed)
+    if (
+      document.getElementById('mega-nav')?.classList.contains('is-open') ||
+      document.body.style.position === 'fixed'
+    ) {
+      ticking = false;
+      return;
+    }
+    header.classList.toggle('header--scrolled', window.scrollY > 0);
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(updateHeader); ticking = true; }
+  }, { passive: true });
+
+  updateHeader();
+</script>

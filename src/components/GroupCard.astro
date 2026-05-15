@@ -1,0 +1,149 @@
+---
+import Card from './Card.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  icon: 'prayer' | 'charity' | 'ordinariate' | 'youth';
+  contact?: string;
+  contactLabel?: string;
+  linkHref?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+}
+
+const { title, description, icon, contact, contactLabel, linkHref, imageSrc, imageAlt } = Astro.props;
+
+const iconMap = {
+  prayer: { emoji: '✝️', bg: 'linear-gradient(135deg, #4A6741 0%, #2C3B2A 100%)' },
+  charity: { emoji: '🤝', bg: 'linear-gradient(135deg, #C8973A 0%, #8C6B3E 100%)' },
+  ordinariate: { emoji: '⛪', bg: 'linear-gradient(135deg, #6B5744 0%, #3D2B1A 100%)' },
+  youth: { emoji: '👥', bg: 'linear-gradient(135deg, #2C3B2A 0%, #1A2A1A 100%)' },
+};
+
+const style = iconMap[icon];
+const trimmedLink = linkHref?.trim();
+const trimmedContact = contact?.trim();
+const resolvedHref = trimmedLink
+  ? trimmedLink
+  : trimmedContact
+    ? `mailto:${trimmedContact}`
+    : undefined;
+const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
+const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
+---
+
+<Card as="article" padding="0" class="group-card">
+  {imageSrc ? (
+    <img
+      src={imageSrc}
+      alt={imageAlt || title}
+      class="group-card__img"
+      loading="lazy"
+      decoding="async"
+    />
+  ) : (
+    <div style={`background: ${style.bg}`} aria-hidden="true">
+      <span class="group-card__icon">{style.emoji}</span>
+    </div>
+  )}
+  <div class="group-card__content">
+    <h3>{title}</h3>
+    <p>{description}</p>
+    {resolvedHref && (
+      <div>
+        <a
+          href={resolvedHref}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+        >
+          {isEmail && (
+            <svg
+              class="group-card__link-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          )}
+          {isExternal && (
+            <svg
+              class="group-card__link-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          )}
+          {contactLabel || contact}
+        </a>
+      </div>
+    )}
+  </div>
+</Card>
+
+<style>
+  article {
+    margin: 0;
+    height: 100%;
+  }
+
+  .group-card__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .group-card__content > div {
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
+  .group-card__content a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .group-card__content a:hover {
+    color: #755528;
+  }
+
+  :global([data-theme='dark']) .group-card__content a:hover {
+    color: #C8D4C2;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center;
+    margin: 0;
+  }
+
+  .group-card__icon {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+  }
+</style>

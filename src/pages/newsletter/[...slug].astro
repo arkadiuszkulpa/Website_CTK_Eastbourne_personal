@@ -1,9 +1,12 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { forNewsletterDetail } from '../../content/filters';
+import { metaDescriptionFromBody } from '../../utils/excerpt';
+import { formatDate } from '../../utils/formatDate';
 
 export async function getStaticPaths() {
-  const newsletters = await getCollection('newsletters', ({ data }) => !data.draft);
+  const newsletters = await getCollection('posts', forNewsletterDetail);
   return newsletters.map((post) => ({
     params: { slug: post.slug },
     props: { post },
@@ -11,23 +14,25 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-  post: CollectionEntry<'newsletters'>;
+  post: CollectionEntry<'posts'>;
 }
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+const pdfUrl = post.data.attachment!;
+const description = metaDescriptionFromBody(post.body ?? '') || post.data.title;
 ---
 
-<Base title={post.data.title} description={post.data.summary}>
+<Base title={post.data.title} description={description}>
   <article>
     <h1>{post.data.title}</h1>
-    <p class="meta">
+    <p>
       <time datetime={post.data.date.toISOString()}>
-        {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+        {formatDate(post.data.date)}
       </time>
     </p>
 
-    <p><a href={post.data.pdfUrl} class="pdf-link" target="_blank" rel="noopener noreferrer">Download PDF</a></p>
+    <p><a href={pdfUrl} target="_blank" rel="noopener noreferrer">Download PDF</a></p>
 
     <Content />
   </article>
@@ -35,6 +40,6 @@ const { Content } = await post.render();
   <p><a href="/newsletter/">← Back to newsletters</a></p>
 
   <style>
-    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .meta { color: var(--muted); margin-bottom: 1.5rem; }
   </style>
 </Base>

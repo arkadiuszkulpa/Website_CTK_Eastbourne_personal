@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Parish Hall Conditions of Hire">
+<Base title="Parish Hall Conditions of Hire" showDioceseLogo>
   <h1>Parish Hall Conditions of Hire for Christ the King</h1>
 
   <section>
@@ -131,9 +131,9 @@ import Base from '../../layouts/Base.astro';
 
   <section>
     <h2>14. Licensing</h2>
-    <h3>Filmshows</h3>
+    <h2>Filmshows</h2>
     <p>No film shall be shown unless the consent of the parish priest is first obtained. The Hirer shall comply where applicable, with the requirements of the Cinematograph Act. (The premises are not licensed under the Act).</p>
-    <h3>Bingo, Gaming Licence Duty</h3>
+    <h2>Bingo, Gaming Licence Duty</h2>
     <p>The playing of Bingo, or other forms of permitted gambling must conform to all statutory and other current gaming regulations and requirements. Failure to adhere strictly, immediately terminates the Hiring Agreement with the parish. Current regulations are available from HM Customs and Excise.</p>
   </section>
 
@@ -186,25 +186,13 @@ import Base from '../../layouts/Base.astro';
     </ul>
   </section>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
-    </a>
-  </div>
 </Base>
 
 <style>
-  section { margin-bottom: 1.75rem; }
-  h2 { margin-bottom: 0.5rem; }
-  h3 { margin-top: 1rem; margin-bottom: 0.25rem; font-size: 1rem; }
+  h2 {
+    margin: 0;
+    padding: 0;
+  }
   ul { padding-left: 1.25rem; }
   ul li { margin-bottom: 0.5rem; }
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-  }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
 </style>

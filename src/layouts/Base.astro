@@ -1,14 +1,56 @@
 ---
+/**
+ * Shared page chrome. After the refactor this file is a thin wrapper:
+ * <head>, the early-paint theme script, and three composed components —
+ * <SiteHeader />, <SiteFooter />, <CookieBar />. Everything parish-specific
+ * (brand name, diocese, navbar links, footer links, the Facebook URL, the
+ * contact email) is read from the `siteSettings` collection so a single
+ * JSON edit propagates to every page that uses this layout.
+ *
+ * Pages opt in to the diocese-logo footer block with `<Base showDioceseLogo>`
+ * instead of importing `<DioceseLogo />` themselves — fewer imports,
+ * fewer placement decisions, same visual outcome.
+ */
+import '../styles/theme.css';
+
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import CookieBar from '../components/CookieBar.astro';
+import DioceseLogo from '../components/DioceseLogo.astro';
+import { loadSiteSettings } from '../lib/siteSettings';
+
 interface Props {
   title: string;
   description?: string;
   heroImage?: string;
+  headerClass?: string;
+  mainClass?: string;
+  footerClass?: string;
+  /** Render the diocese crest centred at the bottom of the page content. */
+  showDioceseLogo?: boolean;
 }
 
-import { FACEBOOK_URL } from '../lib/constants';
-const { title, description, heroImage } = Astro.props;
-const siteTitle = 'Christ the King Eastbourne';
+const {
+  title,
+  description,
+  heroImage,
+  headerClass,
+  mainClass,
+  footerClass,
+  showDioceseLogo = false,
+} = Astro.props;
+
+const settings = await loadSiteSettings();
+const { identity, contact, navigation } = settings;
+
 const path = Astro.url.pathname;
+
+// Logos: schema marks them optional so legacy data files keep validating.
+// Fall back to the canonical asset paths the site has always shipped with.
+const logoLight = settings.logoLight ?? '/uploads/branding/logo-light.png';
+const logoDark = settings.logoDark ?? '/uploads/branding/logo-dark.png';
+const brandAlt = `${identity.shortName} & St Joachim's, ${identity.location}`;
+const metaDescription = description ?? identity.description;
 ---
 
 <!doctype html>
@@ -16,130 +58,86 @@ const path = Astro.url.pathname;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description ?? 'Parish website for Christ the King, Eastbourne.'} />
-    <title>{title} — {siteTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <title>{title} — {identity.siteTitle}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Poppins:wght@500;700&display=swap" rel="stylesheet" />
     {heroImage && <link rel="preload" as="image" href={heroImage} />}
+    <!--
+      Early-paint theme detection: localStorage override → system preference.
+      Must be inline + run before <body> paints, otherwise dark-mode users see
+      a light-mode flash. Also preloads the correct brand logo for that theme.
+    -->
+    <script is:inline define:vars={{ logoDark, logoLight }}>
+      (function () {
+        var source = localStorage.getItem('theme-source');
+        var saved = localStorage.getItem('theme');
+        var t;
+        if (source === 'user' && (saved === 'light' || saved === 'dark')) {
+          t = saved;
+        } else {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+        var logoHref = t === 'dark' ? logoDark : logoLight;
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = logoHref;
+        document.head.appendChild(link);
+      })();
+    </script>
   </head>
   <body>
-    <header class="site-header">
-      <a href="/" class="brand">
-        <!-- Cross -->
-        <svg width="29" height="42" viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="15" y="0" width="6" height="52" fill="#8B2A2A"/>
-          <polygon points="15,0 21,0 22,3 20,3 18,1.5 16,3 14,3" fill="#C8973A"/>
-          <polygon points="15,52 21,52 22,49 20,49 18,50.5 16,49 14,49" fill="#C8973A"/>
-          <rect x="0" y="14" width="36" height="6" fill="#8B2A2A"/>
-          <polygon points="0,14 0,20 3,21 3,19 1.5,17 3,15 3,13" fill="#C8973A"/>
-          <polygon points="36,14 36,20 33,21 33,19 34.5,17 33,15 33,13" fill="#C8973A"/>
-          <rect x="15.5" y="0.5" width="5" height="51" fill="#A03030"/>
-          <rect x="0.5" y="14.5" width="35" height="5" fill="#A03030"/>
-          <line x1="18" y1="0" x2="18" y2="52" stroke="#C8973A" stroke-width="0.6" opacity="0.35"/>
-          <line x1="0" y1="17" x2="36" y2="17" stroke="#C8973A" stroke-width="0.6" opacity="0.35"/>
-        </svg>
-        <!-- Divider -->
-        <div class="brand-divider"></div>
-        <!-- Text -->
-        <div class="brand-text">
-          <span class="brand-name">Christ the King</span>
-          <span class="brand-sub">Catholic Church · Eastbourne</span>
-        </div>
-      </a>
+    <SiteHeader
+      path={path}
+      headerClass={headerClass}
+      logoLight={logoLight}
+      logoDark={logoDark}
+      brandAlt={brandAlt}
+      primaryNav={navigation.primary}
+    />
 
-      <nav class="site-nav" id="site-nav">
-        <a href="/" class:list={['nav-link', { active: path === '/' }]}>Home</a>
-        <a href="/news/" class:list={['nav-link', { active: path.startsWith('/news/') }]}>Posts</a>
-        <a href="/newsletter/" class:list={['nav-link', { active: path.startsWith('/newsletter') }]}>Newsletter</a>
-        <a href="/contact/" class:list={['nav-link nav-mobile-contact', { active: path.startsWith('/contact') }]}>Contact</a>
-      </nav>
-
-      <div class="nav-right">
-        <a href="/contact/" class:list={['nav-cta', { active: path.startsWith('/contact') }]}>Contact</a>
-        <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </header>
-
-    <slot name="hero" />
-
-    <main class="site-main">
+    <main class:list={['site-main', mainClass]}>
+      <slot name="hero" />
       <slot />
+      {showDioceseLogo && <DioceseLogo />}
     </main>
 
-    <footer class="site-footer">
-      <div class="footer-social">
-        <a
-          href={FACEBOOK_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-social__link"
-          aria-label="Facebook"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987H7.898V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
-          </svg>
-          Facebook
-        </a>
-        <span class="footer-social__divider"></span>
-        <a href="/contact/" class="footer-social__link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-          </svg>
-          Contact
-        </a>
-      </div>
+    <SiteFooter
+      facebookUrl={contact.facebookUrl}
+      footerLinks={navigation.footer}
+      copyrightName={identity.longName}
+      footerClass={footerClass}
+    />
 
-      <nav class="footer-nav" aria-label="Footer navigation">
-        <a href="/privacy/">Privacy</a>
-        <a href="/terms-conditions/">Terms &amp; Conditions</a>
-        <a href="/child-protection/">Child Protection</a>
-        <a href="/parish-safeguarding-policy/">Safeguarding Policy</a>
-        <a href="/parish-hall-bookings/">Parish Hall Hire</a>
-        <a href="/can-you-help/">Can you help?</a>
-      </nav>
-
-      <div class="footer-bar">
-        <p>&copy; {new Date().getFullYear()} {siteTitle} &mdash; Roman Catholic Diocese of Arundel &amp; Brighton.</p>
-        <p>All rights reserved.</p>
-      </div>
-    </footer>
-
-    <div class="cookie-bar" id="cookie-bar" role="alert" aria-live="polite">
-      <p class="cookie-bar__text">
-        This site uses only essential cookies to keep it working properly. No tracking or advertising cookies are used.
-        <a href="/cookie-policy/" class="cookie-bar__link">Read more</a>
-      </p>
-      <button class="cookie-bar__btn" id="cookie-accept" aria-label="Accept and close cookie notice">Got it</button>
-    </div>
+    <CookieBar />
 
     <style is:global>
-      :root {
-        --fg: #3D2B1A;
-        --muted: #6B5744;
-        --accent: #2C3B2A;
-        --bg: #FAF6EF;
-        --bg-section: #F0E9D8;
-        --border: #D9CDB8;
-        --max: 72ch;
-        --dark-bg: #2C3B2A;
-        --gold: #C8973A;
-        --gold-light: #F5E6C8;
-        --secondary: #4A6741;
-        --brown: #8C6B3E;
-        --text-light: #FAF6EF;
-        --text-nav: #D9CDB8;
-        --text-footer: #D9CDB8;
-        --text-footer-link: #C4A06A;
-        --text-copyright: #9B8B7A;
-        --border-dark: #4A6741;
-        --divider-dark: #8C6B3E;
-      }
+      /* ── Global resets & typography ─────────────────────────────────────
+         Anything that affects every page's body / typography / article
+         content lives here. Header, footer, and cookie banner each own
+         their own <style is:global> in their component file. Theme tokens
+         (`:root`, `[data-theme=dark]`) come from styles/theme.css. The
+         element-level type system (h1..h4, p, li, a, time) is opinionated
+         and parish-branded — pages that need a one-off treatment can still
+         layer on with their own scoped styles.
+      */
+      [data-theme="dark"] body { color: var(--fg); background: var(--bg); }
+      [data-theme="dark"] p, [data-theme="dark"] li { color: #C8D4C2; }
+      [data-theme="dark"] h1 { color: #E8A84A; }
+      [data-theme="dark"] h2 { color: #C8D4C2; }
+      [data-theme="dark"] h3 { color: #e8a84aba; }
+      [data-theme="dark"] h4 { color: #C8D4C2; }
+
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
-      html { height: 100%; }
+      html {
+        height: 100%;
+        overflow-x: clip;
+        overscroll-behavior-x: none;
+      }
       body {
         font-family: 'Inter', 'Lato', Georgia, serif;
         color: var(--fg);
@@ -148,410 +146,198 @@ const path = Astro.url.pathname;
         min-height: 100%;
         display: flex;
         flex-direction: column;
+        overflow-x: clip;
+        overscroll-behavior-x: none;
       }
       h1, h2, h3, h4 {
         font-family: 'Playfair Display', Georgia, serif;
       }
-      a { color: var(--accent); }
-
-      /* ── Header ── */
-      .site-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 64px;
-        padding: 0 28px;
-        background: #2C3B2A;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.2);
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        isolation: isolate;
-      }
-      .brand {
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-      .brand-divider {
-        width: 1px;
-        height: 42px;
-        background: #4A6741;
-        flex-shrink: 0;
-      }
-      .brand-text {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .brand-name {
+      h1 {
         font-family: 'Poppins', sans-serif;
-        font-size: 15px;
+        color: #222D22;
+        font-size: clamp(2rem, 0.95rem + 4.5vw, 3.35rem);
         font-weight: 700;
-        color: #FAF6EF;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        line-height: 1;
+        line-height: 1.34;
+        letter-spacing: -0.01em;
+        margin: 0;
       }
-      .brand-sub {
+      .site-main h1 {
+        text-align: center;
+      }
+      h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        color: #755528;
+        font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+        line-height: 1.3;
+        margin: 0;
+        text-align: center;
+      }
+      h3 {
         font-family: 'Poppins', sans-serif;
-        font-size: 9px;
+        color: #2A3A2A;
+        font-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
+        font-weight: 600;
+        line-height: 1.35;
+        margin: 0;
+      }
+      h4 {
+        font-family: 'Poppins', sans-serif;
+        color: #E8A84A;
+        font-size: clamp(0.6875rem, 0.9vw, 0.75rem);
         font-weight: 500;
-        color: #C8973A;
-        letter-spacing: 0.18em;
+        letter-spacing: 0.2em;
         text-transform: uppercase;
-        line-height: 1;
+        margin: 0;
       }
 
-      /* ── Center nav ── */
-      .site-nav {
-        display: flex;
-        align-items: center;
-        gap: 28px;
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-      }
-      .nav-link {
-        position: relative;
-        padding: 4px 0;
-        color: #D9CDB8;
-        text-decoration: none;
-        font-family: 'Inter', 'Lato', sans-serif;
-        font-size: 14px;
+      p, li {
+        font-family: 'Inter', sans-serif;
+        color: #6B5744;
+        font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
         font-weight: 400;
-        transition: color 0.15s ease;
-      }
-      .nav-link::after {
-        content: '';
-        position: absolute;
-        bottom: -2px;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: #C8973A;
-        transform: scaleX(0);
-        transition: transform 0.2s ease;
-        border-radius: 1px;
-      }
-      .nav-link:hover { color: #FAF6EF; }
-      .nav-link.active {
-        color: #FAF6EF;
-        font-weight: 500;
-      }
-      .nav-link.active::after { transform: scaleX(1); }
-
-      /* ── Right side ── */
-      .nav-right {
-        display: flex;
-        align-items: center;
-        gap: 12px;
+        line-height: 1.65;
+        margin: 0;
       }
 
-      /* ── Contact CTA ── */
-      .nav-cta {
-        background: #C8973A;
-        color: #3D2B1A;
-        text-decoration: none;
-        font-family: 'Inter', 'Lato', sans-serif;
-        font-size: 14px;
-        font-weight: 500;
-        border: none;
-        border-radius: 8px;
-        padding: 9px 20px;
-        cursor: pointer;
-        transition: background 0.18s ease;
-        white-space: nowrap;
+      time {
+        color: #6B5744;
+        font-size: clamp(0.7rem, 0.62rem + 0.25vw, 0.8rem);
+        letter-spacing: 0.04em;
       }
-      .nav-cta:hover,
-      .nav-cta.active { background: #B8872A; color: #3D2B1A; }
+      [data-theme='dark'] time { color: #C8D4C2; }
 
-      /* Mobile-only contact link — hidden on desktop */
-      .nav-mobile-contact { display: none; }
-
-      /* ── Hamburger ── */
-      .nav-toggle {
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        gap: 5px;
-        width: 36px;
-        height: 36px;
-        padding: 6px;
-        background: none;
-        border: none;
-        cursor: pointer;
-        border-radius: 6px;
-        transition: background 0.15s;
+      /* ── Typography utility classes (mobile-first, fluid via clamp).
+         Apply explicitly to elements: .t-h1/.t-h2/.t-h3 for headings,
+         .t-body for body copy, .t-lead for intro paragraphs, .t-meta for small/meta text.
+         Mobile baseline matches iOS Human Interface Guidelines (Dynamic Type, "Large").
+         Large Title 34 / Title1 28 / Title2 22 / Title3 ~22px mobile → max 26px / Body 17 / Footnote 13. */
+      .t-h1 {
+        font-size: clamp(2.125rem, 1.6rem + 1.75vw, 3rem);
+        line-height: 1.2;
       }
-      .nav-toggle:hover { background: rgba(255,255,255,0.08); }
-      .nav-toggle span {
+      .t-h2 {
+        font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+        line-height: 1.3;
+        margin: 0;
+      }
+      .t-h3 {
+        font-size: var(--type-h3-size);
+        line-height: 1.35;
+        margin: 0;
+      }
+      .t-body {
+        font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+        line-height: 1.65;
+      }
+      .t-lead {
+        font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+        line-height: 1.7;
+      }
+      .t-meta {
+        font-size: clamp(0.8125rem, 0.76rem + 0.18vw, 0.9375rem);
+        line-height: 1.5;
+      }
+      /* Optimal reading measure for long-form article content. */
+      article :where(p, ul, ol, blockquote, h2, h3, h4) {
+        max-width: none;
+      }
+      @media (max-width: 47.9375em) {
+        article :where(p, ul, ol, blockquote, h2, h3, h4) {
+          max-width: 65ch;
+        }
+      }
+      article :where(img, picture, video, table, figure, iframe) {
+        max-width: 100%;
+      }
+      article img:not(.group-card__img) {
         display: block;
-        height: 2px;
-        background: #FAF6EF;
-        border-radius: 2px;
-        transition: transform 0.22s ease, opacity 0.22s ease;
-        transform-origin: center;
+        margin: 1.5rem auto;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
       }
-      .nav-toggle.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
-      .nav-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-      .nav-toggle.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+      @media (min-width: 44em) {
+        article img:not(.group-card__img) {
+          border-radius: 12px;
+        }
+      }
+      a {
+        font-family: 'Inter', sans-serif;
+        font-size: clamp(0.875rem, 0.82rem + 0.25vw, 1rem);
+        font-weight: 600;
+        color: #222D22;
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      [data-theme="dark"] a { color: #E8A84A; }
+
+      /* ── Fluid media: never overflow container ── */
+      img:not(.group-card__img):not(.brand-logo), picture, video {
+        max-width: 100%;
+        height: auto;
+      }
+      .group-card__img {
+        max-width: 100%;
+        height: auto;
+      }
 
       .site-main {
         flex: 1;
-        max-width: var(--max);
-        margin: 2rem auto;
-        padding: 0 1.5rem;
+        min-width: 0;
+        width: min(100%, 72rem);
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 3vw, 2.5rem);
       }
-      .site-footer {
-        background: var(--dark-bg);
-        color: var(--text-footer);
-        font-size: 0.85rem;
-        margin-top: 4rem;
-      }
-      .footer-social {
+      .site-main {
         display: flex;
+        flex-direction: column;
+        gap: clamp(2rem, 4vw, 3rem);
+        padding-block: clamp(3rem, 6vw, 5rem);
+      }
+      .site-main > * {
+        margin-block: 0;
+      }
+
+      /* ── Diocese logo block: centered ── */
+      .diocese-logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         justify-content: center;
-        align-items: center;
-        gap: 2rem;
-        padding: 2rem 1.5rem 1.5rem;
+        width: 100%;
+        box-sizing: border-box;
       }
-      .footer-social__link {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        color: var(--text-light);
-        text-decoration: none;
-        font-size: 0.95rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-        transition: color 0.15s;
+      .diocese-logo__img {
+        display: block;
+        max-width: min(150px, 100%);
+        height: auto;
       }
-      .footer-social__link:hover { color: var(--gold); }
-      .footer-social__divider {
-        width: 1px;
-        height: 1.5rem;
-        background: var(--divider-dark);
+      html:not([data-theme='dark']) .diocese-logo__img {
+        opacity: 0.85;
+        mix-blend-mode: multiply;
       }
-      .footer-nav {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.3rem 0;
-        padding: 1rem 1.5rem 1.5rem;
-      }
-      /* tablet 768px+: 2 links per row with generous spacing */
-      @media (min-width: 768px) and (max-width: 1023px) {
-        .footer-nav { gap: 0.75rem 0; }
-        .footer-nav a { flex: 0 0 50%; text-align: center; padding: 0.4rem 0.75rem; }
-      }
-      /* desktop 1024px+: all in one row */
-      @media (min-width: 1024px) {
-        .footer-nav a { flex: 0 0 auto; text-align: left; }
-      }
-      .footer-nav a {
-        color: var(--text-footer-link);
-        text-decoration: none;
-        font-size: 0.78rem;
-        padding: 0 0.75rem;
-        line-height: 1;
-        transition: color 0.15s;
-      }
-      .footer-nav a:hover { color: var(--text-footer); }
-      .footer-bar {
-        padding: 0.9rem 1.5rem;
-        text-align: center;
-        color: var(--text-copyright);
-        font-size: 0.75rem;
-      }
-      .footer-bar p { margin: 0 0 0.25rem; }
-      .footer-bar p:last-child { margin: 0; }
-
-      /* ── Tablet md: 768px+ ── */
-      @media (min-width: 768px) {
-        :root { --max: 90ch; }
-        .site-header { padding: 0 2.5rem; }
-        .site-main { padding: 0 2.5rem; margin: 3rem auto; }
-        .footer-social { padding: 2.25rem 2.5rem 1.75rem; }
-        .footer-nav { padding: 1.25rem 2.5rem 1.75rem; }
-        .footer-bar { padding: 1rem 2.5rem; }
+      html[data-theme='dark'] .diocese-logo__img {
+        mix-blend-mode: normal;
+        opacity: 1;
+        filter: var(--diocese-logo-filter);
       }
 
-      /* ── Nav collapse ≤900px (computed: prevents logo/nav overlap) ── */
-      @media (max-width: 900px) {
-        .nav-toggle { display: flex; }
-        .nav-right .nav-cta { display: none; }
-
-        /* Dropdown nav — slide in */
-        .nav-mobile-contact { display: block; }
-        .site-nav {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          position: absolute;
-          top: 100%;
-          left: 0;
-          right: 0;
-          background: #243321;
-          box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-          padding: 0.5rem 0 1rem;
-          gap: 0;
-          opacity: 0;
-          pointer-events: none;
-          transform: translateY(-6px);
-          transition: opacity 0.18s ease, transform 0.18s ease;
-          z-index: 99;
-        }
-        .site-nav.open {
-          opacity: 1;
-          pointer-events: auto;
-          transform: translateY(0);
-        }
-        .nav-link {
-          padding: 0.85rem 2rem;
-          font-size: 1rem;
-          border-radius: 0;
-          text-align: center;
-          width: 100%;
-        }
-        .nav-link::after { display: none; }
-        .nav-link.active {
-          border-left: none;
-          padding-left: 2rem;
-        }
-        .nav-mobile-contact {
-          color: #C8973A;
-          margin-top: 0.5rem;
-          padding-top: 1rem;
-          border-top: 1px solid rgba(255,255,255,0.08);
-        }
-        .nav-mobile-contact:hover { color: #E0B060; }
-        .nav-mobile-contact.active { color: #C8973A; }
-      }
-
-      /* ── Mobile <768px ── */
-      @media (max-width: 767px) {
-        /* Header */
-        .site-header { padding: 0 16px; height: 60px; }
-        .brand { gap: 10px; }
-        .brand svg { width: 22px; height: 32px; }
-        .brand-divider { height: 30px; }
-        .brand-name { font-size: 11px; letter-spacing: 0.04em; }
-        .brand-sub { font-size: 7px; letter-spacing: 0.12em; }
-
-        /* Main */
-        .site-main { margin: 1.5rem auto; padding: 0 1.25rem; }
-
-        /* Footer */
-        .site-footer { margin-top: 2.5rem; }
-        .footer-social { gap: 1.5rem; padding: 1.75rem 1.25rem 1.25rem; }
-        .footer-social__link { font-size: 0.9rem; }
-        .footer-nav {
-          flex-direction: column;
-          align-items: center;
-          gap: 0.85rem;
-          padding: 1.25rem 1.25rem 1.5rem;
-        }
-        .footer-nav a { border-right: none; padding: 0; font-size: 0.85rem; }
-        .footer-bar { padding: 0.9rem 1.25rem; font-size: 0.78rem; }
-      }
-      h1, h2, h3 { line-height: 1.25; }
-      h1 { font-size: 2rem; margin-bottom: 1rem; }
-      .newsletter-list { list-style: none; padding: 0; }
-      .newsletter-list li {
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .pdf-link { margin-left: 0.75rem; font-size: 0.9rem; }
-
-      /* ── Cookie banner ── */
-      .cookie-bar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 200;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.25rem;
-        padding: 0.9rem 2rem;
-        background: #2C3B2A;
-        border-top: 1px solid #4A6741;
-        box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
-        transition: transform 0.3s ease, opacity 0.3s ease;
-      }
-      .cookie-bar.hidden {
-        transform: translateY(100%);
-        opacity: 0;
-        pointer-events: none;
-      }
-      .cookie-bar__text {
-        margin: 0;
-        font-family: 'Poppins', sans-serif;
-        font-size: 0.8rem;
-        color: #D9CDB8;
-        line-height: 1.5;
-      }
-      .cookie-bar__btn {
-        flex-shrink: 0;
-        font-family: 'Poppins', sans-serif;
-        font-size: 0.8rem;
-        font-weight: 500;
-        padding: 0.5rem 1.25rem;
-        background: #C8973A;
-        color: #2C3B2A;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: background 0.18s ease;
-        white-space: nowrap;
-      }
-      .cookie-bar__btn:hover { background: #B8872A; }
-      .cookie-bar__link {
-        color: #C8973A;
-        text-decoration: underline;
-        margin-left: 0.3rem;
-        white-space: nowrap;
-      }
-      .cookie-bar__link:hover { color: #E0B060; }
-      @media (max-width: 600px) {
-        .cookie-bar {
-          flex-direction: column;
-          align-items: flex-start;
-          padding: 1rem 1.25rem;
-          gap: 0.75rem;
-        }
-        .cookie-bar__btn { align-self: flex-end; }
+      @media (max-width: 22.5em) {
+        .site-main { padding-inline: 1rem; }
       }
     </style>
-    <script>
-      const toggle = document.querySelector('.nav-toggle') as HTMLButtonElement;
-      const nav = document.querySelector('#site-nav') as HTMLElement;
-      toggle.addEventListener('click', () => {
-        const open = nav.classList.toggle('open');
-        toggle.classList.toggle('open', open);
-        toggle.setAttribute('aria-expanded', String(open));
-      });
-      document.addEventListener('click', e => {
-        if (!(e.target as HTMLElement).closest('.site-header')) {
-          nav.classList.remove('open');
-          toggle.classList.remove('open');
-          toggle.setAttribute('aria-expanded', 'false');
-        }
-      });
 
-      // Cookie banner
-      const cookieBar = document.getElementById('cookie-bar') as HTMLElement;
-      const cookieBtn = document.getElementById('cookie-accept') as HTMLButtonElement;
-      if (localStorage.getItem('cookie-accepted') === '1') {
-        cookieBar.classList.add('hidden');
-      }
-      cookieBtn.addEventListener('click', () => {
-        localStorage.setItem('cookie-accepted', '1');
-        cookieBar.classList.add('hidden');
-      });
+    <script is:inline>
+      // Remove the "New" flag from posts older than 3 days. Inline so it
+      // runs as soon as it's parsed (before LCP), without an extra request.
+      (function () {
+        var WINDOW = 3 * 24 * 60 * 60 * 1000;
+        var now = Date.now();
+        document.querySelectorAll('.new-flag[data-fresh-since]').forEach(function (el) {
+          var ts = Date.parse(el.getAttribute('data-fresh-since') || '');
+          if (!isNaN(ts) && now - ts >= WINDOW) el.remove();
+        });
+      })();
     </script>
   </body>
 </html>

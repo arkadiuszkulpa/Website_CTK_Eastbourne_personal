@@ -110,7 +110,6 @@ const posts = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
-    summary: z.string().optional(),
     pdfUrl: z.string().optional(),   // newsletter PDF link
     draft: z.boolean().default(false),
   }),
@@ -180,12 +179,6 @@ export default defineConfig({
             list: true,
             // Volunteers pick from these — no freeform typing needed
             options: ["newsletter", "news", "events", "announcements"],
-          },
-          {
-            type: "string",
-            name: "summary",
-            label: "Short summary (optional)",
-            ui: { component: "textarea" },
           },
           {
             type: "image",
@@ -613,7 +606,7 @@ Claude Code can work directly in the repo. Point it at the project and describe 
 
 > "Add a Mass Times page to the parish website that shows a weekly schedule table. Use the existing Base layout."
 
-> "Update the newsletter archive page to show the post summary under each title."
+> "Update the newsletter archive page to show a short excerpt from the post body under each title."
 
 > "Add a contact form to the homepage that emails the parish."
 
@@ -641,34 +634,188 @@ Because everything is standard TypeScript/Astro/Zod, Claude Code handles it with
 
 ---
 
+## Mobile-first development
+
+### Core principle
+
+All CSS is written **mobile-first**: default styles target the smallest screens, then `min-width` media queries progressively enhance the layout for larger viewports. Never write desktop styles first and override with `max-width`.
+
+```css
+/* ✅ Correct — mobile-first */
+.card { flex-direction: column; }
+@media (min-width: 768px) { .card { flex-direction: row; } }
+
+/* ❌ Wrong — desktop-first */
+.card { flex-direction: row; }
+@media (max-width: 767px) { .card { flex-direction: column; } }
+```
+
+### Standard breakpoints
+
+See the **Breakpoints** table in the Design System section below. Always use these exact values — do not introduce new breakpoints without a clear reason.
+
+| Max-width overrides | When to use |
+|---|---|
+| `max-width: 767px` | Mobile-only overrides (e.g. stacking buttons, single column) |
+| `max-width: 900px` | Nav collapse only — do not use for layout changes |
+| `max-width: 600px` | Cookie bar only |
+
+### Full-width sections
+
+To break a section out of the constrained `site-main` container and stretch it to full viewport width:
+
+```css
+.full-section {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+```
+
+Used for: hero, calendar section, latest posts slider, any dark-background band.
+
+### Fluid typography
+
+Always use `clamp()` for headings and body text — never hardcode a single `px` size that only works at one viewport width:
+
+```css
+/* ✅ Correct */
+font-size: clamp(22px, 5vw, 48px);
+
+/* ❌ Wrong */
+font-size: 32px;
+```
+
+### Touch targets
+
+All interactive elements (buttons, links, nav items) must have a minimum tap target of **44 × 44px**. Buttons use `min-height: 44px` and `padding: 13px 28px` by default.
+
+### No horizontal scroll
+
+- Never use fixed widths wider than the smallest supported viewport (~320px)
+- Always add `max-width: 100%` to images and buttons
+- Use `overflow: hidden` on slider cards to prevent content escape
+- Test at 320px and 375px in Chrome DevTools
+
+### Content width
+
+Page content lives inside `.site-main` which uses `max-width` + `margin: auto` + `padding`. On mobile, padding is `0 1.25rem` on both sides — this is the only horizontal constraint. Never add additional horizontal padding inside `.site-main` that would make content feel cramped on small phones.
+
+### What "full width on mobile" means
+
+Every page section and card should use the **full available width** on mobile — no unnecessary horizontal margins. On mobile, `.site-main` already has `1.25rem` padding each side, which is correct and intentional. Do not add extra margin inside cards or sections on mobile.
+
+---
+
 ## Design system
 
 ### Colour palette
 
-All colours are defined as hard-coded hex values throughout the codebase. Do not use CSS variables for these — use the hex values directly so everything stays explicit and searchable.
+Colours are managed via CSS custom properties in `src/layouts/Base.astro`. Light mode values are defined in `:root`, dark mode overrides in `[data-theme="dark"]`. The site uses a `data-theme` attribute on `<html>`, persisted in `localStorage`, with an anti-flash inline script in `<head>`.
 
-| Role | Hex | Usage |
-|---|---|---|
-| Dark green (primary) | `#2C3B2A` | Nav background, headings, buttons, active dots |
-| Mid green (hover) | `#3D4E3B` | Dark button hover state |
-| Deep green (border) | `#4A6741` | Nav dividers, section borders |
-| Gold (accent) | `#C8973A` | Links, tags, active indicators, CTA button |
-| Gold hover | `#B8872A` | Gold button hover |
-| Dark gold / brown | `#8C6B3E` | Subheadings, card tags, muted accent text |
-| Cream (page bg) | `#FAF6EF` | Body background, card backgrounds |
-| Cream hover | `#F0E9D8` | Card hover background, section tints |
-| Warm beige | `#EDE3D4` | Tag backgrounds, slider section background |
-| Border / divider | `#D9CDB8` | Borders, dividers, inactive nav text |
-| Body text | `#3D2B1A` | Primary text colour |
-| Muted text | `#6B5744` | Secondary text, descriptions |
-| Nav / footer text | `#D9CDB8` | Nav links (inactive), footer text |
-| Footer link | `#C4A06A` | Footer navigation links |
-| Footer copyright | `#9B8B7A` | Copyright bar text |
-| Dark nav bg | `#243321` | Mobile nav dropdown background |
+#### CSS variables reference (current implementation)
 
-**Brand colours (cross logo):**
-- Cross body: `#8B2A2A` / `#A03030`
-- Cross highlight: `#C8973A`
+| Token name | Role / usage | Light mode | Dark mode |
+|---|---|---|---|
+| `--fg` | Primary text | `#3D2B1A` | `#C8D4C2` |
+| `--muted` | Secondary / meta text | `#6B5744` | `#8FA88A` |
+| `--accent` | Interactive accent | `#2C3B2A` | `#3D5040` |
+| `--bg` | Page background | `#EDE3D4` | `#2A3A2A` |
+| `--bg-surface` | Card / surface background | `#FAF6EF` | `#1F2A1F` |
+| `--bg-section` | Tinted section background | `#E3D6BF` | `#324532` |
+| `--bg-tag` | Header / footer / tag surfaces | `#DDD1BC` | `#1A241A` |
+| `--border` | Default border | `#C9BBA2` | `#3D5040` |
+| `--dark-bg` | Deep dark accent | `#2C3B2A` | `#222D22` |
+| `--gold` | Gold accent / CTA hover | `#C8973A` | `#E8A84A` |
+| `--gold-light` | Gold tint / highlight | `#F5E6C8` | `#3D3020` |
+| `--brown` | Brown accent | `#8C6B3E` | `#A07848` |
+| `--text-light` | Light text on dark surfaces | `#FAF6EF` | `#C8D4C2` |
+| `--text-footer` | Footer body text | `#6B5744` | `#8FA88A` |
+| `--text-footer-link` | Footer links | `#B8872A` | `#A07840` |
+| `--text-copyright` | Fine print / copyright | `#8C6B3E` | `#A8BFA5` |
+| `--divider-dark` | Divider line on dark bg | `#8C6B3E` | `#3D5040` |
+| `--text-subtle` | Subtle / placeholder text | `#9B8B7A` | `#5C7A58` |
+| `--overlay-accent-08` | Accent overlay 8% | `rgba(42,58,42,0.08)` | `rgba(255,255,255,0.07)` |
+| `--overlay-accent-18` | Accent overlay 18% | `rgba(42,58,42,0.18)` | `rgba(255,255,255,0.12)` |
+| `--overlay-white-07` | White overlay 7% | `rgba(255,255,255,0.07)` | same |
+| `--overlay-white-08` | White overlay 8% | `rgba(255,255,255,0.08)` | same |
+| `--overlay-white-12` | White overlay 12% | `rgba(255,255,255,0.12)` | same |
+| `--news-card-body` | News card body text | `#3d3429` | `var(--fg)` |
+| `--news-card-meta` | News card meta text | `#5a4838` | `rgba(245,240,232,0.78)` |
+| `--diocese-logo-filter` | Diocese logo image filter | — | `brightness(0.68) contrast(1.12) saturate(0.82)` |
+| `--type-h3-size` | h3 fluid font size | `clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem)` | same |
+
+#### Ready-to-use CSS
+
+```css
+:root {
+  --fg: #3D2B1A;
+  --muted: #6B5744;
+  --accent: #2C3B2A;
+  --bg: #EDE3D4;
+  --bg-surface: #FAF6EF;
+  --bg-section: #E3D6BF;
+  --bg-tag: #DDD1BC;
+  --border: #C9BBA2;
+  --dark-bg: #2C3B2A;
+  --gold: #C8973A;
+  --gold-light: #F5E6C8;
+  --brown: #8C6B3E;
+  --text-light: #FAF6EF;
+  --text-footer: #6B5744;
+  --text-footer-link: #B8872A;
+  --text-copyright: #8C6B3E;
+  --divider-dark: #8C6B3E;
+  --text-subtle: #9B8B7A;
+  --overlay-accent-08: rgba(42,58,42,0.08);
+  --overlay-accent-18: rgba(42,58,42,0.18);
+  --overlay-white-07: rgba(255,255,255,0.07);
+  --overlay-white-08: rgba(255,255,255,0.08);
+  --overlay-white-12: rgba(255,255,255,0.12);
+  --news-card-body: #3d3429;
+  --news-card-meta: #5a4838;
+  --type-h3-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.625rem);
+}
+
+[data-theme="dark"] {
+  --fg: #C8D4C2;
+  --muted: #8FA88A;
+  --accent: #3D5040;
+  --bg: #2A3A2A;
+  --bg-surface: #1F2A1F;
+  --bg-section: #324532;
+  --bg-tag: #1A241A;
+  --border: #3D5040;
+  --dark-bg: #222D22;
+  --gold: #E8A84A;
+  --gold-light: #3D3020;
+  --brown: #A07848;
+  --text-light: #C8D4C2;
+  --text-footer: #8FA88A;
+  --text-footer-link: #A07840;
+  --text-copyright: #A8BFA5;
+  --divider-dark: #3D5040;
+  --text-subtle: #5C7A58;
+  --overlay-accent-08: rgba(255,255,255,0.07);
+  --overlay-accent-18: rgba(255,255,255,0.12);
+  --overlay-white-07: rgba(255,255,255,0.07);
+  --overlay-white-08: rgba(255,255,255,0.08);
+  --overlay-white-12: rgba(255,255,255,0.12);
+  --news-card-body: var(--fg);
+  --news-card-meta: rgba(245,240,232,0.78);
+  --diocese-logo-filter: brightness(0.68) contrast(1.12) saturate(0.82);
+}
+```
+
+#### Specificity and cascade rules
+
+- Do not use `!important` in page or component styles.
+- Avoid global overrides like `[data-theme="dark"] p` or `[data-theme="dark"] ul *`.
+- Prefer token-driven styling (`var(...)`) and targeted class selectors.
+- Use `:global(...)` only when styling layout classes from inside a page is unavoidable.
+
+**Brand colours (cross logo — not themed):**
+- Cross body: gold `#C8973A`
+- Cross does not change between light/dark mode
 
 ---
 

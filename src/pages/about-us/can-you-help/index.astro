@@ -1,0 +1,79 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+---
+
+<Base title="Can You Help?" description="Find out how you can volunteer and support the parish community at Christ the King and St Joachim's, Eastbourne." showDioceseLogo>
+  <h1>Can You Help?</h1>
+
+  <p>We need to remember that the parish is our community of faith to which I belong — not just a service I access.</p>
+
+  <Card hover={false} class="help-card">
+    <p>The parish can only run effectively if parishioners offer help where it is needed. We are currently looking for volunteers to assist with the following:</p>
+    <ul class="help-card__list">
+      <li>Parents to volunteer to help support and lead children's liturgy in both churches</li>
+      <li>Cleaners in both churches</li>
+      <li>Counters for the collection at CTK</li>
+      <li>Those willing to give an hour before the Blessed Sacrament on Friday afternoon at CTK between 1pm and 5pm</li>
+      <li>Extraordinary ministers to take our Lord to the housebound</li>
+      <li>Competent singers to form a choir to support the singing at CTK</li>
+      <li>Funds to help with the cost of major roof repairs — estimated near £100,000</li>
+      <li>Catechists to help re-establish sacramental programmes in both churches</li>
+    </ul>
+  </Card>
+
+  <p>Your parish priest and deacon cannot do all this on their own, but will offer guidance and support to those who do — for the love of God and the community — step forward. If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
+
+</Base>
+
+<style>
+  .lead {
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .help-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .help-card__list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+    line-height: 1.65;
+  }
+
+  .help-card__list li {
+    margin-bottom: 0.5rem;
+    line-height: inherit;
+  }
+
+  .help-card__list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .help-card ~ p a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  .help-card ~ p a:hover,
+  .help-card ~ p a:focus-visible {
+    color: #755528;
+  }
+
+  :global([data-theme="dark"]) .help-card ~ p a {
+    color: var(--gold);
+  }
+
+  :global([data-theme="dark"]) .help-card ~ p a:hover,
+  :global([data-theme="dark"]) .help-card ~ p a:focus-visible {
+    color: #C8D4C2;
+  }
+</style>

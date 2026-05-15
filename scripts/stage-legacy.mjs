@@ -167,13 +167,13 @@ async function main() {
   console.log('stage-legacy: rewriting URLs to /legacy prefix');
   await rewriteTree(DEST);
 
-  // Tina sanity check — never let this script clobber the admin
+  // Admin sanity check — never let this script clobber the CMS UI
   const adminIndex = path.join(ROOT, 'dist', 'admin', 'index.html');
   try {
     await fs.access(adminIndex);
-    console.log('stage-legacy: dist/admin/index.html present (Tina admin intact)');
+    console.log('stage-legacy: dist/admin/index.html present (admin UI intact)');
   } catch {
-    console.warn('stage-legacy: WARNING — dist/admin/index.html missing. Tina admin may not have been built.');
+    console.warn('stage-legacy: WARNING — dist/admin/index.html missing. Admin UI may not have been copied.');
   }
 
   console.log('stage-legacy: done');

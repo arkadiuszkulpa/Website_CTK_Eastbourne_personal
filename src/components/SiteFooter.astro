@@ -1,0 +1,198 @@
+---
+/**
+ * Site-wide footer: social bar (Facebook + Contact), legal nav (data-driven
+ * from `siteSettings.navigation.footer`), copyright bar. Extracted from
+ * Base.astro so changing footer links is a JSON edit, not a layout edit.
+ */
+import type { NavLink } from '../content/schemas';
+
+interface Props {
+  facebookUrl: string;
+  footerLinks: NavLink[];
+  /** Long-form parish name for the copyright line. */
+  copyrightName: string;
+  footerClass?: string;
+}
+
+const { facebookUrl, footerLinks, copyrightName, footerClass } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class:list={['site-footer', footerClass]}>
+  <div class="footer-social">
+    <a
+      href={facebookUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="footer-social__link"
+      aria-label="Facebook"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987H7.898V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+      </svg>
+      Facebook
+    </a>
+    <span class="footer-social__divider"></span>
+    <a href="/contact/" class="footer-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      Contact
+    </a>
+  </div>
+
+  <nav class="footer-nav" aria-label="Footer navigation">
+    {footerLinks.map((link) => (
+      <a href={link.href} set:html={link.label} />
+    ))}
+  </nav>
+
+  <div class="footer-bar">
+    <p class="footer-text">&copy; {year} {copyrightName}.</p>
+    <p class="footer-text">All rights reserved.</p>
+  </div>
+</footer>
+
+<style is:global>
+  .site-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: clamp(0.85rem, 2.2vw, 1.5rem);
+    padding-block: clamp(1rem, 2.5vw, 1.75rem);
+    background: var(--bg-tag);
+    color: var(--text-footer);
+    font-size: 0.85rem;
+  }
+  [data-theme="dark"] .site-footer { background: var(--dark-bg); }
+  .footer-social {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+  }
+  .footer-social__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: clamp(1rem, 0.88rem + 0.45vw, 1.125rem);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: color 0.15s;
+  }
+  .footer-social__link svg {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    display: block;
+  }
+  .footer-social__link:hover { color: var(--gold); }
+  .footer-social__link:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  [data-theme="dark"] .footer-social__link { color: var(--text-light); }
+  [data-theme="dark"] .footer-social__link:hover { color: var(--gold); }
+  .footer-social__divider {
+    width: 1px;
+    height: 1.5rem;
+    background: var(--divider-dark);
+  }
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.25rem;
+  }
+  /* tablet 768px–1023px: 2 links per row */
+  @media (min-width: 48em) and (max-width: 63.9375em) {
+    .footer-nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2.25rem, 9vw, 4.25rem);
+      row-gap: 0.2rem;
+      max-width: 46rem;
+      margin-inline: auto;
+    }
+    .footer-nav a {
+      display: flex;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+  /* desktop 1024px+: single row or wrap with wider horizontal gap */
+  @media (min-width: 64em) {
+    .footer-nav {
+      gap: 0.35rem clamp(1.75rem, 4vw, 3rem);
+    }
+    .footer-nav a { flex: 0 0 auto; text-align: left; }
+  }
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: clamp(0.8125rem, 0.7rem + 0.55vw, 1rem);
+    line-height: 1.2;
+    transition: color 0.15s;
+  }
+  .footer-nav a:hover { color: var(--gold); }
+  .footer-nav a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  [data-theme="dark"] .footer-nav a { color: var(--text-footer-link); }
+  [data-theme="dark"] .footer-nav a:hover { color: var(--text-footer); }
+  .footer-bar {
+    text-align: center;
+    color: var(--text-copyright);
+  }
+  .footer-bar .footer-text {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(0.65625rem, 0.52rem + 1vw, 1rem);
+    font-weight: 400;
+    line-height: 1.45;
+    color: inherit;
+  }
+  .footer-bar .footer-text:not(:last-child) {
+    margin-bottom: 0.08rem;
+  }
+
+  /* Footer legal links: tighter line-height on sub-desktop */
+  @media (max-width: 63.9375em) {
+    .footer-nav a {
+      line-height: 1.38;
+    }
+  }
+  @media (max-width: 47.9375em) {
+    .footer-nav {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.08rem;
+    }
+    .footer-nav a {
+      width: 100%;
+      max-width: 22rem;
+      line-height: 1.32;
+    }
+  }
+  @media (max-width: 22.5em) {
+    .footer-social { gap: 1.5rem; }
+    .footer-nav {
+      gap: 0.12rem;
+    }
+    .footer-nav a {
+      line-height: 1.38;
+    }
+  }
+</style>

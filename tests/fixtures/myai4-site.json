@@ -1,0 +1,16 @@
+{
+  "repo": "TestOwner/test-site",
+  "siteUrl": "https://test-site.example",
+  "auth": {
+    "baseUrl": "https://test-auth.workers.dev",
+    "authEndpoint": "auth",
+    "apiRoot": "https://test-auth.workers.dev/git/"
+  },
+  "branchPolicy": {
+    "main": "main",
+    "dev": "dev"
+  },
+  "content": {
+    "tagOptions": ["news", "event", "newsletter"]
+  }
+}

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Child Protection">
+<Base title="Child Protection" showDioceseLogo>
   <h1>Child Protection</h1>
 
   <p>The Parishes take child protection very seriously, following the instructions provided by the Diocese Child Protection Office. All people involved with children – liturgy, first communion, and so on – have been, or are in the process of being, checked by both the Diocese and the Criminal Records Bureau (commonly called CRB-checked). The parishes have their own Child Protection Representative – Deacon Eugene Adams, who you can contact through the Parish Office.</p>
@@ -39,22 +39,13 @@ import Base from '../../layouts/Base.astro';
 
   <p>You can read the full Report and its recommendations on the <a href="http://www.cumberlegecommission.org.uk" target="_blank" rel="noopener noreferrer">Cumberlege Commission website</a> or get your own copy – The Cumberlege Commission Report: "Safeguarding with Confidence" (CTS Order Ref: Do 768, ISBN 978 1 86082 462 3, Price £10 + £1 p&amp;p) is published by the <a href="http://www.cts-online.org.uk" target="_blank" rel="noopener noreferrer">Catholic Truth Society</a>, 40–46 Harleyford Rd, London SE11 5AY, tel: 020 7640 0042.</p>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
-    </a>
-  </div>
 </Base>
 
 <style>
   ul { padding-left: 1.25rem; }
   ul li { margin-bottom: 0.6rem; }
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+  h2 {
+    margin: 0;
+    padding: 0;
   }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
 </style>

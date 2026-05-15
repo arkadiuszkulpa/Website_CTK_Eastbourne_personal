@@ -1,0 +1,117 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Card from '../../../components/Card.astro';
+---
+
+<Base title="Offering Your Mass Intentions" description="Information about offering Mass intentions at Christ the King and St Joachim's, Eastbourne." showDioceseLogo>
+  <h1>Offering Your Mass Intentions</h1>
+
+  <div class="notice">
+    <p><em>"Even the semblance of trafficking or trading is to be entirely excluded from Mass offerings."</em><br>
+    <span class="t-meta notice-source">— Canon 947</span></p>
+  </div>
+
+  <p>A Mass offering is not a payment to the priest — it is a thanksgiving offering for the intention you wish to be remembered at Mass. Priests will offer Mass for requested intentions whether or not a monetary offering is made.</p>
+
+  <div class="intention-cards">
+    <Card hover={false} class="intention-card">
+      <h3>Diocesan Policy</h3>
+      <p>The Diocese has updated its policy on Mass offerings. Any monetary offering you make now goes into a restricted parish fund for clergy relief. It can no longer be directed to a designated charity (such as CAFOD, the Sisters of Mercy in Kenya, or the Infant Jesus Sisters School in Nigeria).</p>
+    </Card>
+    <Card hover={false} class="intention-card">
+      <h3>Guidelines</h3>
+      <ul class="intention-card__list">
+        <li>Only one Mass offering per Mass is permitted.</li>
+        <li>The Diocesan guideline is <strong>£10</strong> per offering, though more or less may be given depending on your circumstances.</li>
+        <li>Requested dates cannot always be guaranteed — your intention may be scheduled for the nearest available date, which may be a weekday Mass rather than the specific date you requested.</li>
+      </ul>
+    </Card>
+  </div>
+
+  <p>If you have any questions, please <a href="/contact/">contact</a> the parish.</p>
+
+  <p>— Fr Neil</p>
+
+</Base>
+
+<style>
+  .notice {
+    background: rgba(200, 151, 58, 0.1);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0 2rem;
+  }
+
+  :global([data-theme="dark"]) .notice {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .notice p {
+    margin: 0;
+    font-style: italic;
+    color: var(--fg);
+  }
+
+  .notice-source {
+    display: block;
+    font-style: normal;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  .intention-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin: 1.5rem 0 2rem;
+  }
+
+  :global(.intention-card) {
+    gap: 0.625rem;
+  }
+
+  .intention-card__list {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .intention-card__list li {
+    margin-bottom: 0.6rem;
+  }
+
+  .intention-card__list li:last-child {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 47.9375em) {
+    .intention-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  p a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  p a:hover,
+  p a:focus-visible {
+    color: #755528;
+  }
+
+  :global([data-theme="dark"]) p a {
+    color: var(--gold);
+  }
+
+  :global([data-theme="dark"]) p a:hover,
+  :global([data-theme="dark"]) p a:focus-visible {
+    color: #C8D4C2;
+  }
+
+  .intention-cards ~ p:last-of-type {
+    font-style: italic;
+  }
+</style>

@@ -1,32 +1,19 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { homepageSchema, postSchema, siteSettingsSchema } from './schemas';
 
 const homepage = defineCollection({
   type: 'data',
-  schema: z.object({
-    heroImage: z.string().optional(),
-  }),
+  schema: homepageSchema,
 });
 
 const posts = defineCollection({
   type: 'content',
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
-    summary: z.string().optional(),
-    status: z.enum(['published', 'draft', 'archived']).default('published'),
-  }),
+  schema: postSchema,
 });
 
-const newsletters = defineCollection({
-  type: 'content',
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    pdfUrl: z.string(),
-    summary: z.string().optional(),
-    draft: z.boolean().default(false),
-  }),
+const siteSettings = defineCollection({
+  type: 'data',
+  schema: siteSettingsSchema,
 });
 
-export const collections = { posts, newsletters, homepage };
+export const collections = { posts, homepage, siteSettings };

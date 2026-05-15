@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Cookie Policy">
+<Base title="Cookie Policy" showDioceseLogo>
   <h1>Cookie Policy</h1>
 
   <h3>About this cookie policy</h3>
@@ -74,11 +74,6 @@ import Base from '../../layouts/Base.astro';
   <p>Should you decide to change your preferences later through your browsing session, you can click on the "Privacy &amp; Cookie Policy" tab on your screen. This will display the consent notice again enabling you to change your preferences or withdraw your consent entirely.</p>
   <p>In addition to this, different browsers provide different methods to block and delete cookies used by websites. You can change the settings of your browser to block/delete the cookies. To find out more about how to manage and delete cookies, visit <a href="https://en.wikipedia.org/wiki/HTTP_cookie" target="_blank" rel="noopener noreferrer">wikipedia.org</a>, <a href="https://www.allaboutcookies.org" target="_blank" rel="noopener noreferrer">www.allaboutcookies.org</a>.</p>
 
-  <div class="diocese-logo">
-    <a href="https://www.abdiocese.org.uk/" target="_blank" rel="noopener noreferrer">
-      <img src="/uploads/arundel-brighton-diocese.png" alt="Diocese of Arundel and Brighton" width="150" />
-    </a>
-  </div>
 </Base>
 
 <style>
@@ -99,7 +94,7 @@ import Base from '../../layouts/Base.astro';
   }
 
   .cookie-table th {
-    background: #F0E9D8;
+    background: var(--bg-section);
     color: var(--accent);
     font-family: 'Poppins', sans-serif;
     font-size: 0.75rem;
@@ -120,25 +115,16 @@ import Base from '../../layouts/Base.astro';
   }
 
   .cookie-table tr:last-child td { border-bottom: none; }
-  .cookie-table tr:nth-child(even) td { background: #FAF6EF; }
+  .cookie-table tr:nth-child(even) td { background: var(--bg); }
 
   .cookie-table code {
     font-size: 0.78rem;
-    background: #EDE3D4;
-    color: #6B3A2A;
+    background: var(--gold-light);
+    color: var(--brown);
     padding: 0.15rem 0.4rem;
     border-radius: 3px;
     white-space: nowrap;
   }
 
-  .updated { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
-
-  .diocese-logo {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-  }
-  .diocese-logo img { opacity: 0.85; mix-blend-mode: multiply; }
+  .updated { color: var(--muted); margin-top: 2rem; }
 </style>
