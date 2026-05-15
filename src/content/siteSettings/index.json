@@ -1,7 +1,37 @@
 {
   "logoLight": "/uploads/logo-light.png",
   "logoDark": "/uploads/logo-dark.png",
-  "postsPerPage": 6,
+  "postsPerPage": 10,
+  "contact": {
+    "churches": [
+      {
+        "mapsQuery": "Catholic Church Christ King 3 Princes Road Langney Eastbourne BN23 6HT",
+        "addressLines": [
+          "Catholic Church of Christ the King",
+          "3 Princes Rd, Langney",
+          "Eastbourne BN23 6HT"
+        ],
+        "name": "Christ the King"
+      },
+      {
+        "mapsQuery": "St Joachim 106 Brodrick Road Hampden Park Eastbourne BN22 9NY",
+        "addressLines": [
+          "St. Joachim's",
+          "106 Brodrick Road, Hampden Park",
+          "Eastbourne BN22 9NY"
+        ],
+        "name": "St. Joachim's"
+      }
+    ],
+    "diocese": {
+      "url": "https://www.abdiocese.org.uk/",
+      "name": "Diocese of Arundel and Brighton"
+    },
+    "facebookUrl": "https://m.facebook.com/pages/category/Catholic-Church/Christ-the-King-with-St-Joachim-Eastbourne-318853938730184/",
+    "email": "priest.ctk@icloud.com",
+    "phoneTel": "01323760048",
+    "phoneDisplay": "01323 760048"
+  },
   "identity": {
     "siteTitle": "Christ the King Eastbourne",
     "shortName": "Christ the King",
@@ -13,50 +43,50 @@
     "heroTitle": "The parish of Christ the King\nwith St. Joachim's",
     "heroLocation": "Eastbourne"
   },
-  "contact": {
-    "phoneDisplay": "01323 760048",
-    "phoneTel": "01323760048",
-    "email": "priest.ctk@icloud.com",
-    "facebookUrl": "https://m.facebook.com/pages/category/Catholic-Church/Christ-the-King-with-St-Joachim-Eastbourne-318853938730184/",
-    "diocese": {
-      "name": "Diocese of Arundel and Brighton",
-      "url": "https://www.abdiocese.org.uk/"
-    },
-    "churches": [
-      {
-        "name": "Christ the King",
-        "addressLines": [
-          "Catholic Church of Christ the King",
-          "3 Princes Rd, Langney",
-          "Eastbourne BN23 6HT"
-        ],
-        "mapsQuery": "Catholic Church Christ King 3 Princes Road Langney Eastbourne BN23 6HT"
-      },
-      {
-        "name": "St. Joachim's",
-        "addressLines": [
-          "St. Joachim's",
-          "106 Brodrick Road, Hampden Park",
-          "Eastbourne BN22 9NY"
-        ],
-        "mapsQuery": "St Joachim 106 Brodrick Road Hampden Park Eastbourne BN22 9NY"
-      }
-    ]
-  },
   "navigation": {
     "primary": [
-      { "label": "Latest", "href": "/latest/" },
-      { "label": "Newsletter", "href": "/newsletter/" },
-      { "label": "Calendar", "href": "/calendar/" },
-      { "label": "Contact", "href": "/contact/" }
+      {
+        "label": "Latest",
+        "href": "/latest/"
+      },
+      {
+        "label": "Newsletter",
+        "href": "/newsletter/"
+      },
+      {
+        "label": "Calendar",
+        "href": "/calendar/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
     ],
     "footer": [
-      { "label": "Privacy", "href": "/privacy/" },
-      { "label": "Terms & Conditions", "href": "/terms-conditions/" },
-      { "label": "Child Protection", "href": "/child-protection/" },
-      { "label": "Safeguarding Policy", "href": "/parish-safeguarding-policy/" },
-      { "label": "Parish Hall Hire", "href": "/parish-hall-bookings/" },
-      { "label": "Can you help?", "href": "/can-you-help/" }
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms & Conditions",
+        "href": "/terms-conditions/"
+      },
+      {
+        "label": "Child Protection",
+        "href": "/child-protection/"
+      },
+      {
+        "label": "Safeguarding Policy",
+        "href": "/parish-safeguarding-policy/"
+      },
+      {
+        "label": "Parish Hall Hire",
+        "href": "/parish-hall-bookings/"
+      },
+      {
+        "label": "Can you help?",
+        "href": "/can-you-help/"
+      }
     ]
   }
 }
