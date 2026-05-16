@@ -42,11 +42,20 @@ if (buildBranch === 'main' && import.meta.env.SITE_MODE === 'legacy') {
   footerClass="home-footer"
 >
   <section slot="hero" class="hero">
-    {/* Diocese + location read from siteSettings; the title keeps its
-        bespoke mobile-only break (a visual concern that doesn't model
-        cleanly as plain text) — see identity.heroTitle in schemas.ts. */}
+    {/* Hero text comes from siteSettings.identity.heroTitle (split on \n).
+        Every line break except the last is mobile-only so desktop reads as
+        fewer, wider lines while mobile gets one segment per row. */}
     <h4>{identity.heroDiocese}</h4>
-    <h1>The parish of <br class="hero__title-br hero__title-br--mobile-only" aria-hidden="true" />Christ the King<br />with St. Joachim's</h1>
+    <h1>{identity.heroTitle.split('\n').map((line, i, arr) => (
+      <>
+        {line}
+        {i < arr.length - 1 && (
+          i === arr.length - 2
+            ? <br />
+            : <br class="hero__title-br hero__title-br--mobile-only" aria-hidden="true" />
+        )}
+      </>
+    ))}</h1>
     <h4>{identity.heroLocation}</h4>
   </section>
 
