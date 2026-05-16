@@ -46,9 +46,11 @@ const { identity, contact, navigation } = settings;
 const path = Astro.url.pathname;
 
 // Logos: schema marks them optional so legacy data files keep validating.
-// Fall back to the canonical asset paths the site has always shipped with.
-const logoLight = settings.logoLight ?? '/uploads/branding/logo-light.png';
-const logoDark = settings.logoDark ?? '/uploads/branding/logo-dark.png';
+// Fall back to paths that exist under `public/uploads/` in this repo (there is
+// no `uploads/branding/` tree — using it here caused broken images whenever
+// JSON omitted the keys or site settings fell back to schema defaults).
+const logoLight = settings.logoLight ?? '/uploads/logo-light.png';
+const logoDark = settings.logoDark ?? '/uploads/logo-dark.png';
 const brandAlt = `${identity.shortName} & St Joachim's, ${identity.location}`;
 const metaDescription = description ?? identity.description;
 ---
