@@ -19,17 +19,16 @@ export const homepageGroupSchema = z.object({
 export const homepageSchema = z.object({
   heroImage: z.string().optional(),
   groups: z.array(homepageGroupSchema).default([]),
-  /** Navbar logo — light theme. Optional; Base.astro / preload script use baked-in fallback. */
-  logoLight: z.string().optional(),
-  /** Navbar logo — dark theme. Optional; Base.astro / preload script use baked-in fallback. */
-  logoDark: z.string().optional(),
 });
 
 /* ────────────────────────────────────────────────────────────────────────
- *  Site settings — parish identity, contact details, and header/footer
- *  navigation. Navbar brand images live in the `homepage` collection
- *  (`logo.json`). Read by `Base.astro` / `SiteHeader.astro` / `SiteFooter.astro`
- *  and policy/contact pages.
+ *  Site settings — single source of truth for the parish identity, the
+ *  contact details, and the header/footer navigation. Everything here is
+ *  read by `Base.astro` / `SiteHeader.astro` / `SiteFooter.astro` and the
+ *  pages that render parish-specific strings (home hero, contact page,
+ *  policy pages). Editing this collection — eventually via Sveltia CMS —
+ *  is how a volunteer will rename the parish, swap the diocese, or add a
+ *  new navbar entry, without touching a single `.astro` file.
  *
  *  Every nested object is `.default({})` so the data file only has to
  *  supply the keys it wants to override; defaults fill in the rest at
@@ -126,6 +125,10 @@ const siteNavigationSchema = z
   .default({});
 
 export const siteSettingsSchema = z.object({
+  /** Header logo for light theme. Optional — Base.astro falls back to a baked-in path. */
+  logoLight: z.string().optional(),
+  /** Header logo for dark theme. Optional — Base.astro falls back to a baked-in path. */
+  logoDark: z.string().optional(),
   postsPerPage: z.number().int().min(1).max(20).default(5),
   identity: siteIdentitySchema,
   contact: siteContactSchema,

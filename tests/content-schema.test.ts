@@ -224,18 +224,6 @@ describe('homepageSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('accepts logo paths only (navbar entry)', () => {
-    const result = homepageSchema.safeParse({
-      logoLight: '/uploads/a.png',
-      logoDark: '/uploads/b.png',
-    });
-    expect(result.success).toBe(true);
-    if (!result.success) return;
-    expect(result.data.groups).toEqual([]);
-    expect(result.data.logoLight).toBe('/uploads/a.png');
-    expect(result.data.logoDark).toBe('/uploads/b.png');
-  });
-
   it('rejects an unknown group icon', () => {
     const result = homepageSchema.safeParse({
       groups: [{ title: 'T', description: 'D', icon: 'invalid' }],
@@ -251,6 +239,8 @@ describe('siteSettingsSchema', () => {
     if (!result.success) return;
     // Top-level defaults
     expect(result.data.postsPerPage).toBe(5);
+    expect(result.data.logoLight).toBeUndefined();
+    expect(result.data.logoDark).toBeUndefined();
     // Identity defaults exist and look like real parish strings, not stubs —
     // the parish identity is the schema-level fallback if the JSON ever
     // ships empty, so this test pins the fallback content as a contract.

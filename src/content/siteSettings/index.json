@@ -1,4 +1,6 @@
 {
+  "logoLight": "/uploads/logo-light.png",
+  "logoDark": "/uploads/logo-dark.png",
   "postsPerPage": 6,
   "identity": {
     "siteTitle": "Christ the King Eastbourne",
