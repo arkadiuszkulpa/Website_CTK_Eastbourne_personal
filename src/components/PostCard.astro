@@ -10,8 +10,10 @@ interface Props {
 
 const { post } = Astro.props;
 const isNewsletter = post.data.tags.includes('newsletter');
-const href = isNewsletter ? `/newsletter/${post.slug}` : `/latest/${post.slug}`;
-const displayTags = post.data.tags.filter((t) => t !== 'newsletter');
+const pdfUrl = post.data.attachment;
+const href = isNewsletter ? (pdfUrl ?? '/newsletter/') : `/latest/${post.slug}`;
+const newsletterPdfNewTab = isNewsletter && Boolean(pdfUrl);
+const displayTags = post.data.tags;
 const isFresh = isFreshPost(post.data.date);
 const dateLabel = formatDate(post.data.date);
 const excerpt = plainTextExcerpt(post.body ?? '', 280);
@@ -36,7 +38,12 @@ const excerpt = plainTextExcerpt(post.body ?? '', 280);
 
     <div class="post-card__footer">
       <time datetime={post.data.date.toISOString()}>{dateLabel}</time>
-      <a href={href}>
+      <a
+        href={href}
+        {...(newsletterPdfNewTab
+          ? { target: '_blank', rel: 'noopener noreferrer' }
+          : {})}
+      >
         More<span class="post-card__footer-arrow" aria-hidden="true">→</span>
       </a>
     </div>

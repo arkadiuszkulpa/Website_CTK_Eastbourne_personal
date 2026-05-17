@@ -269,6 +269,12 @@ const metaDescription = description ?? identity.description;
         transition: color 0.2s ease;
       }
       [data-theme="dark"] a { color: #E8A84A; }
+      h1 a, h2 a, h3 a, h4 a {
+        font-size: inherit;
+        font-family: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+      }
 
       /* ── Fluid media: never overflow container ── */
       img:not(.group-card__img):not(.brand-logo), picture, video {
