@@ -257,6 +257,11 @@ export function renderCollections(site) {
             max: 20
             default: 5
             hint: "Controls how many posts are shown per page on the Latest page. Admins can change this at any time."
+          - label: Google Calendar ID
+            name: calendarId
+            widget: string
+            required: true
+            hint: "The full calendar ID (looks like 'abc123…@group.calendar.google.com'). Find it in Google Calendar → Settings → Integrate calendar → Calendar ID."
 
   - name: posts
     label: Posts
