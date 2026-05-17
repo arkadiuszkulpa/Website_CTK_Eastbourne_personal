@@ -139,6 +139,7 @@ const iframeEmbed = `https://calendar.google.com/calendar/embed?${calendarEmbedQ
 
 <style>
   .calendar-wrapper {
+    --cal-overlay-opacity: 0.42;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -180,7 +181,7 @@ const iframeEmbed = `https://calendar.google.com/calendar/embed?${calendarEmbedQ
     content: '';
     grid-area: 1 / 1;
     background: var(--bg-section);
-    opacity: 0.42;
+    opacity: var(--cal-overlay-opacity);
     pointer-events: none;
     z-index: 3;
   }
@@ -191,7 +192,7 @@ const iframeEmbed = `https://calendar.google.com/calendar/embed?${calendarEmbedQ
     grid-area: 1 / 1;
     background: var(--bg-section);
     mix-blend-mode: multiply;
-    opacity: 0.42;
+    opacity: var(--cal-overlay-opacity);
     pointer-events: none;
     z-index: 3;
   }
