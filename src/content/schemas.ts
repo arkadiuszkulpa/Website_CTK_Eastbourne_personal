@@ -130,6 +130,12 @@ export const siteSettingsSchema = z.object({
   /** Header logo for dark theme. Optional — Base.astro falls back to a baked-in path. */
   logoDark: z.string().optional(),
   postsPerPage: z.number().int().min(1).max(20).default(5),
+  /** Google Calendar ID (e.g. "abc123@group.calendar.google.com") embedded on /calendar/. */
+  calendarId: z
+    .string()
+    .default(
+      'bca411d32a18610a66b1c02d234e474da3442a4c010effca2d56f0e785c8b76c@group.calendar.google.com'
+    ),
   identity: siteIdentitySchema,
   contact: siteContactSchema,
   navigation: siteNavigationSchema,
