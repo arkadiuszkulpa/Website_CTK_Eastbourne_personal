@@ -3,6 +3,7 @@ title: Newsletter for the Seventh Sunday of Easter (Sunday after Ascension), 17 
 date: 2026-05-17T09:10:00
 tags:
   - newsletter
+  - news
 image: /uploads/Notices 20260517 Easter 7.pdf
 attachment: ''
 status: published
