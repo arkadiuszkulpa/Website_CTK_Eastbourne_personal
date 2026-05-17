@@ -1,8 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { normalizeMailtoHref } from '../../lib/mailLinks';
 import { loadSiteSettings } from '../../lib/siteSettings';
 
 const { contact } = await loadSiteSettings();
+const mailtoHref = normalizeMailtoHref(contact.email) || `mailto:${contact.email}`;
 const churches = contact.churches;
 // Free-form maps query → real URL. encodeURIComponent for safety; the live
 // site has historically used `+` for spaces — both are equivalent to Google.
@@ -94,7 +96,7 @@ const mapsLink = (query: string) =>
             <rect x="2" y="4" width="20" height="16" rx="2"></rect>
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
           </svg>
-          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          <a href={mailtoHref}>{contact.email}</a>
         </div>
       </div>
     </section>
