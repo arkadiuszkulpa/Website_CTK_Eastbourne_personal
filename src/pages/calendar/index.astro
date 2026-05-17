@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { loadSiteSettings } from '../../lib/siteSettings';
 
+const { calendarId } = await loadSiteSettings();
 /** Single iframe URL with light bgcolor; CSS filter+overlay handle dark-mode appearance without reloading the iframe. */
-const calendarEmbedQuery =
-  'src=bca411d32a18610a66b1c02d234e474da3442a4c010effca2d56f0e785c8b76c%40group.calendar.google.com&ctz=Europe%2FLondon&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=1&showTabs=1&showCalendars=1&hl=en';
+const calendarEmbedQuery = `src=${encodeURIComponent(calendarId)}&ctz=Europe%2FLondon&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=1&showTabs=1&showCalendars=1&hl=en`;
 const iframeEmbed = `https://calendar.google.com/calendar/embed?${calendarEmbedQuery}&bgcolor=%23ede3d4`;
 ---
 
