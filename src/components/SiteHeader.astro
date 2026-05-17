@@ -123,7 +123,7 @@ const { path, headerClass, logoLight, logoDark, brandAlt, primaryNav } = Astro.p
         adds, reorders, or removes entries without touching the layout. The
         Contact link gets a special class for the mobile drawer treatment, and
         active-state matching uses startsWith on the href to keep policy-style
-        subpages highlighting their parent (e.g. /newsletter/2026-05/). */}
+        subpages highlighting their parent (e.g. /latest/tag/event/). */}
     {primaryNav.map((link) => {
       const isContact = link.href === '/contact/';
       const trimmed = link.href.replace(/\/$/, '');

@@ -69,20 +69,16 @@ jobs:
           do
             [ -f "$path" ] || missing+=("$path")
           done
-          # Individual post pages live at dist/latest/<slug>/index.html
-          # (status=published, not tagged newsletter) or under
-          # dist/newsletter/<slug>/ (newsletter tag + attachment). The repo
-          # always has at least one post in some published state, so an
-          # empty subtree across both means the content collection failed
-          # to render even though Astro reported success.
+          # Article pages live under dist/latest/<slug>/ (non-newsletter
+          # entries that are not drafts). Newsletters use /newsletter/ only
+          # (no per-slug URLs). The repo always has at least one such page.
           post_dirs=0
-          for parent in dist/latest dist/newsletter; do
-            [ -d "$parent" ] || continue
-            count=$(find "$parent" -mindepth 1 -maxdepth 1 -type d ! -name archive | wc -l)
-            post_dirs=$((post_dirs + count))
-          done
+          parent=dist/latest
+          if [ -d "$parent" ]; then
+            post_dirs=$(find "$parent" -mindepth 1 -maxdepth 1 -type d ! -name archive | wc -l)
+          fi
           if [ "$post_dirs" -lt 1 ]; then
-            missing+=("post pages (no <slug>/ dirs under dist/latest or dist/newsletter)")
+            missing+=("post pages (no <slug>/ dirs under dist/latest)")
           fi
           if [ ${#missing[@]} -gt 0 ]; then
             echo "Build smoke failed — missing expected output:" >&2
