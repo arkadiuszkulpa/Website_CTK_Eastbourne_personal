@@ -1,35 +1,339 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { loadSiteSettings } from '../../lib/siteSettings';
+
+const { calendarId } = await loadSiteSettings();
+/** Single iframe URL with light bgcolor; CSS filter+overlay handle dark-mode appearance without reloading the iframe. */
+const calendarEmbedQuery = `src=${encodeURIComponent(calendarId)}&ctz=Europe%2FLondon&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=1&showTabs=1&showCalendars=1&hl=en`;
+const iframeEmbed = `https://calendar.google.com/calendar/embed?${calendarEmbedQuery}&bgcolor=%23ede3d4`;
 ---
 
 <Base title="Parish Calendar" description="The live parish calendar for Christ the King & St Joachim's, Eastbourne — Mass times, intentions and events.">
+  <link slot="head" rel="dns-prefetch" href="https://calendar.google.com" />
+  <link slot="head" rel="preconnect" href="https://calendar.google.com" crossorigin />
+  <link slot="head" rel="preconnect" href="https://www.google.com" crossorigin />
   <h1>Parish Calendar</h1>
   <p>Our live parish calendar, managed by Fr Neil with the latest Mass times, intentions and events.</p>
 
-  <div class="calendar-wrapper">
-    <iframe
-      src="https://calendar.google.com/calendar/embed?src=bca411d32a18610a66b1c02d234e474da3442a4c010effca2d56f0e785c8b76c%40group.calendar.google.com&ctz=Europe%2FLondon&mode=AGENDA&showTitle=0&showNav=1&showDate=1&showPrint=1&showTabs=1&showCalendars=1&hl=en"
-      style="border: 0"
-      width="100%"
-      frameborder="0"
-      title="Parish Calendar"
-      loading="lazy"
-    ></iframe>
+  <div
+    class="calendar-wrapper"
+    id="calendar-embed-root"
+    aria-busy="true"
+    aria-describedby="calendar-loading-label"
+    data-calendar-state="loading"
+  >
+    <div class="calendar-embed-stack">
+      <div class="calendar-placeholder" aria-hidden="false" data-placeholder>
+        <p class="calendar-placeholder__label" id="calendar-loading-label">Loading calendar…</p>
+        <div class="calendar-placeholder__rows" aria-hidden="true">
+          <div class="calendar-placeholder__row"></div>
+          <div class="calendar-placeholder__row calendar-placeholder__row--short"></div>
+          <div class="calendar-placeholder__row"></div>
+          <div class="calendar-placeholder__row calendar-placeholder__row--medium"></div>
+          <div class="calendar-placeholder__row"></div>
+        </div>
+      </div>
+      <iframe
+        id="calendar-embed-frame"
+        class="calendar-embed__frame"
+        style="border: 0"
+        width="100%"
+        title="Parish Calendar"
+        loading="eager"
+        fetchpriority="high"
+      ></iframe>
+    </div>
+    <p class="calendar-load-fallback" id="calendar-load-fallback" hidden role="alert">
+      The calendar preview is taking longer than usual. If it stays blank, try refreshing the page
+      or&nbsp;<a
+        id="calendar-load-fallback-link"
+        href={iframeEmbed}
+        target="_blank"
+        rel="noopener noreferrer">open the calendar on Google</a>.
+    </p>
   </div>
+
+  <script is:inline define:vars={{ iframeEmbed }}>
+    (function () {
+      var MIN_DISPLAY_MS = 200;
+      var FALLBACK_MS = 12000;
+      var root = document.getElementById('calendar-embed-root');
+      var iframe = document.getElementById('calendar-embed-frame');
+      var fallback = document.getElementById('calendar-load-fallback');
+      var placeholder = root && root.querySelector('[data-placeholder]');
+
+      if (!root || !iframe) return;
+
+      var shownAt = 0;
+      var fallbackTimer = 0;
+
+      function clearTimers() {
+        if (fallbackTimer) {
+          window.clearTimeout(fallbackTimer);
+          fallbackTimer = 0;
+        }
+      }
+
+      function revertToLoadingState() {
+        root.removeAttribute('data-calendar-ready');
+        root.removeAttribute('data-calendar-error');
+        root.setAttribute('data-calendar-state', 'loading');
+        root.setAttribute('aria-busy', 'true');
+        root.setAttribute('aria-describedby', 'calendar-loading-label');
+        if (placeholder) placeholder.setAttribute('aria-hidden', 'false');
+        if (fallback) fallback.hidden = true;
+      }
+
+      function showReady() {
+        if (!root.hasAttribute('data-calendar-ready')) {
+          root.setAttribute('data-calendar-ready', '');
+          root.removeAttribute('aria-describedby');
+          root.setAttribute('aria-busy', 'false');
+          root.removeAttribute('data-calendar-error');
+          root.setAttribute('data-calendar-state', 'ready');
+          if (fallback) fallback.hidden = true;
+          if (placeholder) placeholder.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      function scheduleReadyAfterMinTime() {
+        var elapsed = Date.now() - shownAt;
+        var wait = elapsed >= MIN_DISPLAY_MS ? 0 : MIN_DISPLAY_MS - elapsed;
+        window.setTimeout(showReady, wait);
+      }
+
+      function startFallbackTimer() {
+        clearTimers();
+        fallbackTimer = window.setTimeout(function () {
+          if (root.hasAttribute('data-calendar-ready')) return;
+          root.setAttribute('data-calendar-error', '');
+          root.setAttribute('data-calendar-state', 'error');
+          scheduleReadyAfterMinTime();
+          if (fallback) fallback.hidden = false;
+        }, FALLBACK_MS);
+      }
+
+      function bindLoadCycle() {
+        clearTimers();
+
+        iframe.onload = function () {
+          var u = iframe.getAttribute('src') || iframe.src || '';
+          if (!u || u.indexOf('calendar.google.com') === -1) return;
+          clearTimers();
+          scheduleReadyAfterMinTime();
+        };
+
+        startFallbackTimer();
+      }
+
+      function loadCalendar() {
+        shownAt = Date.now();
+        revertToLoadingState();
+        bindLoadCycle();
+        iframe.src = iframeEmbed;
+      }
+
+      loadCalendar();
+    })();
+  </script>
 </Base>
 
 <style>
   .calendar-wrapper {
+    --cal-overlay-opacity: 0.42;
+    display: flex;
+    flex-direction: column;
+    position: relative;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--border);
-    box-shadow: 0 4px 20px rgba(44,59,42,0.08);
+    box-shadow: 0 4px 20px rgba(44, 59, 42, 0.08);
+    /* Unifies outer frame with page tokens so theme toggles feel obvious even when Google's iframe chrome stays pale. */
+    background-color: var(--bg-section);
   }
 
-  .calendar-wrapper iframe {
-    display: block;
+  /* Hides Google's thin top progress bar that surfaces after iframe.onload while event data is still streaming. */
+  .calendar-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--bg-section);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  :global(html[data-theme='dark']) #calendar-embed-root {
+    border-color: var(--accent);
+    box-shadow:
+      0 4px 28px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(232, 168, 74, 0.12);
+  }
+
+  /* Cross-origin iframe can't be styled internally; invert+hue-rotate flips Google's light chrome to a dark-friendly palette. */
+  :global(html[data-theme='dark']) .calendar-embed__frame {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  /* Inverted iframe drifts toward pure black — overlay tints it toward the theme's green-tinted dark background. */
+  :global(html[data-theme='dark']) .calendar-embed-stack::after {
+    content: '';
+    grid-area: 1 / 1;
+    background: var(--bg-section);
+    opacity: var(--cal-overlay-opacity);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Google's stark white iframe doesn't match the warm beige theme; multiply tints white toward --bg-section while leaving dark text intact. */
+  :global(html[data-theme='light']) .calendar-wrapper[data-calendar-ready] .calendar-embed-stack::after {
+    content: '';
+    grid-area: 1 / 1;
+    background: var(--bg-section);
+    mix-blend-mode: multiply;
+    opacity: var(--cal-overlay-opacity);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .calendar-embed-stack {
+    display: grid;
+  }
+
+  /* Shared cell: iframe + skeleton stack without layout jump */
+  .calendar-embed-stack > .calendar-placeholder,
+  .calendar-embed-stack > .calendar-embed__frame {
+    grid-area: 1 / 1;
     width: 100%;
     height: clamp(420px, 70vh, 720px);
     height: clamp(420px, 70dvh, 720px);
+  }
+
+  .calendar-placeholder {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: clamp(0.75rem, 2.2vw, 1.125rem);
+    background: var(--bg-surface);
+    box-sizing: border-box;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    transition:
+      opacity 0.28s ease,
+      visibility 0.28s ease;
+    transition-delay: var(--calendar-reveal-delay, 0ms);
+    border: none;
+    margin: 0;
+  }
+
+  .calendar-placeholder__label {
+    margin: 0;
+    flex-shrink: 0;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: clamp(0.875rem, 0.82rem + 0.35vw, 1rem);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+  }
+
+  .calendar-placeholder__rows {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.65rem, 2vw, 1rem);
+    min-height: 0;
+  }
+
+  .calendar-placeholder__row {
+    height: clamp(0.72rem, 2.2vw, 0.95rem);
+    border-radius: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--bg-tag) 0%,
+      var(--border) 45%,
+      var(--bg-tag) 90%
+    );
+    background-size: 200% 100%;
+    animation: calendar-placeholder-shimmer 1.35s ease-in-out infinite;
+  }
+
+  .calendar-placeholder__row--short {
+    width: 68%;
+  }
+
+  .calendar-placeholder__row--medium {
+    width: 84%;
+  }
+
+  @keyframes calendar-placeholder-shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .calendar-placeholder__row {
+      animation: none;
+      background: var(--border);
+      opacity: 0.55;
+    }
+
+    .calendar-placeholder,
+    .calendar-embed__frame {
+      transition-duration: 0.01ms;
+      transition-delay: 0ms;
+    }
+  }
+
+  .calendar-embed__frame {
+    display: block;
+    z-index: 0;
+    border: none;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.32s ease;
+    transition-delay: var(--calendar-reveal-delay, 0ms);
+  }
+
+  .calendar-wrapper[data-calendar-ready] {
+    --calendar-reveal-delay: 0ms;
+  }
+
+  .calendar-wrapper[data-calendar-ready] .calendar-embed-stack .calendar-placeholder {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .calendar-wrapper[data-calendar-ready] .calendar-embed-stack .calendar-embed__frame {
+    opacity: 1;
+    z-index: 2;
+  }
+
+  .calendar-load-fallback {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    font-size: clamp(0.875rem, 0.82rem + 0.35vw, 0.9375rem);
+    color: var(--muted);
+    background: var(--bg-section);
+    border-top: 1px solid var(--border);
+  }
+
+  .calendar-load-fallback a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .calendar-load-fallback a:hover,
+  .calendar-load-fallback a:focus-visible {
+    color: var(--fg);
   }
 </style>

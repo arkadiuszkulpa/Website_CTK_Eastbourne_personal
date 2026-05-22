@@ -1,10 +1,11 @@
 ---
 import Card from './Card.astro';
+import { normalizeMailtoHref } from '../lib/mailLinks';
 
 interface Props {
   title: string;
   description: string;
-  icon: 'prayer' | 'charity' | 'ordinariate' | 'youth';
+  icon?: string;
   contact?: string;
   contactLabel?: string;
   linkHref?: string;
@@ -12,23 +13,24 @@ interface Props {
   imageAlt?: string;
 }
 
-const { title, description, icon, contact, contactLabel, linkHref, imageSrc, imageAlt } = Astro.props;
-
-const iconMap = {
-  prayer: { emoji: '✝️', bg: 'linear-gradient(135deg, #4A6741 0%, #2C3B2A 100%)' },
-  charity: { emoji: '🤝', bg: 'linear-gradient(135deg, #C8973A 0%, #8C6B3E 100%)' },
-  ordinariate: { emoji: '⛪', bg: 'linear-gradient(135deg, #6B5744 0%, #3D2B1A 100%)' },
-  youth: { emoji: '👥', bg: 'linear-gradient(135deg, #2C3B2A 0%, #1A2A1A 100%)' },
-};
-
-const style = iconMap[icon];
+const { title, description, contact, contactLabel, linkHref, imageSrc, imageAlt } = Astro.props;
 const trimmedLink = linkHref?.trim();
 const trimmedContact = contact?.trim();
-const resolvedHref = trimmedLink
-  ? trimmedLink
-  : trimmedContact
-    ? `mailto:${trimmedContact}`
-    : undefined;
+
+function resolvedGroupHref(): string | undefined {
+  if (trimmedLink) {
+    if (/^https?:\/\//i.test(trimmedLink)) return trimmedLink;
+    if (trimmedLink.startsWith('/') || trimmedLink.startsWith('#')) return trimmedLink;
+    const mail = normalizeMailtoHref(trimmedLink);
+    return mail || undefined;
+  }
+  if (trimmedContact) {
+    const mail = normalizeMailtoHref(trimmedContact);
+    return mail || undefined;
+  }
+}
+
+const resolvedHref = resolvedGroupHref();
 const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 ---
@@ -43,8 +45,11 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
       decoding="async"
     />
   ) : (
-    <div style={`background: ${style.bg}`} aria-hidden="true">
-      <span class="group-card__icon">{style.emoji}</span>
+    <div class="group-card__placeholder" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" width="48" height="48" aria-hidden="true">
+        <line x1="12" y1="3" x2="12" y2="21"/>
+        <line x1="5" y1="8" x2="19" y2="8"/>
+      </svg>
     </div>
   )}
   <div class="group-card__content">
@@ -143,7 +148,13 @@ const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
     margin: 0;
   }
 
-  .group-card__icon {
-    font-size: clamp(2rem, 5vw, 2.75rem);
+  .group-card__placeholder {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #4A6741 0%, #2C3B2A 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.55);
   }
 </style>

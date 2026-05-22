@@ -29,6 +29,8 @@ const { path, headerClass, logoLight, logoDark, brandAlt, primaryNav } = Astro.p
     <img
       id="brand-logo"
       src={logoLight}
+      data-src-light={logoLight}
+      data-src-dark={logoDark}
       alt={brandAlt}
       class="brand-logo"
       width="545"
@@ -123,7 +125,7 @@ const { path, headerClass, logoLight, logoDark, brandAlt, primaryNav } = Astro.p
         adds, reorders, or removes entries without touching the layout. The
         Contact link gets a special class for the mobile drawer treatment, and
         active-state matching uses startsWith on the href to keep policy-style
-        subpages highlighting their parent (e.g. /newsletter/2026-05/). */}
+        subpages highlighting their parent (e.g. /latest/tag/event/). */}
     {primaryNav.map((link) => {
       const isContact = link.href === '/contact/';
       const trimmed = link.href.replace(/\/$/, '');
@@ -1065,15 +1067,16 @@ const { path, headerClass, logoLight, logoDark, brandAlt, primaryNav } = Astro.p
       priority over the system preference. */
   const THEME_SOURCE_KEY = 'theme-source';
 
-  const LOGO_LIGHT_SRC = '/uploads/branding/logo-light.png';
-  const LOGO_DARK_SRC = '/uploads/branding/logo-dark.png';
   const DIOCESE_LIGHT_SRC = '/uploads/arundel-brighton-diocese.png';
   const DIOCESE_DARK_SRC = '/uploads/about/arundel-brighton-diocese-dark.png';
 
   function syncBrandLogo() {
     const img = document.getElementById('brand-logo') as HTMLImageElement | null;
     if (!img) return;
-    img.src = html.dataset.theme === 'dark' ? LOGO_DARK_SRC : LOGO_LIGHT_SRC;
+    const src = html.dataset.theme === 'dark'
+      ? (img.dataset.srcDark ?? img.dataset.srcLight)
+      : img.dataset.srcLight;
+    if (src) img.src = src;
   }
 
   function syncDioceseLogo() {
