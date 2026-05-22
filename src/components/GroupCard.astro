@@ -1,5 +1,6 @@
 ---
 import Card from './Card.astro';
+import { normalizeMailtoHref } from '../lib/mailLinks';
 
 interface Props {
   title: string;
@@ -15,11 +16,21 @@ interface Props {
 const { title, description, contact, contactLabel, linkHref, imageSrc, imageAlt } = Astro.props;
 const trimmedLink = linkHref?.trim();
 const trimmedContact = contact?.trim();
-const resolvedHref = trimmedLink
-  ? trimmedLink
-  : trimmedContact
-    ? `mailto:${trimmedContact}`
-    : undefined;
+
+function resolvedGroupHref(): string | undefined {
+  if (trimmedLink) {
+    if (/^https?:\/\//i.test(trimmedLink)) return trimmedLink;
+    if (trimmedLink.startsWith('/') || trimmedLink.startsWith('#')) return trimmedLink;
+    const mail = normalizeMailtoHref(trimmedLink);
+    return mail || undefined;
+  }
+  if (trimmedContact) {
+    const mail = normalizeMailtoHref(trimmedContact);
+    return mail || undefined;
+  }
+}
+
+const resolvedHref = resolvedGroupHref();
 const isExternal = resolvedHref ? /^https?:\/\//.test(resolvedHref) : false;
 const isEmail = resolvedHref ? /^mailto:/.test(resolvedHref) : false;
 ---
