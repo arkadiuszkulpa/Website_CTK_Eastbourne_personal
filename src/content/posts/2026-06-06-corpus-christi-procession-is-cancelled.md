@@ -5,7 +5,7 @@ tags:
   - news
 image: /uploads/pasted-image-1780734127158.png
 attachment: ''
-status: published
+status: draft
 ---
 
 Due to adverse weather conditions including Met Office warnings, we have had to cancel the Corpus Christi Procession due to take place this afternoon.
