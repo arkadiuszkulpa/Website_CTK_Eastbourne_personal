@@ -12,4 +12,4 @@ status: published
 
 The cost is expected to be around £1000–£1200, which includes return flights, airport duty and taxes, one suitcase, six nights’ half-board (dinner, bed and breakfast), excursions and a travel representative.
 
-If you are interested, please speak to Ilona at church or to sign up; or email eastbournectk@abdiocese.org.uk.
+If you are interested, please speak to Ilona at church or to sign up; or email neil.chatfield@abdiocese.org.uk.
