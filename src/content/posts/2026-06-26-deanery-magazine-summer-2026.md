@@ -19,3 +19,5 @@ The Deanery Magazine is due to appear in print on the first weekend of July, but
 - A welcome to Fr Mike, the new priest at St Mary Star of the Sea, Hastings, and a look at how the parish coped during several months without a resident priest
 - Sunday Mass times and contact details for all fifteen churches across the deanery’s eight parishes 
 - Plus much more on prayer, formation, and mission within our deanery and beyond.
+
+Click on this link: https://christthekingeastbourne.org/uploads/Magazine%20June%202026.pdf
