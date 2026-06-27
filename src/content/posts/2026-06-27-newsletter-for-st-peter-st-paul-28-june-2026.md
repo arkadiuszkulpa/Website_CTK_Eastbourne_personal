@@ -1,6 +1,6 @@
 ---
 title: Newsletter for St Peter & St Paul, 28 June 2026
-date: 2026-06-19T21:17:00
+date: 2026-06-27T14:08:00
 tags:
   - newsletter
 image: ''
