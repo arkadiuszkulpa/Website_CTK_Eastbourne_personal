@@ -16,4 +16,6 @@ _As a newly ordained Deacon, I will be looking to invite both existing members a
 
 _Whether you have been before or are simply curious, you would be most welcome to join us as we relaunch the Men of St Joseph here in Eastbourne._
 
+_The first meeting will take place on Tuesday, August 21st 2026, at Christ the King (Parish Room)_
+
 _Neil Taylor_
