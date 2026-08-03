@@ -1,11 +1,11 @@
 ---
 title: Month by Month... the cycle of prayer continues.
-date: 2026-08-03T09:27:00
+date: 2026-08-03T09:32:00
 tags:
   - news
 image: /uploads/Psalm_1.jpeg
-attachment: /uploads/Psalm_1.jpeg
-status: draft
+attachment: ''
+status: published
 ---
 
 On this first day of each month, as the Psalter begins again with the first Psalm of David, we're invited to reflect on a vision of the Christian life marked by beauty, truth, and goodness… The beauty of the psalm lies in its image of a flourishing tree planted beside living waters, drawing its life from a source beyond itself… The truth of the psalm is its reminder that there are two paths before us, and only one leads to everlasting life… The goodness of the psalm is found in the daily turning of the heart towards God through prayer, allowing His grace to shape our thoughts, words, and actions.
