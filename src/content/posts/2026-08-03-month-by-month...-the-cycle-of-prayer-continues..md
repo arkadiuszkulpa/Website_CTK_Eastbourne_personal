@@ -4,7 +4,7 @@ date: 2026-08-03T09:27:00
 tags:
   - news
 image: /uploads/Psalm_1.jpeg
-attachment: ''
+attachment: /uploads/Psalm_1.jpeg
 status: draft
 ---
 
