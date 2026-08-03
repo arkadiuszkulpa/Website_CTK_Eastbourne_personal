@@ -22,7 +22,7 @@ This has led me to invite the men of our parish to join the renewed **_Men of St
 
 Whether you are a husband, father, grandfather, single man, young adult, or retiree, you're warmly welcome. Come as you are. Bring your experiences, your questions, your hopes, and even your struggles. Like St Joseph, we seek not perfection, but faithfulness.
 
-As scripture reminds us, let us **_"Go to Joseph,"_ walk together as brothers in Christ, supporting one another as we strive to become the men God calls us to be.
+As scripture reminds us, let us _"Go to Joseph,"_ walk together as brothers in Christ, supporting one another as we strive to become the men God calls us to be.
 
 Our first get-together will be held on **Tuesday, 15 September 2026, at 7:00 pm.**
 
