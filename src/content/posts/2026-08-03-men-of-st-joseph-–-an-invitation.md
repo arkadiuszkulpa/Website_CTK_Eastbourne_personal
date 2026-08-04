@@ -1,8 +1,10 @@
 ---
-title: Walking Together as Christian Men - The Men of St Joseph
+title: Faith, Fellowship, and Fraternity - The Men of St Joseph
 date: 2026-08-03T10:35:00
 tags:
   - event
+  - announcement
+  - news
 image: /uploads/MOSJ.png
 attachment: ''
 status: draft
