@@ -7,7 +7,7 @@ tags:
   - news
 image: /uploads/MOSJ.png
 attachment: ''
-status: draft
+status: published
 ---
 
 St Joseph was a man who loved without seeking attention. His love for Mary was faithful and selfless, and he loved Jesus with the tenderness of a father. It's therefore not surprising that this love protected the Holy Family in times of uncertainty, danger, and hardship.
